@@ -328,7 +328,10 @@ lemma probDet_le_one (n d : ℕ) : probDet n d ≤ 1 := by
 lemma probDet_mono {n d₁ d₂ : ℕ} (h : d₁ ≤ d₂) : probDet n d₁ ≤ probDet n d₂ := by
   unfold probDet countDet
   apply div_le_div_of_nonneg_right _ (le_of_lt (card_boolFun_pos n))
-  exact Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset_filter _ (fun _ hf => isDeterminedAt_mono h hf)))
+  refine Nat.cast_le.mpr (Finset.card_le_card ?_)
+  intro f hf
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢
+  exact isDeterminedAt_mono h hf
 
 lemma probDet_n (n : ℕ) : probDet n n = 1 := by
   unfold probDet countDet
@@ -350,14 +353,12 @@ lemma probLt_succ (n d : ℕ) : probLt n (d + 1) = probDet n d := by
 lemma card_filter_faces {n : ℕ} (P : BoolFun n → BoolFun n → Prop) [∀ a b, Decidable (P a b)] :
     (Finset.univ.filter (fun f : BoolFun (n + 1) => P (restrictPos f) (restrictNeg f))).card =
       (Finset.univ.filter (fun p : BoolFun n × BoolFun n => P p.1 p.2)).card := by
-  classical
   refine Finset.card_bij (fun f _ => (restrictPos f, restrictNeg f)) ?_ ?_ ?_
   · intro f hf
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢
     exact hf
   · intro f₁ _ f₂ _ h
-    have h1 := congrArg Prod.fst h
-    have h2 := congrArg Prod.snd h
+    rcases Prod.mk.inj h with ⟨h1, h2⟩
     rw [← combineFaces_restrict f₁, ← combineFaces_restrict f₂, h1, h2]
   · intro p hp
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
@@ -409,8 +410,10 @@ theorem probDet_succ_ge (n d : ℕ) :
   unfold probDet
   rw [card_boolFun_succ]
   have hA : (Finset.univ.filter (fun f : BoolFun n => IsDeterminedAt d f)) ⊆
-      Finset.univ.filter (fun f : BoolFun n => IsDeterminedAt (d + 1) f) :=
-    Finset.filter_subset_filter _ (fun _ hf => isDeterminedAt_mono (Nat.le_succ d) hf)
+      Finset.univ.filter (fun f : BoolFun n => IsDeterminedAt (d + 1) f) := by
+    intro f hf
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢
+    exact isDeterminedAt_mono (Nat.le_succ d) hf
   set A := Finset.univ.filter (fun f : BoolFun n => IsDeterminedAt d f)
   set B := Finset.univ.filter (fun f : BoolFun n => IsDeterminedAt (d + 1) f)
   -- Sufficient set of pairs: (A × B) ∪ (B × A)
@@ -442,7 +445,7 @@ theorem probDet_succ_ge (n d : ℕ) :
   have hunion_card : ((A ×ˢ B) ∪ (B ×ˢ A)).card + A.card * A.card =
       2 * (A.card * B.card) := by
     have hcu := Finset.card_union_add_card_inter (A ×ˢ B) (B ×ˢ A)
-    rw [hinter, Finset.card_product, Finset.card_product, Finset.card_product] at hcu
+    rw [hinter, Finset.card_product, Finset.card_product, Finset.card_product, mul_comm B.card A.card] at hcu
     omega
   have hcard_le : ((A ×ˢ B) ∪ (B ×ˢ A)).card ≤ countDet (n + 1) (d + 1) := by
     calc ((A ×ˢ B) ∪ (B ×ˢ A)).card
@@ -452,7 +455,9 @@ theorem probDet_succ_ge (n d : ℕ) :
       _ = (Finset.univ.filter (fun f : BoolFun (n + 1) =>
             (IsDeterminedAt (d + 1) (restrictPos f) ∧ IsDeterminedAt (d + 1) (restrictNeg f)) ∧
             (IsDeterminedAt d (restrictPos f) ∨ IsDeterminedAt d (restrictNeg f)))).card :=
-          (card_filter_faces _).symm
+          (card_filter_faces (fun a b =>
+            (IsDeterminedAt (d + 1) a ∧ IsDeterminedAt (d + 1) b) ∧
+            (IsDeterminedAt d a ∨ IsDeterminedAt d b))).symm
       _ ≤ countDet (n + 1) (d + 1) := Finset.card_le_card hsub
   have hreal : (2 : ℝ) * (countDet n d : ℝ) * (countDet n (d + 1) : ℝ) -
       (countDet n d : ℝ) ^ 2 ≤ (countDet (n + 1) (d + 1) : ℝ) := by
