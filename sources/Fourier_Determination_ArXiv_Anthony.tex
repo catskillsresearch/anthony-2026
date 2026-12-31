@@ -1,0 +1,2717 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{needspace}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\usepackage[framemethod=tikz]{mdframed}
+\mdfdefinestyle{resultbox}{nobreak=true,backgroundcolor=black!5,linecolor=black!45,linewidth=.5pt,
+ innerleftmargin=8pt,innerrightmargin=8pt,innertopmargin=3pt,
+ innerbottommargin=4pt,skipabove=8pt,skipbelow=8pt}
+\usepackage[hidelinks]{hyperref}
+\ifdefined\pdfsuppressptexinfo
+\pdfsuppressptexinfo=-1
+\fi
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\surroundwithmdframed[style=resultbox]{mainthm}
+\surroundwithmdframed[style=resultbox]{theorem}
+\surroundwithmdframed[style=resultbox]{corollary}
+\mdfdefinestyle{supportbox}{nobreak=true,backgroundcolor=black!3,hidealllines=true,
+ innerleftmargin=8pt,innerrightmargin=8pt,innertopmargin=3pt,
+ innerbottommargin=4pt,skipabove=7pt,skipbelow=7pt}
+\surroundwithmdframed[style=supportbox]{lemma}
+\surroundwithmdframed[style=supportbox]{proposition}
+\DeclareMathOperator{\td}{td}
+\newcommand{\cube}{\{-1,1\}^n}
+\newcommand{\B}{\mathcal B_n}
+\newcommand{\Cvec}{\mathcal C_d}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\spn}{span}
+\title{How many Fourier levels determine\\ a random Boolean function?}
+\author{Martin Anthony\thanks{Department of Mathematics,
+London School of Economics and Political Science.\newline
+Email: \href{mailto:m.anthony@lse.ac.uk}{\texttt{m.anthony@lse.ac.uk}}.}}
+\date{\vspace{-1.5em}}
+\hypersetup{
+ pdftitle={How many Fourier levels determine a random Boolean function?},
+ pdfauthor={Martin Anthony}, pdfproducer={LaTeX},
+ pdfsubject={Boolean determination by low-degree Fourier coefficients}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In this paper, we will study how large \(d\) must be for the Fourier
+coefficients of degree at most \(d\) to distinguish a Boolean function
+from every other Boolean function. We call the least such \(d\) the
+\emph{Fourier determination degree} of the function.
+Building on the work of Vershynin and of Chen, we show that, for
+almost every Boolean function of \(n\) variables, this degree is
+\[
+ \frac n2-\bigl(\tfrac12+o(1)\bigr)\sqrt{n\ln n}.
+\]
+This, together with a recent result on the threshold degree of random
+Boolean functions, shows that, for almost every Boolean function, its
+Fourier determination degree is less than its threshold degree by
+\((\tfrac12+o(1))\sqrt{n\ln n}\). We also establish doubly exponential
+bounds on both tails of the distribution of the Fourier determination
+degree about its median.
+\end{abstract}
+
+\smallskip
+{\small\noindent\textit{Keywords:} Boolean functions, Chow parameters,
+Fourier coefficients, threshold degree.\par
+\smallskip\noindent\textit{MSC 2020:} 06E30, 60C05, 42C10, 52C07.\par}
+
+\section{Introduction}
+
+Suppose that \(A\) is a subset of \(\cube\) and that we are told how
+many points there are in \(A\) and what their vector sum is. To what
+extent does this information specify \(A\)? In general, this
+information is insufficient to determine \(A\). For instance, if
+\(A\) consists of a pair of opposite vertices of the cube, then \(A\)
+has cardinality 2 and vector sum zero, regardless of which pair of
+opposite vertices we choose. Suppose, however, that the points of
+\(A\) can be strictly separated from the remaining points of the cube
+by a hyperplane. In this case, as we will see shortly, the information
+given specifies \(A\) completely. Furthermore, we need not have been
+told that \(A\) has this separation property. This is one way of
+stating a well-known result of Chow~\cite{Chow}.
+
+Let \(\B\) denote the set of all functions from \(\cube\) to
+\(\{-1,1\}\), and let \(N=2^n\). We may specify a subset \(A\) of the
+cube by giving the function in \(\B\) which takes the value \(1\)
+on \(A\) and \(-1\) elsewhere. For each subset \(S\) of
+\([n]=\{1,\ldots,n\}\), let \(\chi_S(x)=\prod_{i\in S}x_i\)
+(where \(\chi_\emptyset\) is the constant function~1). Any real-valued
+function \(v\) defined on the cube has a Fourier expansion, given by
+\[
+ v=\sum_{S\subseteq[n]}\widehat v(S)\chi_S,
+\]
+where
+\[
+ c_S(v)=N\widehat v(S)=\sum_{x\in\cube}v(x)\chi_S(x).
+\]
+The coefficients for which \(|S|=j\) constitute the \(j\)th
+Fourier level. It will be convenient to work with the unnormalised
+coefficients \(c_S(v)\), which are integers when \(v\) is Boolean.
+
+\subsection{Chow parameters and threshold functions}\label{subsec:chow}
+
+Let \(f\) be the Boolean function corresponding to \(A\). Then
+\(c_\emptyset(f)=2|A|-N\). Also, since the sum of all the points of
+the cube is zero, \(c_{\{i\}}(f)\) is twice the \(i\)th coordinate
+of the vector sum of the points in \(A\). Thus the information we were
+given about \(A\) amounts precisely to specifying the Fourier
+coefficients of \(f\) of degrees 0 and 1. These \(n+1\) parameters
+are generally known as the \emph{Chow parameters} of \(f\).
+
+The separation property amounts to saying that \(f\) is a
+\emph{linear threshold function}, that is, there are real numbers
+\(w_1,\ldots,w_n\) and \(\theta\) such that
+\[
+ f(x)=\operatorname{sgn}\left(\sum_{i=1}^n w_ix_i-\theta\right)
+\]
+for all \(x\in\cube\), where \(\operatorname{sgn}\) denotes the sign
+function. We may assume, without any loss, that the expression in
+parentheses is non-zero for all \(x\).
+Chow~\cite{Chow} proved that every linear threshold function is
+uniquely determined by its Chow parameters. The same result was
+proved independently by Tannenbaum (see O'Donnell and
+Servedio~\cite{OS}). That is, if \(f\) is a linear threshold
+function and \(g\) is any Boolean function having the same Chow
+parameters as \(f\), then \(g=f\).
+
+One might ask whether this property characterises the linear
+threshold functions. Winder~\cite{Winder} showed that the class of
+Boolean functions uniquely determined by their Chow parameters
+properly contains the class of linear threshold functions.
+
+A related problem, generally known as the \emph{Chow parameters
+problem}, is that of finding weights and a threshold for a linear
+threshold function, given its Chow parameters. There has also been
+considerable interest in how accurately the parameters need to be
+known in order to obtain a good approximation to the function
+(see, for example,~\cite{Goldberg,Servedio,OS,DDFS}).
+
+More generally, suppose that there is a polynomial \(p\) of degree
+at most \(d\) such that \(f(x)p(x)>0\) for all \(x\in\cube\).
+We say that \(p\) \emph{sign-represents} \(f\), or that \(f\) is
+a polynomial threshold function (PTF) of degree at most \(d\).
+A generalisation of Chow's theorem states that such a function is
+uniquely determined among all Boolean functions by its Fourier
+coefficients of degree at most \(d\) (see Bruck~\cite[Lemma~4.3]{Bruck}).
+The \emph{generalised Chow parameters problem} is that of finding
+a polynomial of degree at most \(d\) sign-representing a PTF of
+degree at most \(d\), given its Fourier coefficients up to degree
+\(d\). Diakonikolas and Kane~\cite{DK} showed that approximate
+knowledge of these coefficients suffices for approximate
+reconstruction of the function.
+The least degree of a polynomial sign-representing \(f\) is known as
+its \emph{threshold degree}. However, the Fourier coefficients up
+to a degree smaller than the threshold degree may suffice to determine
+\(f\). We will investigate how many Fourier levels are needed to
+determine a typical Boolean function, and how this number compares
+with its threshold degree.
+
+\subsection{Fourier determination degree}\label{subsec:detdegree}
+
+The Chow parameters constitute the first two Fourier levels of \(f\).
+Suppose now that we are given some further Fourier coefficients.
+Suppose, for example, that we are given, for each pair of distinct
+coordinates \(i,j\), the coefficient \(c_{\{i,j\}}(f)\).
+Writing \(A\) for the set of points at which \(f\) takes the value 1,
+we have
+\[
+ c_{\{i,j\}}(f)=\sum_{x\in A}x_ix_j-\sum_{x\notin A}x_ix_j
+ =2\sum_{x\in A}x_ix_j,
+\]
+where the last equality follows because the sum of \(x_ix_j\) over
+the whole cube is zero.
+More generally, suppose we are given the first \(d+1\) Fourier
+levels of \(f\); that is, all its Fourier coefficients of degrees
+0 to \(d\) inclusive. We will call
+\[
+ \Cvec(f)=(c_S(f):|S|\le d)
+\]
+the \emph{degree-\(d\) Chow vector} of \(f\). It has
+\(m_{n,d}=\sum_{j=0}^d\binom nj\) entries.
+
+For \(f\in\B\), let
+\[
+ [f]_d=\{g\in\B:\Cvec(g)=\Cvec(f)\}.
+\]
+Thus, \([f]_d\) is the equivalence class of \(f\) under the
+equivalence relation on \(\B\) given by equality of degree-\(d\)
+Chow vectors. Let
+\[
+ D_{\mathrm B}(f)=\min\{d:[f]_d=\{f\}\}.
+\]
+We call \(D_{\mathrm B}(f)\) the \emph{Fourier determination degree}
+of \(f\). A member of \([f]_d\) other than \(f\) will be referred to
+as a \emph{rival} of \(f\) at degree \(d\).
+We will say that \(f\) is \emph{determined at degree \(d\)} if it has
+no rival at that degree (that is, if \(D_{\mathrm B}(f)\le d\)).
+
+Consider again the example in which \(A\) consists of two opposite
+vertices. All \(2^{n-1}\) such pairs give the same Chow parameters,
+namely \(c_\emptyset(f)=4-N\) and \(c_{\{i\}}(f)=0\) for
+\(i=1,\ldots,n\). Write \(A=\{u,-u\}\), where \(u_1=1\). Then, using
+the expression above for the degree-2 coefficients, we have, for
+\(j=2,\ldots,n\),
+\[
+ c_{\{1,j\}}(f)=2\sum_{x\in A}x_1x_j
+ =2\bigl(u_1u_j+(-u_1)(-u_j)\bigr)=4u_j.
+\]
+These \(n-1\) additional coefficients determine the remaining
+coordinates of \(u\), and hence specify the pair \(\{u,-u\}\)
+completely. For \(n\ge2\), the Fourier determination degree of \(f\)
+is therefore \(2\).
+
+Denote the threshold degree of \(f\) by \(\td(f)\). By the
+generalised Chow theorem, the Fourier coefficients of \(f\) of
+degree at most \(\td(f)\) suffice to determine \(f\) uniquely among
+Boolean functions. Hence
+\[
+ D_{\mathrm B}(f)\le\td(f).
+\]
+We will give a short proof of this inequality, since the argument
+establishes a stronger result which will be useful subsequently.
+Suppose that \(p\) is a polynomial of degree at most \(d\)
+sign-representing \(f\), and that \(g\) is a function taking values
+in \([-1,1]\) having the same Fourier coefficients as \(f\) up to
+and including degree \(d\). Then
+\[
+ \widehat f(S)-\widehat g(S)
+ =\frac1N\sum_x(f(x)-g(x))\chi_S(x)=0
+\]
+for every \(S\) with \(|S|\le d\). Since \(p\) is a linear combination
+of these functions \(\chi_S\), it follows that
+\[
+ \sum_x(f(x)-g(x))p(x)=0.
+\]
+Now, if \(f(x)=1\), then \(p(x)>0\) and \(f(x)-g(x)\ge0\).
+If \(f(x)=-1\), then \(p(x)<0\) and \(f(x)-g(x)\le0\). In either
+case, \(p(x)(f(x)-g(x))\ge0\), with strict inequality whenever
+\(f(x)\ne g(x)\). Since the sum of these terms is zero, we must have
+\(f(x)=g(x)\) for all \(x\).
+We have therefore proved that \(f\) is uniquely determined by its
+Fourier coefficients of degree at most \(d\), even among functions
+taking values in \([-1,1]\).
+
+In fact, the least degree \(d\) for which the Fourier coefficients of
+\(f\) up to degree \(d\) determine it among functions taking values
+in \([-1,1]\) is precisely its threshold degree. To see this, suppose that
+\(\td(f)>d\). By a consequence of Gordan's theorem (see
+Sherstov~\cite[Theorem~2.2]{Sherstov}), there is a probability
+distribution \(\mu\) on the cube such that
+\[
+ \sum_x\mu(x)f(x)p(x)=0
+\]
+for every polynomial \(p\) of degree at most \(d\). Taking
+\(p=\chi_S\) for each \(S\) with \(|S|\le d\), we see that the
+function \(\mu f\) has all its Fourier coefficients of degree at
+most \(d\) equal to zero. Let \(g=(1-\mu)f\). Since \(\mu\) is a
+probability distribution, \(0\le\mu(x)\le1\) for all \(x\), with
+\(\mu(x)>0\) for at least one \(x\). Hence \(g\) takes values in
+\([-1,1]\), and \(g\ne f\). Furthermore, since \(f-g=\mu f\), the Fourier
+coefficients of \(f\) and \(g\) agree up to degree \(d\). This
+proves the assertion.
+
+\subsection{Random Boolean functions and previous results}
+
+Choose \(f\) uniformly at random from \(\B\). Equivalently, for
+each of the \(N\) points \(x\) of the cube, choose \(f(x)\) to be
+\(1\) or \(-1\), each with probability \(1/2\), these choices
+being made independently. We denote the random variable
+\(D_{\mathrm B}(f)\) by \(D_n\).
+
+Vershynin~\cite[Theorem~1.3, its proof, and Question~1.4]{Vershynin}
+showed that if \(0<c<1/2\) is fixed then, for almost every Boolean
+function \(f\), there is a function taking values in the open
+interval \((-1,1)\) having the same Fourier coefficients as \(f\)
+up to and including degree \(\lfloor cn\rfloor\). Such a function
+differs from \(f\) at every point of the cube. To show that \(f\) is
+not uniquely determined among Boolean functions, we need to find
+a Boolean function \(g\ne f\) having the same Fourier coefficients
+up to this degree. We do not require \(g\) to differ from \(f\) at
+every point of the cube, but we do require \(g\) itself to be Boolean.
+Vershynin asked whether one could find such a Boolean function and
+whether \(n/2\) is the correct threshold for determination.
+
+Chen~\cite[Theorems~2--4]{Chen} showed that such a Boolean function
+exists for almost every \(f\), for any fixed \(0<c<1/2\).
+Chen's bounds imply that the determination degree is asymptotic to
+\(n/2\) in probability, but do not establish whether it is typically
+less than or greater than \(n/2\).
+In our notation, it follows from his results that, for each fixed
+\(\lambda>1/\sqrt2\), with probability tending to one as \(n\)
+tends to infinity,
+\[
+ \frac n2-\lambda\sqrt{n\ln n}<D_n\le\frac n2+\lambda\sqrt{n\ln n}.
+\]
+To obtain the lower bound, Chen upper bounds the number of possible
+distinct Chow vectors. His upper bound is obtained in quite a
+different way. One natural thing to do, given the Fourier coefficients
+of \(f\) up to degree \(d\), is to take the sign of the Fourier
+expansion truncated at degree \(d\). Chen shows that if
+\(d\ge n/2+\lambda\sqrt{n\ln n}\) then, for all sufficiently
+large \(n\), with probability at least \(1-2^{-n}\),
+\[
+ f(x)=\operatorname{sgn}\left(\sum_{|S|\le d}\widehat f(S)\chi_S(x)\right)
+ \quad\text{for every }x\in\cube.
+\]
+Thus, for these values of \(d\), the generalised Chow parameters
+problem has a simple solution for almost every Boolean function.
+We can use the Fourier coefficients up to degree \(d\) themselves
+as the weights in a polynomial threshold representation.
+
+The upper bound on the determination degree can also be deduced
+from an earlier result of O'Donnell and
+Servedio~\cite[Theorem~8 and its proof]{OSext}. Applying their result
+to the set of all monomials \(\chi_S\) of degree at most \(d\), and
+using a standard estimate of a binomial tail probability, we obtain,
+under the same condition on \(d\) and with probability at least
+\(1-2^{-n}\), a polynomial \(p\) which is a positive scalar multiple
+of the truncated Fourier expansion and satisfies
+\(|p(x)-f(x)|<1\) for all \(x\in\cube\). Hence the truncated Fourier
+expansion itself sign-represents \(f\). Since \(f\) is sign-represented
+by a polynomial of degree at most \(d\), the result proved in
+Section~\ref{subsec:detdegree} tells us that the degree-\(d\) Chow
+vector determines \(f\) even among functions taking values in
+\([-1,1]\).
+
+We will show that, for almost every Boolean function, we can stop
+short of \(n/2\) and determine, asymptotically, by how much.
+
+\subsection{Main results}
+
+\begin{mainthm}\label{thm:A}
+Let \(f\) be chosen uniformly at random from the Boolean functions
+of \(n\) variables. Then, as \(n\to\infty\),
+\[
+ \frac{n/2-D_{\mathrm B}(f)}{\sqrt{n\ln n}}\longrightarrow\frac12
+              \qquad\text{in probability}.
+\]
+\end{mainthm}
+
+Almost every Boolean function of \(n\) variables has threshold
+degree at least \(\lfloor n/2\rfloor\)~\cite[Theorem~4]{Anthony95}
+and at most \(\lceil n/2\rceil\)~\cite[Theorem~1]{AnthonyCentral}.
+By the generalised Chow theorem, the latter bound improves Chen's
+upper bound on the Fourier determination degree to \(\lceil n/2\rceil\)
+for almost every Boolean function. To obtain the following corollary,
+we combine Theorem~\ref{thm:A} with the 1995 result~\cite{Anthony95}
+for the lower bound on \(\td(f)-D_{\mathrm B}(f)\), and with the
+centrality result of the preprint~\cite{AnthonyCentral} for the
+upper bound.
+
+\begin{corollary}\label{cor:gap}
+For \(f\) chosen uniformly from \(\B\),
+\[
+ \frac{\td(f)-D_{\mathrm B}(f)}{\sqrt{n\ln n}}
+ \longrightarrow\tfrac12\qquad\text{in probability}.
+\]
+\end{corollary}
+
+The converse of the generalised Chow theorem would assert that if
+a Boolean function \(f\) is uniquely determined among Boolean
+functions by its degree-\(d\) Chow vector, then it is a PTF of degree
+at most \(d\). As we have seen, Winder showed that this is false
+for \(d=1\). For a given \(f\), the converse fails precisely when
+\(D_{\mathrm B}(f)\le d<\td(f)\). Theorem~\ref{thm:A}
+and the 1995 lower bound~\cite{Anthony95} alone show that, for
+almost every Boolean function \(f\), the converse fails throughout
+the range \(D_{\mathrm B}(f)\le d<\lfloor n/2\rfloor\), which
+contains \((\tfrac12+o(1))\sqrt{n\ln n}\) integers. At each of these
+degrees, Chen's reconstruction procedure using the truncated Fourier
+expansion must fail. The centrality result~\cite{AnthonyCentral}
+shows that, for almost every \(f\), the converse can fail for at
+most one further degree.
+
+By the result established in Section~\ref{subsec:detdegree}, the
+degree required for determination among functions taking values in
+\([-1,1]\) is exactly the threshold degree. Thus the corresponding
+determination problems for the two classes of functions have
+substantially different answers.
+
+In proving Theorem~\ref{thm:A}, we obtain rather more precise
+information about the location of \(D_n\). We determine explicitly
+two integers \(\ell_n\) and \(u_n\) such that
+\[
+ \Pr(\ell_n\le D_n\le u_n)\longrightarrow1
+\]
+and
+\[
+ u_n-\ell_n\sim\frac12\sqrt{\frac n{\ln n}}\,\ln\ln n.
+\]
+In particular, for all sufficiently large \(n\), the median of
+\(D_n\) lies in this interval. Although the width of the interval
+tends to infinity, we will show that the distribution of \(D_n\)
+is concentrated about its median, uniformly in \(n\).
+Let \(q_n\) denote the lower median of \(D_n\), that is,
+\[
+ q_n=\min\{d:\Pr(D_n\le d)\ge1/2\}.
+\]
+
+\begin{mainthm}\label{thm:B}
+For every \(n\ge1\) and every integer \(d\ge0\),
+\[
+                \Pr(D_n>d+1)\le\Pr(D_n>d)^2.
+\]
+Furthermore, the lower medians satisfy
+\[
+ q_{n+1}-q_n\in\{0,1\},
+\]
+and, for every integer \(r\ge0\),
+\[
+ \Pr(D_n>q_n+r)\le2^{-2^r},\qquad
+ \Pr(D_n<q_n-r)\le2^{-2^r}.
+\]
+\end{mainthm}
+
+The first inequality shows that the proportion of Boolean functions
+which remain undetermined at degree \(d+1\) is at most the square
+of the corresponding proportion at degree \(d\). The two tail bounds
+show that the proportion
+of functions whose determination degree differs from the median by
+more than \(r\) is at most \(2^{1-2^r}\), independently of \(n\).
+
+In Section~\ref{sec:lower}, we obtain a lower bound on the
+determination degree by a weighted count of the possible degree-\(d\)
+Chow vectors. In fact, Proposition~\ref{prop:many} shows that almost
+every Boolean function has doubly exponentially many rivals (in \(n\))
+at every degree below the explicit lower bound \(\ell_n\) that we
+obtain there. In Section~\ref{sec:upper}, we obtain an upper bound
+by estimating the expected number of rivals of a randomly chosen
+Boolean function. Here we draw on the work of Plasma AI~\cite{Plasma}
+on a colouring problem for the cube. The argument uses the reverse
+Minkowski theorem of Regev and Stephens-Davidowitz~\cite{RSD}
+and a determinant inequality proved by Plasma AI.
+In Appendix~\ref{app:det}, we give an alternative, self-contained proof
+of the latter, based on restrictions to opposite faces of the cube,
+and explain why the same quantity \(A_{n,d}\), defined in~\eqref{eq:A},
+arises in both of our counting arguments.
+In Section~\ref{sec:median}, we prove Theorem~\ref{thm:B} by
+relating the Fourier coefficients of a Boolean function to those
+of its restrictions to two opposite faces.
+We also pose a question concerning the location of the distribution
+of \(D_n\).
+
+\section{Counting the possible Chow vectors}\label{sec:lower}
+
+We will obtain our lower bound on the Fourier determination degree
+by refining the counting argument used by Chen~\cite[Theorem~3]{Chen}.
+Suppose that there are \(K\) distinct degree-\(d\) Chow vectors.
+Since a Boolean function has no rival at degree \(d\) precisely when
+its Chow vector occurs only once, at most \(K\) of the \(2^N\) Boolean
+functions can have no rival at degree \(d\). Consequently, if
+\(K=o(2^N)\), almost every Boolean function has a rival at degree \(d\).
+
+\paragraph{The heuristic count.}
+Each \(c_S(f)\) is the sum of \(N\) terms, each of which is 1 or
+\(-1\), so has \(N+1\) possible values. Allowing all these
+possibilities for each coefficient, as in Chen's count, gives
+at most \((N+1)^{m_{n,d}}\) Chow vectors. Now, for a randomly
+chosen Boolean function \(f\), the values \(f(x)\) are independent,
+each equally likely to be 1 or \(-1\). For any fixed \(S\), the
+same is true of the products \(f(x)\chi_S(x)\), since each
+\(\chi_S(x)\) is a fixed sign. Thus \(c_S(f)\) is the sum of \(N\)
+independent random variables, each of mean zero and variance 1,
+and so has mean zero and standard deviation \(\sqrt N\).
+By Chebyshev's inequality, for any \(C>0\),
+\[
+ \Pr\bigl(|c_S(f)|>C\sqrt N\bigr)\le\frac{1}{C^2}.
+\]
+Thus, by choosing \(C\) sufficiently large, independently of \(n\),
+we can ensure that \(c_S(f)\) lies in the interval
+\([-C\sqrt N,C\sqrt N]\) with probability as close to 1 as we please.
+Since the possible values of \(c_S(f)\) are spaced 2 apart,
+this interval contains only \(O(\sqrt N)\) such values. This
+suggests that we might hope to replace the factor \(N+1\) in
+Chen's count by a factor of order \(\sqrt N\).
+
+A further saving can be made by taking account of the restrictions
+that knowledge of the Fourier coefficients of lower degree imposes
+on the possible values of those of higher degree. Suppose, for
+instance, that we know \(c_\emptyset(f)\). Then we know the number
+of points in \(A=\{x:f(x)=1\}\), since \(c_\emptyset(f)=2|A|-N\).
+Now, as we observed in Section~\ref{subsec:chow},
+\[
+ c_{\{i\}}(f)=2\sum_{x\in A}x_i,
+\]
+since the sum of the \(i\)th coordinates over the whole cube is
+zero. Each summand is either 1 or \(-1\), so the sum has the same
+parity as \(|A|\). We therefore know \(c_{\{i\}}(f)\) modulo 4.
+The admissible integers for each coefficient of degree 1 are
+consequently spaced 4 apart, approximately halving the number of
+possibilities we need to consider.
+
+More generally, let \(|S|=j\) and suppose we have specified all
+the coefficients of degree less than \(j\). The product
+\(\prod_{i\in S}(1+x_i)\) is zero unless all the coordinates
+indexed by \(S\) are 1, in which case it is \(2^j\). Hence
+\[
+ \sum_{x\in\cube}f(x)\prod_{i\in S}(1+x_i)
+ =2^j\sum_{x:\,x_i=1\ (i\in S)}f(x).
+\]
+The sum on the right consists of \(2^{n-j}\) terms, each of which
+is either \(1\) or \(-1\). Since both \(1\) and \(-1\) are congruent
+to \(1\) modulo 2, the sum is congruent, modulo 2, to the number
+of summands, \(2^{n-j}\). Multiplying by \(2^j\), we see that the
+right-hand side is congruent to \(2^j2^{n-j}=N\) modulo \(2^{j+1}\).
+Expanding the product on the left gives
+\[
+ \sum_{x\in\cube}f(x)\prod_{i\in S}(1+x_i)
+ =\sum_{T\subseteq S}\sum_{x\in\cube}f(x)\chi_T(x)
+ =\sum_{T\subseteq S}c_T(f).
+\]
+It follows that
+\begin{equation}\label{eq:cong}
+ \sum_{T\subseteq S}c_T(f)\equiv N\pmod{2^{j+1}}.
+\end{equation}
+Since we have already specified the coefficients of degree less than
+\(j\), the only unknown term on the left is \(c_S(f)\). Thus we know
+its residue modulo \(2^{j+1}\). Its possible values therefore
+belong to an arithmetic progression with common difference
+\(2^{j+1}\), whereas without this information we know only that
+\(c_S(f)\) is an even integer. (For related uses of these congruences,
+see~\cite[(12), p.~93]{Denisov00} and the research note \emph{The
+Boolean moment route} by Plasma AI on Erd\H{o}s
+Problem~774~\cite{Plasma}.)
+
+We can now combine the two savings. To see the effect of doing so,
+consider an interval of length \(2\sqrt N\). Once the coefficients of
+lower degree have been specified, the admissible values of a
+coefficient of degree \(j\) belong to an arithmetic progression with
+common difference \(2^{j+1}\). The number of integers in that
+progression lying in the interval differs by at most 1 from
+\[
+ \frac{2\sqrt N}{2^{j+1}}=2^{n/2-j}.
+\]
+Taking \(2^{n/2-j}\) as our estimate for the number
+of possible values of each of the \(\binom nj\) coefficients of
+degree \(j\), and multiplying over \(j=0,1,\ldots,d\), gives
+\[
+ \prod_{j=0}^d\bigl(2^{n/2-j}\bigr)^{\binom nj}=2^{A_{n,d}},
+\]
+where the quantity \(A_{n,d}\) is given by
+\begin{equation}\label{eq:A}
+ A_{n,d}=\sum_{j=0}^d(n/2-j)\binom nj=\frac n2\binom{n-1}{d}.
+\end{equation}
+The second equality follows on summing the identities
+\[
+ (n/2-j)\binom nj
+ =\frac n2\left(\binom{n-1}{j}-\binom{n-1}{j-1}\right).
+\]
+The quantity \(A_{n,d}\) will also arise in the argument of
+Section~\ref{sec:upper}. This gives \(2^{A_{n,d}}\) as a heuristic
+estimate for the number of Chow vectors we need to consider.
+The difficulty is that we cannot expect all the coefficients
+to lie in such an interval. We will make the argument rigorous by
+bounding the sum of their absolute values and using a weighted
+count of the possible Chow vectors.
+
+\paragraph{Estimating \(A_{n,d}\).}
+By the observation at the beginning of this section, our heuristic
+count suggests that almost every Boolean function has a rival at
+degree \(d\) if \(2^{A_{n,d}}=o(2^N)\). We would therefore like to
+know for what values of \(d\) the quantity \(A_{n,d}\) is
+appreciably less than \(N\). Since the binomial coefficient
+in~\eqref{eq:A} has centre \((n-1)/2\), put \(t=(n-1)/2-d\).
+We will show that, uniformly for \(|t|=O(\sqrt{n\ln n})\),
+\begin{equation}\label{eq:local}
+ \ln\frac{A_{n,d}}N=\frac12\ln\frac n{8\pi}-\frac{2t^2}{n}
+             +O\left(\frac{(\ln n)^2}{n}\right).
+\end{equation}
+At \(d_0=\lfloor(n-1)/2\rfloor\), Stirling's formula gives
+\[
+ \frac{A_{n,d_0}}{N}
+ =\frac{n}{2^{n+1}}\binom{n-1}{d_0}
+ =\sqrt{\frac n{8\pi}}\bigl(1+O(1/n)\bigr).
+\]
+Thus~\eqref{eq:local} holds when \(d=d_0\), since \(t\) is then
+either 0 or \(1/2\). To establish~\eqref{eq:local} at other values
+of \(d\), let
+\[
+ E_{n,d}=\ln\frac{A_{n,d}}N-\frac12\ln\frac n{8\pi}
+          +\frac{2t^2}{n}.
+\]
+We will estimate the difference between the errors at successive
+degrees. Recall that \(t=(n-1)/2-d\). The values of this quantity
+at degrees \(d\) and \(d-1\) are \(t\) and \(t+1\), respectively.
+Hence, by~\eqref{eq:A},
+\[
+ \begin{aligned}
+ E_{n,d}-E_{n,d-1}
+ &=\ln\frac{A_{n,d}}{A_{n,d-1}}
+   +\frac{2t^2}{n}-\frac{2(t+1)^2}{n}\\
+ &=\ln\frac{n-d}{d}-\frac{2(2t+1)}{n}.
+ \end{aligned}
+\]
+Writing \(z=(2t+1)/n\), we obtain, by the Taylor expansion of
+the logarithm,
+\[
+ E_{n,d}-E_{n,d-1}
+ =\ln\frac{1+z}{1-z}-2z=O(|z|^3).
+\]
+For \(d<d_0\), summing the successive differences gives
+\[
+ |E_{n,d}|\le |E_{n,d_0}|
+  +\sum_{r=d+1}^{d_0}|E_{n,r}-E_{n,r-1}|,
+\]
+and the case \(d>d_0\) is analogous. There are
+\(O(\sqrt{n\ln n})\) steps between \(d_0\) and \(d\), and at each
+step \(|z|=O(\sqrt{\ln n/n})\). Since \(E_{n,d_0}=O(1/n)\), it
+follows that
+\[
+ \begin{aligned}
+ E_{n,d}
+ &=O\left(\frac1n\right)
+  +O\left(\sqrt{n\ln n}\left(\frac{\ln n}{n}\right)^{3/2}\right)\\
+ &=O\left(\frac{(\ln n)^2}{n}\right),
+ \end{aligned}
+\]
+establishing~\eqref{eq:local}.
+
+We will use~\eqref{eq:local} to find an explicit integer \(\ell_n\)
+such that almost every Boolean function has a rival at degree
+\(\ell_n-1\). This will establish the lower bound in Theorem~\ref{thm:A}
+and will also be useful when we discuss the location of the median
+in Section~\ref{sec:median}. To identify a degree at which \(A_{n,d}\)
+is approximately \(N\), we consider the positive value of \(t\) for
+which the two leading terms in~\eqref{eq:local} cancel. For
+sufficiently large \(n\), solving the equation
+\[
+ \frac{2t^2}{n}=\frac12\ln\frac n{8\pi}
+\]
+for positive \(t\), we obtain
+\[
+ t=\frac12\sqrt{n\ln\frac n{8\pi}}.
+\]
+We denote this value of \(t\) by \(s\). Since \(t=(n-1)/2-d\), the
+corresponding degree would be \((n-1)/2-s\). We therefore define
+\[
+ \ell_n=\left\lfloor\frac n2-s\right\rfloor,
+\]
+which differs from \((n-1)/2-s\) by at most \(1/2\). Thus, at degree
+\(d=\ell_n\), we have \(s-1/2\le t\le s+1/2\). Hence, at
+\(d=\ell_n-1\), \(t=(n-1)/2-\ell_n+1\ge s+1/2\), and at
+\(d=\ell_n+1\), \(t=(n-1)/2-\ell_n-1\le s-1/2\). We will use
+these inequalities to estimate \(A_{n,d}-N\) at the two degrees.
+
+By the definition of \(s\), equation~\eqref{eq:local} can be written as
+\[
+ \ln\frac{A_{n,d}}N=\frac{2s^2}{n}-\frac{2t^2}{n}
+                  +O\left(\frac{(\ln n)^2}{n}\right).
+\]
+At degree \(\ell_n-1\), we therefore have
+\[
+ \begin{aligned}
+ \ln\frac{A_{n,\ell_n-1}}N
+ &\le\frac{2s^2}{n}-\frac{2(s+1/2)^2}{n}
+                  +O\left(\frac{(\ln n)^2}{n}\right)\\
+ &=-\frac{2s}{n}+O\left(\frac{(\ln n)^2}{n}\right).
+ \end{aligned}
+\]
+Similarly, at degree \(\ell_n+1\), since \(0<t\le s-1/2\) for
+sufficiently large \(n\),
+\[
+ \begin{aligned}
+ \ln\frac{A_{n,\ell_n+1}}N
+ &\ge\frac{2s^2}{n}-\frac{2(s-1/2)^2}{n}
+                  +O\left(\frac{(\ln n)^2}{n}\right)\\
+ &=\frac{2s}{n}+O\left(\frac{(\ln n)^2}{n}\right).
+ \end{aligned}
+\]
+Since \(2s/n\sim\sqrt{\ln n/n}\), and the error terms are of
+smaller order, putting
+\[
+ R=N\sqrt{\frac{\ln n}{n}},
+\]
+we obtain
+\[
+ \ln\frac{A_{n,\ell_n-1}}N\le-(1-o(1))\frac RN,\qquad
+ \ln\frac{A_{n,\ell_n+1}}N\ge(1-o(1))\frac RN.
+\]
+Exponentiating, and using \(R/N\to0\), gives
+\begin{equation}\label{eq:round}
+ A_{n,\ell_n-1}\le N-(1-o(1))R,\qquad
+ A_{n,\ell_n+1}\ge N+(1-o(1))R.
+\end{equation}
+We will use the first of these inequalities in proving the following
+proposition. The second will be used in our discussion of the
+location of the median in Section~\ref{sec:median}.
+
+\paragraph{The number of functions with a given Chow vector.}
+We now make the counting argument precise.
+
+\begin{proposition}\label{prop:many}
+For each fixed \(0<\gamma<1\),
+\[
+ \Pr\bigl(|[f]_r|\ge2^{\gamma R}\text{ for all }0\le r<\ell_n\bigr)
+       \ge1-2^{-(1-\gamma-o(1))R}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since \([f]_d\subseteq[f]_r\) for \(0\le r\le d\), it suffices to
+take \(d=\ell_n-1\). Fix \(0<\gamma<1\). Our aim is to bound
+the number of Boolean functions \(f\) for which
+\(|[f]_d|<2^{\gamma R}\).
+
+\medskip\noindent
+\emph{Reduction to a counting problem.}
+Suppose that we set aside a proportion at most \(\varepsilon\) of
+the Boolean functions for the purposes of counting Chow vectors,
+and that
+there are \(K\) distinct degree-\(d\) Chow vectors among the
+remaining functions. Of these \(K\) Chow vectors, consider those
+corresponding to equivalence classes with fewer than
+\(2^{\gamma R}\) members. There are at most \(K\) such classes,
+each containing fewer than \(2^{\gamma R}\) functions. Hence
+at most \(K2^{\gamma R}\) of the remaining functions belong to
+such classes. Allowing also for the functions we set aside, we obtain
+\[
+ \Pr\bigl(|[f]_d|<2^{\gamma R}\bigr)
+ \le\frac{K2^{\gamma R}}{2^N}+\varepsilon.
+\]
+Put \(m=m_{n,d}\). We will set aside those Boolean functions for which
+\[
+ \sum_{|S|\le d}|c_S(f)|>2\sqrt{NRm}.
+\]
+We will first bound the proportion \(\varepsilon\) of Boolean functions
+satisfying this inequality and then bound the number \(K\) of distinct
+Chow vectors of the remaining functions.
+
+\medskip\noindent
+\emph{Bounding the proportion of functions set aside.}
+Before establishing these bounds, we first show that \(m=o(R)\).
+Let \(A=A_{n,d}\). Since
+\[
+ A=\sum_{j=0}^d\left(\frac n2-j\right)\binom nj
+ \ge\left(\frac n2-d\right)m,
+\]
+and since, by~\eqref{eq:round}, \(A\le N\) at degree \(d=\ell_n-1\),
+we have
+\[
+ m\le\frac{A}{n/2-d}\le\frac Ns,
+\]
+where the last inequality follows from the definition of \(\ell_n\).
+Now, by the definitions of \(s\) and \(R\),
+\[
+ \frac Ns\sim\frac{2N}{\sqrt{n\ln n}}=\frac{2R}{\ln n}.
+\]
+Hence \(m=O(R/\ln n)=o(R)\).
+
+To bound the sum of the absolute values of the Fourier coefficients,
+we will express it as the maximum of sums to which Hoeffding's
+inequality can be applied. Now
+\[
+ \sum_{|S|\le d}|c_S(f)|
+ =\max_{\sigma\in\{-1,1\}^{m}}\sum_{|S|\le d}\sigma_Sc_S(f).
+\]
+For any fixed choice of signs \(\sigma\), using the definition of
+\(c_S(f)\) and interchanging the order of summation gives
+\[
+ \sum_{|S|\le d}\sigma_Sc_S(f)=\sum_x f(x)v_\sigma(x),
+\]
+where
+\[
+ v_\sigma(x)=\sum_{|S|\le d}\sigma_S\chi_S(x).
+\]
+For fixed \(\sigma\), the values \(v_\sigma(x)\) are constants, and
+hence the summands \(f(x)v_\sigma(x)\) are independent random variables.
+We can therefore apply Hoeffding's inequality to each of the \(2^m\)
+signed sums. By orthogonality,
+\[
+ \sum_x v_\sigma(x)^2=N\sum_{|S|\le d}\sigma_S^2=Nm.
+\]
+The independent random variables \(f(x)v_\sigma(x)\) have mean zero
+and take values in the intervals
+\([-|v_\sigma(x)|,|v_\sigma(x)|]\), respectively. Hence, by
+Hoeffding's inequality, for \(T>0\),
+\[
+ \begin{aligned}
+ \Pr\left(\sum_x f(x)v_\sigma(x)>T\right)
+ &\le\exp\left(-\frac{2T^2}{4\sum_xv_\sigma(x)^2}\right)\\
+ &=\exp\left(-\frac{T^2}{2Nm}\right).
+ \end{aligned}
+\]
+Taking \(T=2\sqrt{NRm}\), we obtain
+\[
+ \Pr\left(\sum_x f(x)v_\sigma(x)>2\sqrt{NRm}\right)\le e^{-2R}.
+\]
+By the union bound over all \(2^m\) choices of signs,
+\[
+ \Pr\left(\sum_{|S|\le d}|c_S(f)|>2\sqrt{NRm}\right)
+ \le 2^me^{-2R}.
+\]
+Thus, since \(m=o(R)\),
+\[
+ \varepsilon\le 2^me^{-2R}=e^{-(2-o(1))R}.
+\]
+
+\medskip\noindent
+\emph{Assigning weights to the Chow vectors.}
+We will now bound \(K\), the number of distinct Chow vectors satisfying
+\[
+ \sum_{|S|\le d}|c_S|\le 2\sqrt{NRm}.
+\]
+To make use of this bound, we give each Chow vector
+\(\mathbf c=(c_S:|S|\le d)\) the weight
+\[
+ \omega(\mathbf c)=\exp\left(-\frac1{\sqrt N}\sum_{|S|\le d}|c_S|\right).
+\]
+Each of the \(K\) vectors we wish to count has weight at least
+\(e^{-2\sqrt{Rm}}\). Since all weights are positive, we have
+\[
+ K e^{-2\sqrt{Rm}}\le\sum_{\mathbf c}\omega(\mathbf c),
+\]
+where the sum on the right is over all distinct degree-\(d\) Chow
+vectors of Boolean functions, including those of the functions we
+previously set aside. Thus an upper bound on this sum will give us
+an upper bound on \(K\). The advantage of our choice of weight is that
+it can be written as a product
+\[
+ \omega(\mathbf c)=\prod_{|S|\le d}e^{-|c_S|/\sqrt N}.
+\]
+
+Order the sets \(S_1,\ldots,S_m\) by increasing cardinality, breaking
+ties arbitrarily. For \(0\le i\le m\), let
+\[
+ \mathcal V_i=\{(c_{S_1}(f),\ldots,c_{S_i}(f)): f\in\B\}.
+\]
+Thus \(\mathcal V_i\) is the set of vectors obtained by retaining
+only the first \(i\) entries of every degree-\(d\) Chow vector.
+Define
+\[
+ W_i=\sum_{(a_1,\ldots,a_i)\in\mathcal V_i}\prod_{k=1}^i e^{-|a_k|/\sqrt N}.
+\]
+In particular, \(W_0=1\), and \(W_m\) is the total weight of all
+distinct degree-\(d\) Chow vectors.
+
+\medskip\noindent
+\emph{Bounding the total weight.}
+Fix a vector \((a_1,\ldots,a_{i-1})\in\mathcal V_{i-1}\).
+We consider all members of \(\mathcal V_i\) of the form
+\((a_1,\ldots,a_{i-1},a)\), that is, those whose first \(i-1\) entries
+are unchanged. Their total weight is
+\[
+ \left(\prod_{k=1}^{i-1}e^{-|a_k|/\sqrt N}\right)
+ \sum_{\substack{a:\,(a_1,\ldots,a_{i-1},a)\in\mathcal V_i}}
+ e^{-|a|/\sqrt N}.
+\]
+The factors corresponding to the first \(i-1\) entries can be taken
+outside the sum because these entries are fixed. Let \(j=|S_i|\) and
+put \(Q_j=2^{j+1}\). Since the ordering ensures that all coefficients
+of degree less than \(j\) occur among the first \(i-1\) coefficients,
+congruence~\eqref{eq:cong} determines the residue \(\rho\) of \(a\)
+modulo \(Q_j\). We can therefore obtain an upper bound on the sum
+by allowing all integers in this residue class, whether or not
+they occur as the \(i\)th coefficient of a Chow vector extending the
+fixed vector. We thus seek an upper bound on
+\[
+ \sum_{\substack{a\in\mathbb Z\\a\equiv\rho\pmod{Q_j}}}e^{-|a|/\sqrt N}
+\]
+that holds for every residue class \(\rho\).
+
+The non-negative integers in the residue class are of the form
+\(a_0+kQ_j\), for \(k=0,1,\ldots\), where \(a_0\) is the smallest
+non-negative integer in the class. Their weights form a geometric
+series with first term at most 1 and common ratio \(e^{-Q_j/\sqrt N}\).
+The weights of the negative integers in the residue class form
+another such series, since their absolute values are also spaced
+\(Q_j\) apart. Hence
+\[
+ \sum_{\substack{a\in\mathbb Z\\a\equiv\rho\pmod{Q_j}}}e^{-|a|/\sqrt N}
+ \le\frac{2}{1-e^{-Q_j/\sqrt N}}.
+\]
+Since \(e^u-1\ge u\) for \(u>0\), we have
+\[
+ \frac{2}{1-e^{-u}}=2+\frac{2}{e^u-1}\le2+\frac{2}{u}.
+\]
+Taking \(u=Q_j/\sqrt N\), and recalling that \(j\le d<n/2\), we obtain
+\[
+ \begin{aligned}
+ \sum_{a\equiv\rho\pmod{Q_j}} e^{-|a|/\sqrt N}
+ &\le 2+\frac{2\sqrt N}{Q_j}\\
+ &=2+2^{n/2-j}\\
+ &\le 3\cdot 2^{n/2-j}.
+ \end{aligned}
+\]
+Thus the total weight of all extensions of the fixed vector
+\((a_1,\ldots,a_{i-1})\) is at most
+\[
+ 3\cdot 2^{n/2-|S_i|}\prod_{k=1}^{i-1}e^{-|a_k|/\sqrt N}.
+\]
+Every member of \(\mathcal V_i\) is an extension of exactly one member
+of \(\mathcal V_{i-1}\). Summing over all members of \(\mathcal V_{i-1}\),
+and using the fact that our bound holds for every residue class,
+we obtain
+\[
+ W_i\le 3\cdot 2^{n/2-|S_i|}W_{i-1}.
+\]
+Since \(W_0=1\), successive applications of this inequality give
+\[
+ \begin{aligned}
+ W_m&\le\prod_{i=1}^m\bigl(3\cdot 2^{n/2-|S_i|}\bigr)\\
+    &=3^m2^{\sum_{i=1}^m(n/2-|S_i|)}\\
+    &=3^m2^A.
+ \end{aligned}
+\]
+
+\medskip\noindent
+\emph{Completion of the proof.}
+Recalling that \(Ke^{-2\sqrt{Rm}}\le W_m\), we therefore have
+\[
+ K\le 3^m2^Ae^{2\sqrt{Rm}}.
+\]
+Taking logarithms to base 2 gives
+\[
+ \log_2 K\le A+m\log_2 3+\frac{2\sqrt{Rm}}{\ln2}.
+\]
+Since \(m=o(R)\), we also have \(\sqrt{Rm}=o(R)\), and hence,
+by~\eqref{eq:round},
+\[
+ \log_2 K\le A+o(R)\le N-(1-o(1))R.
+\]
+
+Returning to the probability bound established at the beginning of
+the proof, we obtain
+\[
+ \begin{aligned}
+ \Pr\bigl(|[f]_d|<2^{\gamma R}\bigr)
+ &\le\frac{K2^{\gamma R}}{2^N}+\varepsilon\\
+ &\le 2^{-(1-\gamma-o(1))R}+e^{-(2-o(1))R}\\
+ &\le 2^{-(1-\gamma-o(1))R},
+ \end{aligned}
+\]
+where the final inequality follows by writing the second term as
+\(2^{-(2/\ln2-o(1))R}\). Since \(2/\ln2>1-\gamma\), this is
+smaller than the first term for sufficiently large \(n\), and a
+factor of 2 can be absorbed into the \(o(1)\) term in the exponent,
+since \(R\to\infty\).
+This completes the proof.
+\end{proof}
+
+Proposition~\ref{prop:many} shows that almost every Boolean function
+has at least \(2^{\gamma R}-1\) rivals at every degree below
+\(\ell_n\), for any fixed \(0<\gamma<1\), where
+\(R=2^n\sqrt{\ln n/n}\). Moreover, the proportion of functions
+for which this fails is exponentially small in \(R\).
+In particular, \(\Pr(D_n\ge\ell_n)\to1\).
+Since \(\ell_n=n/2-(\tfrac12+o(1))\sqrt{n\ln n}\), this
+establishes the lower bound for the Fourier determination degree
+in Theorem~\ref{thm:A}.
+
+\section{Counting the rivals}\label{sec:upper}
+
+In Section~\ref{sec:lower}, we obtained an upper bound on the number of distinct
+degree-\(d\) Chow vectors arising from almost all Boolean functions,
+and thereby showed that almost every Boolean function has rivals
+when \(d<\ell_n\). To establish an upper bound on the determination
+degree, we could seek a lower bound on the total number of distinct
+Chow vectors. To see this, suppose that there are \(K\) distinct
+degree-\(d\) Chow vectors and that \(K_1\) of the corresponding
+equivalence classes contain precisely one function. Since each of
+the remaining \(K-K_1\) classes contains at least 2 functions, we have
+\[
+ 2^N\geq K_1+2(K-K_1)=2K-K_1,
+\]
+and hence \(K_1\geq 2K-2^N\). Thus, if we could show that
+\(K\sim 2^N\), it would follow that almost every Boolean function
+is uniquely determined by its degree-\(d\) Chow vector. However,
+the counting method of Section~\ref{sec:lower} does not provide a lower bound
+on \(K\). We will instead estimate the expected number of rivals
+of a randomly chosen Boolean function. If this expectation tends
+to zero, then so does the probability that the function has even
+one rival at degree \(d\). We will obtain an expression for the
+expectation by considering the ways in which a function can be
+changed without altering its degree-\(d\) Chow vector.
+
+\paragraph{The expected number of rivals.}
+We will describe possible changes to a Boolean function by means of a
+function \(\phi\) taking values in \(\{-1,0,1\}\), which we will call
+a change function. At each point \(x\) of the cube, the value
+\(\phi(x)\) specifies a change from 1 to \(-1\) if \(\phi(x)=1\),
+a change from \(-1\) to 1 if \(\phi(x)=-1\), and no change if
+\(\phi(x)=0\). We require that \(\phi\) is not identically zero,
+since we wish to change the value of the Boolean function at one or
+more points. A change function can be applied to a Boolean
+function \(f\) only if every prescribed change can be made in the
+specified direction. We say that \(\phi\) is compatible with \(f\)
+if this is the case; that is, if \(f(x)=\phi(x)\) whenever
+\(\phi(x)\ne0\). At points where \(\phi(x)=0\), there is no
+restriction on \(f(x)\). Applying a compatible change function
+to \(f\) produces the Boolean function
+\[
+ g=f-2\phi,
+\]
+which differs from \(f\).
+
+Since the Fourier coefficients \(c_S(v)\) are defined for any
+real-valued function \(v\) on the cube, we extend our earlier
+notation and write
+\[
+ \Cvec(v)=(c_S(v):|S|\le d).
+\]
+Suppose that \(\phi\) is a change function compatible with \(f\),
+and let \(g=f-2\phi\). By linearity of the Fourier coefficients,
+we have
+\[
+ \Cvec(g)=\Cvec(f)-2\Cvec(\phi).
+\]
+Thus applying a compatible change function \(\phi\) produces a
+rival of \(f\) at degree \(d\) if and only if \(\Cvec(\phi)=0\).
+Let \(\mathcal T_d\) denote the set of all change functions
+satisfying this condition. The important point is that
+\(\mathcal T_d\) depends only on \(n\) and \(d\), and can be defined
+before choosing \(f\).
+
+For each \(\phi\in\mathcal T_d\), let \(w(\phi)=|\supp\phi|\),
+the number of points at which \(\phi\) is non-zero and therefore
+prescribes a change. The probability that \(\phi\) is compatible
+with a randomly chosen Boolean function \(f\) is
+\[
+ 2^{-w(\phi)},
+\]
+since compatibility requires \(f\) to take prescribed values at
+\(w(\phi)\) distinct points, and the values of \(f\) at these points
+are chosen independently, each being 1 or \(-1\) with probability
+\(1/2\). Each change function \(\phi\in\mathcal T_d\) compatible
+with \(f\) gives a rival \(f-2\phi\) of \(f\). Conversely, every
+rival \(g\) of \(f\) at degree \(d\) arises in this way from a unique
+change function, namely \(\phi=(f-g)/2\). Thus, to count the rivals
+of \(f\), we need only count the members of \(\mathcal T_d\) that
+are compatible with \(f\). Let \(I_\phi(f)\) be 1 if \(\phi\) is
+compatible with \(f\), and 0 otherwise. Then
+\[
+ |[f]_d|-1=\sum_{\phi\in\mathcal T_d}I_\phi(f).
+\]
+We have
+\[
+ \mathbb E I_\phi(f)=\Pr(\phi\text{ is compatible with }f)
+ =2^{-w(\phi)}.
+\]
+The event \(D_n>d\) is precisely the event that \(f\) has at least
+one rival at degree \(d\). Taking expectations in the expression
+for \(|[f]_d|-1\), and applying Markov's inequality, we obtain
+\begin{equation}\label{eq:expectation}
+ \Pr(D_n>d)\le\mathbb E\bigl(|[f]_d|-1\bigr)
+ =\sum_{\phi\in\mathcal T_d}2^{-w(\phi)}.
+\end{equation}
+
+\paragraph{A weighted count.}
+We would now like to identify degrees \(d\) at which the sum
+in~\eqref{eq:expectation} tends to zero. By fixing an ordering of
+the \(N\) points of the cube, we can regard any real-valued function
+\(v\) on the cube as a vector in \(\mathbb R^N\), with one coordinate
+\(v(x)\) for each point \(x\). Writing
+\[
+ \|v\|^2=\sum_x v(x)^2,
+\]
+we have \(w(\phi)=\|\phi\|^2\) for each \(\phi\in\mathcal T_d\),
+since each non-zero value of \(\phi\) is 1 or \(-1\).
+
+Rather than estimate the sum in~\eqref{eq:expectation} directly, we
+will obtain an upper bound to which we can apply an existing result
+from lattice theory. Following an argument of Plasma AI~\cite{Plasma}
+concerning a colouring problem for the cube (which we describe at
+the end of this section), we allow arbitrary
+integer coordinates, instead of restricting them to \(-1\), 0, and
+1, while retaining the condition that all Fourier coefficients up
+to degree \(d\) are zero. Let
+\[
+ \Lambda_d=\{v\in\mathbb Z^N:\Cvec(v)=0\}.
+\]
+Since \(\mathcal T_d\) does not contain the zero function, we have
+\(\mathcal T_d\subseteq\Lambda_d\setminus\{0\}\), and hence
+\[
+ \sum_{\phi\in\mathcal T_d}2^{-w(\phi)}
+ \le \sum_{v\in\Lambda_d\setminus\{0\}}2^{-\|v\|^2}.
+\]
+Although we have replaced a finite sum by an infinite one, the
+advantage of doing so is that \(\Lambda_d\) is a lattice, and the
+sum on the right is a Gaussian sum over this lattice. The reverse
+Minkowski theorem of Regev and Stephens-Davidowitz~\cite{RSD}
+enables us to bound such sums, provided we have suitable lower
+bounds on the determinants of all the sublattices. We will use
+this theorem to obtain a sufficient condition for the expected
+number of rivals to tend to zero.
+
+Recall from the proof of Proposition~\ref{prop:many} that, for
+\(d<n/2\) and \(m=m_{n,d}\), the total weight \(W_m\) of the
+distinct degree-\(d\) Chow vectors satisfies
+\[
+ W_m\leq\prod_{|S|\leq d}\bigl(3\cdot 2^{n/2-|S|}\bigr)
+     =3^m2^{A_{n,d}}.
+\]
+The quantity \(A_{n,d}\) occurs again in the hypothesis of
+Lemma~\ref{lem:weighted}. The connection is that the product of
+the degree-dependent factors in this bound is the determinant of
+\(\Lambda_d\). In fact, as we show at the end of
+Appendix~\ref{app:det}, for \(0\le d<n\),
+\[
+ \det\Lambda_d=\prod_{|S|\leq d}2^{n/2-|S|}=2^{A_{n,d}}.
+\]
+
+\begin{lemma}\label{lem:weighted}
+Suppose that \(d=d(n)\) is an integer with \(0\le d<n\) and that
+\[
+                  \frac{A_{n,d}}N-\log_2 n\longrightarrow\infty.
+\]
+Then the expected number of rivals at degree \(d\) of a randomly
+chosen Boolean function tends to zero.
+\end{lemma}
+
+\begin{proof}
+We follow the argument of \emph{Actual two-colorings from stable
+moment lattices}~\cite{Plasma}, deriving a quantitative estimate of
+the Gaussian sum from the reverse Minkowski theorem of Regev and
+Stephens-Davidowitz~\cite{RSD}.
+
+\medskip\noindent
+\emph{Obtaining the determinant bounds.}
+We first relate \(\Lambda_d\) to a lattice for which we have the
+required determinant bounds. An integer-valued function \(v\)
+belongs to \(\Lambda_d\) precisely when all the terms occurring with
+non-zero coefficients in its Fourier expansion have degree at least
+\(d+1\). There are \(N-m_{n,d}\) Fourier monomials of degree at least
+\(d+1\). These monomials are integer-valued functions belonging to
+\(\Lambda_d\), are linearly independent, and span the real vector space
+in which \(\Lambda_d\) lies. Thus, \(\Lambda_d\) has rank
+\[
+ M=N-m_{n,d}.
+\]
+Now, since \(x_i^2=1\) on the cube, we have
+\(\chi_{[n]}\chi_S=\chi_{[n]\setminus S}\). Thus, multiplication by
+\(\chi_{[n]}\) replaces each Fourier monomial of degree \(j\) by one
+of degree \(n-j\). It therefore sends each function in \(\Lambda_d\)
+to a function that takes integer values on the cube and whose Fourier
+expansion contains only terms of degree at most \(k=n-d-1\).
+Conversely, multiplying any such function by \(\chi_{[n]}\) gives
+a member of \(\Lambda_d\). This establishes a bijection between
+\(\Lambda_d\) and the lattice
+\[
+ L_{n,k}=\{v\in\mathbb Z^N:\deg v\le k\},
+\]
+where \(\deg v\) denotes the degree of \(v\) in its Fourier
+expansion. Moreover, multiplication by \(\chi_{[n]}\) changes
+only the signs of some coordinates of \(v\),
+and therefore preserves lengths, angles, and volumes. In particular,
+it preserves the determinants of sublattices.
+
+By the symmetry of the binomial coefficients, we have
+\[
+ m_{n,k}=\sum_{j=0}^{n-d-1}\binom nj=\sum_{j=d+1}^{n}\binom nj=M.
+\]
+Similarly,
+\[
+ A_{n,k}=\frac n2\binom{n-1}{n-d-1}=\frac n2\binom{n-1}{d}=A_{n,d}.
+\]
+Recall that the determinant of a lattice of rank \(h\) is the
+\(h\)-dimensional volume of the parallelepiped determined by any
+basis of the lattice. We use the inequality in (1) of Plasma AI's
+research note \emph{Semistability of integer Boolean polynomial
+lattices}~\cite{Plasma}. In our notation, this states that, for
+every sublattice \(P\) of \(L_{n,k}\) of positive rank \(h\),
+\[
+                (\det P)^{1/h}\ge 2^{A_{n,k}/m_{n,k}}.
+\]
+The note uses \(d\) and \(\ell\) for our \(n\) and \(k\), respectively,
+and works on the cube \(\{0,1\}^n\). The change of variables
+\(y_i=(1+x_i)/2\) preserves degree and simply permutes the coordinates
+of the vectors of function values. The exponents agree since
+\((n-k)\binom nk=n\binom{n-1}k\). We give a self-contained proof
+of the inequality in Appendix~\ref{app:det}
+(Theorem~\ref{thm:lattice}).
+
+Since \(\Lambda_d\) and \(L_{n,k}\) are isometric, and since
+\(m_{n,k}=M\) and \(A_{n,k}=A_{n,d}\), it follows that, on putting
+\(\Delta=2^{A_{n,d}/M}\), we have
+\[
+                         \det P\ge\Delta^h
+\]
+for every sublattice \(P\) of \(\Lambda_d\) of positive rank \(h\).
+
+\medskip\noindent
+\emph{Scaling the lattice.}
+We now wish to scale \(\Lambda_d\) so that we can apply the reverse
+Minkowski theorem. There are two competing requirements. We want
+to divide the vectors of \(\Lambda_d\) by a sufficiently large
+factor to obtain the required estimate of the Gaussian sum, but
+we must ensure that every positive-rank sublattice of the resulting
+lattice has determinant at least 1. The determinant inequality above
+enables us to satisfy the second requirement by introducing the
+scaled lattice
+\[
+ L=\{v/\Delta:v\in\Lambda_d\}.
+\]
+Every positive-rank sublattice of \(L\) is obtained by scaling some
+sublattice \(P\) of \(\Lambda_d\). If \(P\) has rank \(h\), this
+scaling divides its \(h\)-dimensional volume by \(\Delta^h\).
+Consequently, its determinant becomes
+\[
+ \frac{\det P}{\Delta^h}\ge1.
+\]
+We have thus established that every positive-rank sublattice of
+\(L\) has determinant at least 1.
+
+\medskip\noindent
+\emph{Applying the reverse Minkowski theorem.}
+Regarding \(L\) as a lattice in its \(M\)-dimensional real span,
+the reverse Minkowski theorem of Regev and
+Stephens-Davidowitz~\cite[Theorem~1.2 in the arXiv version]{RSD} gives
+\[
+ \sum_{z\in L}e^{-\pi\tau^2\|z\|^2}\le\frac32,
+\]
+where \(\tau=10(\log M+2)\), using their notation for the logarithm.
+Only the order of magnitude of \(\tau\) will matter below.
+Subtracting the contribution of the zero vector gives
+\[
+ \sum_{z\in L\setminus\{0\}}e^{-\pi\tau^2\|z\|^2}\le\frac12.
+\]
+Our original Gaussian sum can now be expressed in terms of the
+scaled lattice \(L\). Every vector \(v\in\Lambda_d\) corresponds to
+a unique vector \(z=v/\Delta\) in \(L\), and vice versa. Since
+\(\|v\|^2=\Delta^2\|z\|^2\), we have
+\[
+ \begin{aligned}
+ \sum_{v\in\Lambda_d\setminus\{0\}}2^{-\|v\|^2}
+ &=\sum_{z\in L\setminus\{0\}}2^{-\Delta^2\|z\|^2}\\
+ &=\sum_{z\in L\setminus\{0\}}e^{-\Delta^2(\ln2)\|z\|^2}.
+ \end{aligned}
+\]
+
+\medskip\noindent
+\emph{Obtaining a stronger bound.}
+If \(\Delta^2\ln2\ge\pi\tau^2\), the reverse Minkowski theorem
+gives an upper bound of \(1/2\) on this sum. However, we require
+the sum to tend to zero. To obtain a stronger bound, observe that
+every non-zero vector \(z\in L\) generates a rank-1 sublattice of
+determinant \(\|z\|\). Since every positive-rank sublattice of
+\(L\) has determinant at least 1, we therefore have \(\|z\|\ge1\)
+for every non-zero vector \(z\in L\). Writing each weight as
+\[
+ e^{-\Delta^2(\ln2)\|z\|^2}
+ =e^{-\pi\tau^2\|z\|^2}e^{-(\Delta^2\ln2-\pi\tau^2)\|z\|^2},
+\]
+we see that, provided \(\Delta^2\ln2\ge\pi\tau^2\), the second
+factor is at most \(e^{-(\Delta^2\ln2-\pi\tau^2)}\), independently
+of \(z\). Consequently,
+\[
+ \begin{aligned}
+ \sum_{z\in L\setminus\{0\}}e^{-\Delta^2(\ln2)\|z\|^2}
+ &\le e^{-(\Delta^2\ln2-\pi\tau^2)}
+       \sum_{z\in L\setminus\{0\}}e^{-\pi\tau^2\|z\|^2}\\
+ &\le\frac12e^{-(\Delta^2\ln2-\pi\tau^2)},
+ \end{aligned}
+\]
+where the last inequality follows from the reverse Minkowski theorem.
+
+\medskip\noindent
+\emph{Using the hypothesis of the lemma.}
+It therefore remains to show that \(\Delta^2\ln2-\pi\tau^2\) tends
+to infinity. Recall that \(\Delta=2^{A_{n,d}/M}\). Since \(M\le N\)
+and \(A_{n,d}>0\), we have, by the hypothesis of the lemma,
+\[
+ \frac{\Delta}{n}\ge2^{A_{n,d}/N-\log_2 n}\longrightarrow\infty.
+\]
+On the other hand, recall that \(\tau=10(\log M+2)\). Since
+\(M\le N=2^n\), we have \(\tau=O(n)\). Consequently,
+\(\tau=o(\Delta)\). Hence,
+\[
+ \Delta^2\ln2-\pi\tau^2=\Delta^2(\ln2-o(1))\longrightarrow\infty.
+\]
+In particular, the required inequality \(\Delta^2\ln2\ge\pi\tau^2\)
+holds for all sufficiently large \(n\). Our earlier bound therefore
+gives
+\[
+ \sum_{v\in\Lambda_d\setminus\{0\}}2^{-\|v\|^2}
+ \le\frac12e^{-(\Delta^2\ln2-\pi\tau^2)}\longrightarrow0.
+\]
+The expected number of rivals is at most this lattice sum, and
+therefore tends to zero, as claimed.
+\end{proof}
+
+\paragraph{Completion of the proof of Theorem~\ref{thm:A}.}
+\pushQED{\qed}%
+We now use Lemma~\ref{lem:weighted} to obtain an explicit upper
+bound on the degree needed to determine almost every Boolean
+function. To satisfy its hypothesis, it suffices to find a degree
+\(d\) for which
+\[
+ \frac{A_{n,d}}N\sim c\log_2 n
+\]
+for some constant \(c>1\). Taking natural logarithms, we want
+\(\ln(A_{n,d}/N)=\ln\ln n+\ln(c/\ln2)+o(1)\).
+Recall from~\eqref{eq:local} that the leading terms in
+\(\ln(A_{n,d}/N)\) are
+\[
+ \frac12\ln\frac n{8\pi}-\frac{2t^2}{n},
+\]
+where \(t=(n-1)/2-d\). Thus, we want \(2t^2/n\) to be
+approximately \(\frac12\ln n-\ln\ln n\) minus a suitable
+constant. We take this constant to be 2, for reasons we explain
+below. The corresponding positive value of \(t\) is approximately
+\(\frac12\sqrt{n(\ln n-2\ln\ln n-4)}\). Accordingly, for all
+sufficiently large \(n\), let
+\[
+ u_n=\left\lceil\frac n2-\frac12
+          \sqrt{n(\ln n-2\ln\ln n-4)}\right\rceil.
+\]
+We will show that \(\Pr(D_n>u_n)\to0\). Taking \(d=u_n\), we have
+\[
+ t=\frac{n-1}{2}-d
+   =\tfrac12\sqrt{n(\ln n-2\ln\ln n-4)}+O(1),
+\]
+where the \(O(1)\) term accounts for rounding and the difference
+between \((n-1)/2\) and \(n/2\). Since the term within the square
+root is of order \(n\ln n\), squaring the expression for \(t\) gives
+\[
+ \frac{2t^2}{n}=\frac12\ln n-\ln\ln n-2
+                   +O(\sqrt{\ln n/n}).
+\]
+Substituting this in~\eqref{eq:local}, we find that
+\[
+ \begin{aligned}
+ \ln\frac{A_{n,u_n}}N
+ &=\frac12\ln\frac n{8\pi}-\frac{2t^2}{n}
+                 +O\left(\frac{(\ln n)^2}{n}\right)\\
+ &=\ln\ln n+2-\frac12\ln(8\pi)+o(1).
+ \end{aligned}
+\]
+Exponentiating gives
+\[
+ \frac{A_{n,u_n}}N\sim\frac{e^2\ln2}{\sqrt{8\pi}}\log_2 n.
+\]
+Our choice of the constant 2 in the expression for \(2t^2/n\)
+(corresponding to the constant 4 in the definition of \(u_n\))
+ensures that
+\[
+ c=\frac{e^2\ln2}{\sqrt{8\pi}}=1.0216\ldots>1.
+\]
+Consequently,
+\[
+ \frac{A_{n,u_n}}N-\log_2 n=(c-1+o(1))\log_2 n\longrightarrow\infty,
+\]
+as required by Lemma~\ref{lem:weighted}. The expected number of
+rivals at degree \(u_n\) therefore tends to zero, and by~\eqref{eq:expectation},
+\(\Pr(D_n>u_n)\to0\). We established in Section~\ref{sec:lower}
+that \(\Pr(D_n\ge\ell_n)\to1\), so together these two results give
+\begin{equation}\label{eq:location}
+ \Pr(\ell_n\le D_n\le u_n)\longrightarrow1.
+\end{equation}
+By the definitions of \(\ell_n\) and \(u_n\), we have
+\[
+ \frac{n/2-\ell_n}{\sqrt{n\ln n}}\to\frac12,\qquad
+ \frac{n/2-u_n}{\sqrt{n\ln n}}\to\frac12.
+\]
+With probability tending to 1, \((n/2-D_n)/\sqrt{n\ln n}\)
+lies between these two quantities. This proves Theorem~\ref{thm:A}.
+\popQED
+
+\paragraph{A remark on the colouring problem.}
+The colouring problem considered in~\cite{Plasma} is closely related to
+the question with which we began this paper. Suppose that we wish to
+colour the points of the cube red or blue in such a way that every
+subset of the red points is uniquely determined, among subsets of the
+red points, by its cardinality and vector sum, and similarly for the
+blue points.
+
+More generally, we ask whether the points of the cube can be coloured
+with 2 colours so that, within each colour class, distinct subsets
+have distinct sums of the vectors
+\[
+ (\chi_S(x):|S|\leq d).
+\]
+The problem described above corresponds to \(d=1\). In~\cite{Plasma},
+the problem is formulated on \(\{0,1\}^n\), but the two formulations
+are equivalent under the usual change of variables \(y_i=(1+x_i)/2\).
+
+To see how the sum in~\eqref{eq:expectation} arises in this context,
+suppose that \(B\) and \(C\) are distinct subsets of the same colour
+class having the same vector sum. On cancelling their common members,
+we see that
+\[
+ \phi=\mathbf{1}_{B\setminus C}-\mathbf{1}_{C\setminus B}
+\]
+belongs to \(\mathcal T_d\) and has monochromatic support. Conversely,
+any such function \(\phi\) gives two distinct subsets of the same
+colour class with the same vector sum, namely the sets on which
+\(\phi\) is \(1\) and \(-1\), respectively.
+
+Thus the colouring fails to have the required property precisely
+when the support of some \(\phi\in\mathcal T_d\) is monochromatic.
+Suppose that the points are coloured independently and uniformly
+at random. Of the \(2^{w(\phi)}\) equally likely colourings of the
+support of a given \(\phi\in\mathcal T_d\), precisely 2 are
+monochromatic, so the probability that this support is monochromatic
+is \(2^{1-w(\phi)}\). Since \(\phi\) and \(-\phi\) have the same
+support, we need count this event only once for each pair
+\(\{\phi,-\phi\}\). Applying the union bound over these pairs
+therefore gives an upper bound of
+\[
+ \sum_{\phi\in\mathcal T_d}2^{-w(\phi)}
+\]
+on the probability that the colouring fails to have the required
+property. Under the hypothesis of Lemma~\ref{lem:weighted}, the
+result of~\cite{Plasma} gives, for all sufficiently large \(n\), an
+upper bound of \(1/2\) on this sum, establishing the existence of a
+colouring of the required kind. Lemma~\ref{lem:weighted} shows that
+the sum in fact tends to zero, so that almost every colouring has the
+required property.
+
+\Needspace{15\baselineskip}
+\section{Concentration about the median}\label{sec:median}
+
+Our bounds on the location of the determination degree were obtained
+by counting Chow vectors and estimating the expected number of rivals.
+For the concentration result we need neither count. Instead, we will
+compare the determination degree of a function of \(n+1\) variables
+with the determination degrees of its two restrictions obtained by
+fixing the last variable. For a randomly chosen function these
+restrictions are independent randomly chosen Boolean functions of
+\(n\) variables. This will enable us to relate the probabilities
+of determination at successive degrees and for successive numbers
+of variables.
+
+Suppose that we are given the Fourier coefficients of a Boolean
+function up to degree \(d\), where \(d\geq1\). What information does this give us about
+the Fourier coefficients of its two restrictions? As we will see, we
+can recover the Fourier coefficients of each restriction separately
+up to degree \(d-1\), whereas at degree \(d\) we are given only the sums
+of corresponding coefficients. However, if one of the restrictions
+is determined at degree \(d-1\), we can calculate its Fourier
+coefficients of degree \(d\) and hence, by subtraction, obtain those
+of the other restriction. This observation underlies the following lemma.
+
+\begin{lemma}\label{lem:faces}
+Let \(f_+\) and \(f_-\) be the restrictions of a Boolean function
+\(f\) of \(n+1\) variables obtained by fixing its last coordinate
+at \(1\) and \(-1\), respectively. Put
+\[
+ d_+=D_{\mathrm B}(f_+),\qquad
+ d_-=D_{\mathrm B}(f_-),\qquad
+ d_{\max}=\max\{d_+,d_-\}.
+\]
+Then
+\[
+ d_{\max}\leq D_{\mathrm B}(f)\leq d_{\max}+1.
+\]
+Furthermore, if \(d_+\ne d_-\), then \(D_{\mathrm B}(f)=d_{\max}\).
+
+In particular, for \(f\) to be determined at degree \(d\),
+
+\noindent\textup{(i)} it is \textup{necessary} that both \(f_+\) and
+\(f_-\) be determined at degree \(d\), and
+
+\noindent\textup{(ii)} for \(d\geq1\), it is \textup{sufficient} that
+both \(f_+\) and \(f_-\) be determined at degree \(d\) and that at
+least one of them be determined at degree \(d-1\).
+\end{lemma}
+
+\begin{proof}
+Suppose we know the Chow vector of \(f\) up to some degree \(d\).
+We will first establish which Fourier coefficients of the two
+restrictions are specified by this information. Separating the
+points of the cube according to the value of the last coordinate,
+we have, for \(S\subseteq[n]\),
+\[
+ \begin{aligned}
+ c_S(f)&=c_S(f_+)+c_S(f_-),\\
+ c_{S\cup\{n+1\}}(f)&=c_S(f_+)-c_S(f_-).
+ \end{aligned}
+\]
+In the first identity, the monomial \(\chi_S\) has the same value
+at \((x,1)\) and \((x,-1)\). In the second, multiplication by
+\(x_{n+1}\) changes the sign of the contribution from the face on
+which this coordinate is \(-1\). It follows that, if \(|S|\leq d-1\),
+both coefficients on the left are known, so we know both the sum
+and the difference of \(c_S(f_+)\) and \(c_S(f_-)\), and hence we
+know each of them. If \(|S|=d\), however, only their sum is given.
+
+Suppose that \(d<d_{\max}\) and, without loss of generality, that
+\(d<d_+\). Then \(f_+\) has a rival \(h\) at degree \(d\). Define
+a Boolean function \(g\) of \(n+1\) variables by
+\[
+ g(x,1)=h(x),\qquad g(x,-1)=f_-(x).
+\]
+Since \(h\ne f_+\), we have \(g\ne f\). Now, \(c_S(h)=c_S(f_+)\)
+for every \(S\subseteq[n]\) with \(|S|\leq d\). Applying the two
+identities above to \(g\) and \(f\), we therefore have
+\[
+ \begin{aligned}
+ c_S(g)&=c_S(h)+c_S(f_-)
+ =c_S(f_+)+c_S(f_-)=c_S(f),\\
+ c_{S\cup\{n+1\}}(g)&=c_S(h)-c_S(f_-)
+ =c_S(f_+)-c_S(f_-)=c_{S\cup\{n+1\}}(f).
+ \end{aligned}
+\]
+The first equality accounts for all Fourier coefficients of degree
+at most \(d\) whose indexing sets do not contain \(n+1\), and the
+second, applied to sets \(S\) with \(|S|\leq d-1\), accounts for
+all those whose indexing sets do contain \(n+1\). Thus \(g\) is a
+rival of \(f\) at degree \(d\). Since this holds for every
+\(d<d_{\max}\), we have established that
+\(D_{\mathrm B}(f)\geq d_{\max}\).
+
+For the upper bound, we will first establish the sufficient condition
+in (ii). Suppose that both restrictions are determined at degree
+\(d\geq1\) and that, without loss of generality, \(f_+\) is determined
+at degree \(d-1\). Let \(g\) be any Boolean function having the same
+degree-\(d\) Chow vector as \(f\). We wish to show that \(g=f\).
+
+By the observation at the beginning of the proof, the Fourier
+coefficients up to degree \(d-1\) of the restrictions \(g_+\) and
+\(g_-\) agree with those of \(f_+\) and \(f_-\), respectively.
+Since \(f_+\) is determined at degree \(d-1\), it follows that
+\(g_+=f_+\). In particular, these two functions have the same
+Fourier coefficients also at degree \(d\). For any \(S\subseteq[n]\)
+of cardinality \(d\), the first of our two identities therefore gives
+\[
+ c_S(g_-)=c_S(g)-c_S(g_+)
+ =c_S(f)-c_S(f_+)=c_S(f_-).
+\]
+Thus \(g_-\) and \(f_-\) have the same Fourier coefficients up to
+and including degree \(d\). Since \(f_-\) is determined at degree
+\(d\), we have \(g_-=f_-\). Consequently, \(g=f\), establishing (ii).
+
+Now, both restrictions are determined at degree \(d_{\max}\).
+Taking \(d=d_{\max}+1\), we see that both conditions in (ii) are
+satisfied, so
+\[
+ D_{\mathrm B}(f)\leq d_{\max}+1.
+\]
+Furthermore, if \(d_+\ne d_-\), then at least one of the restrictions
+is determined at degree \(d_{\max}-1\). We can therefore apply (ii)
+with \(d=d_{\max}\), giving \(D_{\mathrm B}(f)\leq d_{\max}\).
+Combining this with the lower bound already established, we obtain
+\[
+ D_{\mathrm B}(f)=d_{\max}.\qedhere
+\]
+\end{proof}
+
+Let \(F_n(d)=\Pr(D_n\le d)\), the probability that a randomly chosen
+Boolean function of \(n\) variables is determined at degree \(d\).
+We will use the necessary condition in Lemma~\ref{lem:faces}(i)
+and the sufficient condition in Lemma~\ref{lem:faces}(ii) to
+obtain, respectively, an upper bound on
+\(F_{n+1}(d)\) and a lower bound on \(F_{n+1}(d+1)\), in terms of
+probabilities of determination for functions of \(n\) variables.
+We will then combine these bounds in an inductive argument to
+establish the first inequality of Theorem~\ref{thm:B}, which
+relates probabilities of determination at successive degrees for
+a fixed number of variables.
+
+The two opposite faces of the cube of dimension \(n+1\) comprise
+disjoint sets of inputs. Since the values of the function at all
+inputs are chosen independently, the two restrictions are independent,
+each being uniformly distributed on \(\B\).
+Writing \(a=F_n(d)\) and
+\(b=F_n(d+1)\), we claim that
+\begin{equation}\label{eq:recur}
+ F_{n+1}(d)\le a^2,\qquad
+ F_{n+1}(d+1)\ge 2ab-a^2.
+\end{equation}
+Using the necessary condition in Lemma~\ref{lem:faces}(i), we see
+that, if the function is determined at degree \(d\), both its
+restrictions must be determined at this degree. By independence,
+the probability of this latter event is \(a^2\), giving the first
+inequality.
+
+Using the sufficient condition in Lemma~\ref{lem:faces}(ii), applied
+at degree \(d+1\), we see that the whole function is determined at
+degree \(d+1\) if both restrictions are determined at degree \(d+1\)
+and at least one is determined at degree \(d\). By independence, the
+probability that both restrictions are determined at degree \(d\)
+is \(a^2\), and the probability that one is determined at degree \(d\)
+and the other has determination degree exactly \(d+1\) is
+\(2a(b-a)\), the factor of 2 accounting for which restriction is
+determined at degree \(d\). These events are disjoint, so the
+probability of the sufficient condition is \(a^2+2a(b-a)=2ab-a^2\),
+establishing the second inequality.
+
+\paragraph{Proof of Theorem~\ref{thm:B}.}
+\pushQED{\qed}%
+Each of the inequalities in~\eqref{eq:recur} relates probabilities
+for two different numbers of variables. We will use the two
+together to compare the probabilities of having a rival at
+successive degrees, keeping the number of variables fixed.
+
+In terms of \(F_n\), the first inequality in Theorem~\ref{thm:B}
+states that
+\[
+ 1-F_n(d+1)\leq\bigl(1-F_n(d)\bigr)^2.
+\]
+We prove this by induction on \(n\). For \(n=1\), the left-hand side
+is zero for all \(d\geq0\), since the determination degree is at
+most 1. Suppose the result holds for \(n\). With \(a\) and \(b\) as
+above, the induction hypothesis gives
+\[
+ b\geq1-(1-a)^2=2a-a^2.
+\]
+The second inequality in~\eqref{eq:recur} therefore gives
+\[
+ \begin{aligned}
+ F_{n+1}(d+1)
+ &\geq2ab-a^2\\
+ &\geq2a(2a-a^2)-a^2\\
+ &=a^2(3-2a).
+ \end{aligned}
+\]
+On the other hand, \(F_{n+1}(d)\leq a^2\) by the first inequality
+in~\eqref{eq:recur}. Consequently,
+\[
+ \begin{aligned}
+ 1-F_{n+1}(d+1)
+ &\leq1-a^2(3-2a)\\
+ &\leq(1-a^2)^2\\
+ &\leq\bigl(1-F_{n+1}(d)\bigr)^2,
+ \end{aligned}
+\]
+the middle inequality following from the fact that
+\[
+ (1-a^2)^2-\bigl(1-a^2(3-2a)\bigr)=a^2(1-a)^2.
+\]
+This completes the induction.
+
+\medskip
+\noindent
+The inequality we have proved will give the upper tail bound by
+repeated squaring at successive degrees, keeping the number of
+variables fixed. For the lower tail, we will use the first inequality
+in~\eqref{eq:recur} to obtain a bound by repeated squaring, this time
+keeping the degree fixed and varying the number of variables. To do
+this, we will need to know how much the median can change when we
+add a variable.
+
+Recall that \(q_n\) is the least degree \(d\) for which
+\(F_n(d)\geq1/2\). If \(d<q_n\), then, by the first inequality
+in~\eqref{eq:recur},
+\[
+ F_{n+1}(d)\leq F_n(d)^2\leq F_n(d)<\frac12.
+\]
+Hence \(d<q_{n+1}\), and it follows that \(q_{n+1}\geq q_n\).
+To obtain an upper bound on \(q_{n+1}\), take \(d=q_n\) in the
+induction calculation above. Then \(a=F_n(q_n)\geq1/2\) and
+\[
+ F_{n+1}(q_n+1)\geq a^2(3-2a)\geq\frac12.
+\]
+Here we have used the fact that \(a^2(3-2a)\) is increasing on
+\([0,1]\) and equals \(1/2\) at \(a=1/2\). Thus at least half
+of the functions of \(n+1\) variables are determined at degree
+\(q_n+1\), and so \(q_{n+1}\leq q_n+1\). We have proved that
+\[
+ q_{n+1}-q_n\in\{0,1\}.
+\]
+
+For the upper tail, we keep the number of variables \(n\) fixed.
+Starting from \(1-F_n(q_n)\leq1/2\), each time we increase the degree
+by 1 we can square the previous upper bound, by the first
+inequality in Theorem~\ref{thm:B}. After \(r\) such steps we obtain
+\[
+ \begin{aligned}
+ \Pr(D_n>q_n+r)
+ &=1-F_n(q_n+r)\\
+ &\leq\bigl(1-F_n(q_n)\bigr)^{2^r}\\
+ &\leq2^{-2^r}.
+ \end{aligned}
+\]
+
+For the lower tail, our aim is to bound
+\[
+ \Pr(D_n<q_n-r)=F_n(q_n-r-1).
+\]
+We may suppose that \(r<q_n\leq n\), since otherwise the event in
+question is impossible. For \(r=0\), we have
+\(F_n(q_n-1)<1/2\) by the definition of \(q_n\). For \(r\geq1\),
+applying the first inequality in~\eqref{eq:recur} \(r\) times,
+keeping the degree \(d\) fixed, gives
+\[
+ F_n(d)\leq F_{n-1}(d)^2\leq\cdots\leq F_{n-r}(d)^{2^r}.
+\]
+Taking \(d=q_n-r-1\), we see that, to establish the required lower
+tail bound, it suffices to show that
+\[
+ F_{n-r}(q_n-r-1)<\frac12.
+\]
+Since the median can increase by at most 1 each time we add a
+variable, we have
+\[
+ q_n\leq q_{n-r}+r,
+\]
+and hence \(q_n-r-1<q_{n-r}\). Thus the degree \(q_n-r-1\) is
+strictly below the median determination degree for functions of
+\(n-r\) variables, so fewer than half of these functions are
+determined at this degree. Consequently,
+\[
+ \begin{aligned}
+ \Pr(D_n<q_n-r)
+ &=F_n(q_n-r-1)\\
+ &\leq F_{n-r}(q_n-r-1)^{2^r}\\
+ &<2^{-2^r}.
+ \end{aligned}\qedhere
+\]
+\popQED
+
+Although the median of \(D_n\) is asymptotic to \(n/2\), by
+Theorem~\ref{thm:A}, the variance of \(D_n\) is bounded independently
+of \(n\). Indeed, by Theorem~\ref{thm:B},
+\[
+ \begin{aligned}
+ \operatorname{Var}(D_n)
+ &=\operatorname{Var}(D_n-q_n)
+ \leq\mathbb E[(D_n-q_n)^2]\\
+ &=\sum_{r=1}^{n}r^2\Pr(|D_n-q_n|=r)\\
+ &\leq\sum_{r=1}^{n}r^2\Pr(|D_n-q_n|>r-1)\\
+ &\leq2\sum_{r=1}^{\infty}r^2\,2^{-2^{r-1}}<\infty.
+ \end{aligned}
+\]
+
+\Needspace{12\baselineskip}
+\paragraph{Where is the median?}
+Theorem~\ref{thm:B} leaves open the question of how accurately we
+can locate \(q_n\) itself. By~\eqref{eq:location}, the probabilities
+that \(D_n<\ell_n\) and that \(D_n>u_n\) both tend to zero. Thus
+\(\ell_n\le q_n\le u_n\) for all sufficiently large \(n\), by
+the definition of the median. Rationalising the difference of the square roots in the definitions
+of \(\ell_n\) and \(u_n\), we obtain
+\[
+ \begin{aligned}
+ u_n-\ell_n&=\frac{\sqrt n}{2}\,
+ \frac{2\ln\ln n+4-\ln(8\pi)}
+ {\sqrt{\ln n-\ln(8\pi)}+\sqrt{\ln n-2\ln\ln n-4}}+O(1)\\
+ &\sim\frac12\sqrt{\frac n{\ln n}}\,\ln\ln n,
+ \end{aligned}
+\]
+where the \(O(1)\) term accounts for rounding to integers.
+The width of this interval tends to infinity. This reflects our
+uncertainty about the location of the median. Theorem~\ref{thm:B}
+bounds the fluctuations about it uniformly in \(n\).
+
+It is natural to ask how close the median is to the lower end of this
+interval. Proposition~\ref{prop:many} shows that almost every Boolean
+function has a rival at degree \(\ell_n-1\). Recall from
+Section~\ref{sec:lower} that
+\[
+ R=N\sqrt{\frac{\ln n}{n}},
+\]
+where \(N=2^n\). By~\eqref{eq:round}, we have
+\[
+ A_{n,\ell_n-1}\leq N-(1-o(1))R
+ \qquad\text{and}\qquad
+ A_{n,\ell_n+1}\geq N+(1-o(1))R.
+\]
+Thus, on increasing the degree from \(\ell_n-1\) to \(\ell_n+1\),
+the quantity \(2^{A_{n,d}}\), which arose in our count of the
+possible Chow vectors in Section~\ref{sec:lower}, goes from being
+very much smaller than the number of Boolean functions to being
+very much larger.
+
+Suppose we were to place each of the \(2^N\) Boolean functions
+independently and uniformly in one of \(2^{\lceil A_{n,d}\rceil}\)
+classes. In this hypothetical model, the expected number of other
+functions in the class of a given function is
+\[
+ (2^N-1)2^{-\lceil A_{n,d}\rceil}.
+\]
+At degree \(d=\ell_n+1\), this is at most
+\[
+ 2^{N-A_{n,d}}\leq 2^{-(1-o(1))R},
+\]
+which tends to zero. Thus, in this model, with probability tending
+to 1, a function would be alone in its class.
+
+At the intermediate degree \(\ell_n\), however, the rounding in
+the definition of \(\ell_n\) matters. We have \(|t-s|\leq1/2\)
+at this degree, so the calculation leading to~\eqref{eq:round}
+also gives
+\[
+ |A_{n,\ell_n}-N|\leq(1+o(1))R.
+\]
+The main term \(2(s^2-t^2)/n\) in the estimate of
+\(\ln(A_{n,d}/N)\) can have either sign, depending on the rounding,
+so the estimate does not guarantee that \(A_{n,\ell_n}\) lies on
+one side of \(N\).
+
+Of course, the actual equivalence classes are determined by the
+Fourier coefficients of the functions, and there is no reason to
+suppose that the functions are distributed among these classes as
+in our model. Nevertheless, these considerations suggest the
+following question.
+
+\begin{question}\label{ques:two-degrees}
+Is it the case that
+\[
+ \Pr\bigl(D_n\in\{\ell_n,\ell_n+1\}\bigr)\longrightarrow1?
+\]
+\end{question}
+
+By Proposition~\ref{prop:many}, this is equivalent to asking whether
+almost every Boolean function is determined at degree \(\ell_n+1\).
+
+\Needspace{12\baselineskip}
+\appendix
+\section{The determinant inequality}\label{app:det}
+
+Recall that \(L_{n,k}\) is the lattice of integer-valued functions
+on \(\cube\) of Fourier degree at most \(k\). Throughout this
+appendix, by the degree of a function we mean the degree of its
+Fourier expansion, as distinct from its threshold degree. As before,
+\(m_{n,k}\) counts the subsets of \([n]\) of size at most \(k\).
+
+We give a self-contained proof of the determinant inequality used in
+Section~\ref{sec:upper}. This is equation~(1) in Plasma AI's
+research note \emph{Semistability of integer Boolean polynomial
+lattices}~\cite{Plasma}. We then calculate
+\(\det L_{n,k}\) and explain its connection with the congruences
+in Section~\ref{sec:lower}.
+
+Since the main subject of this paper is the Fourier analysis of
+Boolean functions, we have written the proof in some detail, with
+the aim of making it accessible to readers who may be unfamiliar
+with lattice theory.
+
+Every subgroup \(P\) of \(\mathbb Z^m\) has a \emph{lattice basis},
+that is, a set of linearly independent vectors \(b_1,\ldots,b_h\)
+in \(P\) such that every member of \(P\) is an integer linear
+combination of them. The number \(h\) is the \emph{rank} of \(P\)
+and is the dimension of the real vector space \(\spn P\) spanned
+by \(P\).
+
+The \emph{determinant} of \(P\) is the \(h\)-dimensional Euclidean
+volume of the parallelepiped generated by a lattice basis of \(P\).
+This volume is measured in \(\spn P\) and is independent of the
+choice of lattice basis. The zero lattice has rank 0 and we take
+its determinant to be 1.
+
+\begin{theorem}\label{thm:lattice}
+Let \(0\le k\le n\). For every sublattice \(P\) of \(L_{n,k}\) of
+positive rank \(h\),
+\[
+ \frac{\log_2\det P}{h}\ge
+ \frac{A_{n,k}}{m_{n,k}}=
+ \frac{1}{m_{n,k}}\sum_{\substack{S\subseteq[n]\\|S|\le k}}
+                      \left(\frac n2-|S|\right).
+\]
+\end{theorem}
+
+The \(m_{n,k}\) Fourier monomials \(\chi_S\) with \(|S|\le k\)
+are integer-valued and form a basis of the real vector space of
+functions of degree at most \(k\). Thus this space is precisely
+\(\spn L_{n,k}\), and \(L_{n,k}\) has rank \(m_{n,k}\).
+
+As we shall show at the end of this appendix, \(\det L_{n,k}=2^{A_{n,k}}\).
+The theorem therefore asserts that
+\[
+ (\det P)^{1/h}\geq(\det L_{n,k})^{1/m_{n,k}}.
+\]
+In other words, if we normalise the determinant of a lattice by
+taking the \(h\)th root when its rank is \(h\), no non-zero
+sublattice of \(L_{n,k}\) has a smaller normalised determinant than
+\(L_{n,k}\) itself. This property is known as \emph{semistability}.
+
+In~\cite{Plasma}, symmetry reduces the problem to sublattices
+whose real spans are generated by Fourier monomials. A compression
+argument involving finite quotient groups then reduces it to the
+case in which the indexing sets are closed under taking subsets.
+
+We avoid both reductions by restricting functions to opposite
+faces, as in Section~\ref{sec:median}. This gives us a recursive
+inequality for the determinant. We use this inequality to obtain,
+by induction on \(n\), a lower bound on the logarithm of the
+determinant in terms of a weighted sum. We then use a weighted
+version of the comparison of mean set sizes in~\cite{Plasma}.
+
+\Needspace{8\baselineskip}
+\paragraph{The two restrictions.}
+Let \(P\) be any sublattice of \(\mathbb Z^N\), of rank \(h\),
+where \(N=2^n\). We allow \(P\) to be the zero lattice.
+For \(n\ge1\), order the points of the cube by listing first those
+with \(x_n=1\) and then those with \(x_n=-1\), using the same order
+of the points of \(\{-1,1\}^{n-1}\) on each face. Each member of
+\(P\) can therefore be written as a concatenation \((u,v)\) of two
+vectors in \(\mathbb Z^{2^{n-1}}\), where \(u\) and \(v\) are its
+restrictions to \(x_n=1\) and \(x_n=-1\), respectively.
+
+As \((u,v)\) ranges over \(P\), let \(Q_+\) be the set of all
+vectors \(u\) that occur, and let \(Q_-\) be the set of all vectors
+\(v\) that occur. Thus
+\[
+ Q_+=\{u:(u,v)\in P\text{ for some }v\},\qquad
+ Q_-=\{v:(u,v)\in P\text{ for some }u\}.
+\]
+We will also need the restrictions of those functions which vanish
+on the opposite face. Put
+\[
+ K_+=\{u:(u,0)\in P\},\qquad K_-=\{v:(0,v)\in P\}.
+\]
+Since \(P\) is closed under addition and negation, so is each of
+these four sets. They are therefore subgroups of
+\(\mathbb Z^{2^{n-1}}\), and hence lattices, with
+\(K_+\subseteq Q_+\) and \(K_-\subseteq Q_-\).
+
+If the functions in \(P\) have degree at most \(k\), so do those
+in \(Q_+\) and \(Q_-\). For \(K_+\) and \(K_-\), the bound drops
+to \(k-1\). Indeed, \((u,0)\) is the function \((1+x_n)u/2\),
+of degree \(1+\deg u\) if \(u\ne0\), since \(u\) does not involve
+\(x_n\). The same argument applies to \((0,v)\). In particular,
+if \(k=0\), then \(K_+=K_-=\{0\}\), since a constant function
+which vanishes on one face vanishes everywhere.
+
+Let \(u_1,\ldots,u_s\) be a lattice basis of \(Q_+\). By the
+definition of \(Q_+\), for each \(i\) we can choose \(v_i\) such
+that \((u_i,v_i)\in P\). Let \(y_1,\ldots,y_t\) be a lattice basis
+of \(K_-\). We will show that
+\[
+ (u_1,v_1),\ldots,(u_s,v_s),(0,y_1),\ldots,(0,y_t)
+\]
+form a lattice basis of \(P\).
+
+To see this, take any \((u,v)\in P\). Since \(u\in Q_+\), we can
+write \(u=\sum_{i=1}^s a_i u_i\) for unique integers \(a_i\). Now
+\[
+ (u,v)-\sum_{i=1}^s a_i(u_i,v_i)
+ =\left(0,v-\sum_{i=1}^s a_iv_i\right)\in P.
+\]
+Hence \(v-\sum_{i=1}^s a_iv_i\) belongs to \(K_-\), so
+\[
+ v-\sum_{i=1}^s a_iv_i=\sum_{j=1}^t b_jy_j
+\]
+for unique integers \(b_j\). Thus every member of \(P\) can be
+expressed uniquely as an integer linear combination of the indicated
+vectors.
+
+To see directly that these vectors are linearly independent over
+\(\mathbb R\), suppose that a real linear combination of them is
+zero. Comparing first restrictions, we see that the coefficients
+of the \((u_i,v_i)\) are all zero, since \(u_1,\ldots,u_s\) are
+linearly independent. The coefficients of the \((0,y_j)\) must
+then also be zero, by the linear independence of \(y_1,\ldots,y_t\).
+We therefore have a lattice basis of \(P\).
+
+It follows that \(h=s+t=\rk Q_++\rk K_-\). Interchanging the roles
+of the two faces gives the second of the equalities
+\[
+ h=\rk Q_++\rk K_-=\rk Q_-+\rk K_+.
+\]
+
+\Needspace{15\baselineskip}
+\paragraph{Comparing the determinants.}
+Since the functions in the two lattices \(K_+\times\{0\}\) and
+\(\{0\}\times K_-\) are supported on opposite faces of the cube,
+every vector in one lattice is orthogonal to every vector in the
+other. Take bases of the real vector spaces spanned by
+\(K_+\times\{0\}\) and \(\{0\}\times K_-\), respectively. By
+orthogonality, their union is linearly independent. To complete
+this union to a basis of \(\spn P\), we need a further \(r\)
+vectors, where, by the rank identities above,
+\[
+ r=h-\rk K_+-\rk K_-=\rk Q_+-\rk K_+=\rk Q_--\rk K_-.
+\]
+Thus \(r\) is the number of dimensions of \(\spn P\) still to be
+accounted for once we have considered all the functions in \(P\)
+supported on just one of the two faces. Each of these \(r\)
+additional vectors will account for a factor of 2 in the following
+inequality.
+
+\begin{lemma}\label{lem:face-det}
+With the above notation,
+\[
+ (\det P)^2\ge 2^r\det Q_+\det K_-\det Q_-\det K_+.
+\]
+\end{lemma}
+
+\begin{proof}
+We wish to show that
+\[
+ \frac{\det Q_+\det K_-}{\det P}\,
+ \frac{\det Q_-\det K_+}{\det P}\le 2^{-r}.
+\]
+We will interpret each of the two ratios on the left as the factor
+by which a linear map multiplies \(h\)-dimensional volumes.
+
+Consider the first ratio. The two factors in the numerator suggest
+that we should map \(\spn P\) into
+\(\spn Q_+\times\spn K_-\), a space of dimension
+\(\rk Q_++\rk K_-=h\). If \((u,v)\in\spn P\), then \(u\) already
+belongs to \(\spn Q_+\). We therefore leave \(u\) unchanged and
+project \(v\) orthogonally onto \(\spn K_-\). More precisely, let
+\(\pi_-\) denote orthogonal projection onto \(\spn K_-\) and define
+\(T_+\colon\spn P\to\mathbb R^N\) by
+\[
+ T_+(u,v)=(u,\pi_-(v)).
+\]
+
+By what factor does \(T_+\) multiply volumes? Take a basis of
+\(\spn P\) and consider the parallelepiped it generates. The
+ratio of the volume of its image under \(T_+\) to its original
+volume is independent of the choice of basis. Indeed, any change
+of basis amounts to taking certain linear combinations of the
+basis vectors. By linearity of \(T_+\), we take the same linear
+combinations of their images. Thus both volumes are multiplied
+by the absolute value of the determinant of the change-of-basis
+matrix. We will use the
+lattice basis of \(P\) constructed earlier to calculate the ratio
+exactly, and an orthonormal basis of \(\spn P\) to obtain an upper
+bound on it.
+
+The parallelepiped generated by our lattice basis of \(P\) has
+volume \(\det P\). Since \(\pi_-(y_j)=y_j\) for each \(j\), the
+image of this parallelepiped is generated by
+\[
+ (u_1,\pi_-(v_1)),\ldots,(u_s,\pi_-(v_s)),(0,y_1),\ldots,(0,y_t).
+\]
+Now \(\pi_-(v_i)\) belongs to \(\spn K_-\), of which
+\(y_1,\ldots,y_t\) form a basis. So, for each \(i\), we can write
+\[
+ (0,\pi_-(v_i))=\sum_{j=1}^t c_{ij}(0,y_j)
+\]
+for some real numbers \(c_{ij}\). We can therefore subtract
+\((0,\pi_-(v_i))\) from \((u_i,\pi_-(v_i))\) without changing the
+volume of the image parallelepiped, since we are subtracting a
+linear combination of the other generating vectors. The coefficients
+need not be integers, since it is only the volume that we wish to
+preserve.
+
+We are left with
+\[
+ (u_1,0),\ldots,(u_s,0),(0,y_1),\ldots,(0,y_t).
+\]
+The first \(s\) vectors form a lattice basis of \(Q_+\times\{0\}\)
+and the last \(t\) a lattice basis of \(\{0\}\times K_-\). The corresponding
+parallelepipeds have volumes \(\det Q_+\) and \(\det K_-\).
+Since they lie in orthogonal subspaces, the volume of the image
+is the product \(\det Q_+\det K_-\). Thus
+\(T_+\) multiplies volumes by \(\det Q_+\det K_-/\det P\).
+
+We now choose the orthonormal basis which we will use to bound
+this ratio. Apply the Gram--Schmidt orthonormalisation process to
+lattice bases of \(K_+\times\{0\}\) and \(\{0\}\times K_-\) to
+obtain orthonormal bases of the corresponding real vector spaces.
+The resulting vectors need not themselves belong to the lattices.
+Take first the orthonormal basis of \(\spn K_+\times\{0\}\) and
+then that of \(\{0\}\times\spn K_-\). Since the two spaces are
+orthogonal, we now have an orthonormal set of \(h-r\) vectors.
+Complete this set to an orthonormal basis of \(\spn P\) by
+adjoining \(r\) vectors \((p_i,q_i)\), \(1\le i\le r\).
+
+What does \(T_+\) do to these basis vectors? It fixes the first
+\(h-r\), since their second restrictions all belong to
+\(\spn K_-\). On the other hand, each \((p_i,q_i)\) is orthogonal
+to \(\{0\}\times\spn K_-\), so, for every \(y\in\spn K_-\),
+\[
+ \langle q_i,y\rangle=\langle(p_i,q_i),(0,y)\rangle=0.
+\]
+Hence \(\pi_-(q_i)=0\), and \(T_+(p_i,q_i)=(p_i,0)\).
+
+The parallelepiped generated by this orthonormal basis has volume 1
+before we apply \(T_+\). The first \(h-r\) images have length 1
+and the remaining images have lengths
+\(\|p_1\|,\ldots,\|p_r\|\). By Hadamard's inequality, the volume
+of a parallelepiped is at most the product of the lengths of its
+generating vectors. Hence
+\[
+ \frac{\det Q_+\det K_-}{\det P}\le\prod_{i=1}^r\|p_i\|.
+\]
+
+For the second ratio, let \(\pi_+\) denote orthogonal projection
+onto \(\spn K_+\) and put
+\[
+ T_-(u,v)=(\pi_+(u),v).
+\]
+Interchanging the faces in the argument above, we now choose
+vectors in \(P\) whose second restrictions form a lattice basis
+of \(Q_-\), and adjoin a lattice basis of \(K_+\times\{0\}\).
+Thus \(T_-\) multiplies volumes by \(\det Q_-\det K_+/\det P\).
+Using the \emph{same} orthonormal basis as for \(T_+\), we see
+that \(T_-\) fixes the first \(h-r\) vectors and sends each
+\((p_i,q_i)\) to \((0,q_i)\). We therefore obtain
+\[
+ \frac{\det Q_-\det K_+}{\det P}\le\prod_{i=1}^r\|q_i\|.
+\]
+
+We can now see why it was important to use the same orthonormal
+basis for the two estimates. The vectors \(p_i\) and \(q_i\) are
+the two restrictions of a single unit vector and occupy disjoint
+sets of coordinates. Thus
+\(\|p_i\|^2+\|q_i\|^2=\|(p_i,q_i)\|^2=1\). The
+arithmetic--geometric mean inequality therefore gives
+\[
+ \|p_i\|\|q_i\|\le\frac{\|p_i\|^2+\|q_i\|^2}{2}=\frac12.
+\]
+Multiplying the two bounds therefore gives
+\[
+ \frac{\det Q_+\det K_-\det Q_-\det K_+}{(\det P)^2}
+ \le \prod_{i=1}^r\|p_i\|\|q_i\|\le 2^{-r},
+\]
+as required.
+\end{proof}
+
+\Needspace{11\baselineskip}
+\paragraph{Proof of Theorem~\ref{thm:lattice}.}
+\pushQED{\qed}%
+The right-hand side of the inequality in Theorem~\ref{thm:lattice}
+is the average of \(n/2-|S|\) over the \(m_{n,k}\) subsets \(S\)
+of \([n]\) of size at most \(k\).
+
+We shall assign a non-negative weight \(w_P(S)\) to each subset
+\(S\) of \([n]\). The weights will add up to the rank \(h\) of \(P\)
+and, when \(P\subseteq L_{n,k}\), will vanish for \(|S|>k\).
+Our aim is to show that
+\[
+ \frac{\log_2\det P}{h}
+ \ge \frac1h\sum_{\substack{S\subseteq[n]\\|S|\le k}}
+       \left(\frac n2-|S|\right)w_P(S)
+ \ge \frac{A_{n,k}}{m_{n,k}}.
+\]
+The first inequality will follow from Lemma~\ref{lem:face-det}.
+To establish the second, we shall show that deleting an element
+from a set cannot decrease its weight, and use this to compare the
+weighted average with the ordinary average.
+
+We begin by considering an arbitrary sublattice \(P\) of
+\(\mathbb Z^{2^n}\), of rank \(h\), allowing for the possibility
+that \(h=0\).
+
+\medskip\noindent
+\emph{The determinant inequality and the rank identity.}
+Taking logarithms to base 2 in Lemma~\ref{lem:face-det} and
+dividing by 2, we obtain, for \(n\ge1\),
+\begin{equation}\label{eq:log-faces}
+ \log_2\det P\ge\frac r2+
+ \frac12\sum_{\sigma\in\{+,-\}}
+ \bigl(\log_2\det Q_\sigma+\log_2\det K_\sigma\bigr).
+\end{equation}
+Recall also that
+\[
+ \rk P=\rk Q_++\rk K_-=\rk Q_-+\rk K_+.
+\]
+Adding these two expressions for the rank of \(P\) and dividing
+by 2 gives
+\begin{equation}\label{eq:rank-faces}
+ \rk P=\frac12\sum_{\sigma\in\{+,-\}}
+ \bigl(\rk Q_\sigma+\rk K_\sigma\bigr).
+\end{equation}
+Notice that in both~\eqref{eq:log-faces} and~\eqref{eq:rank-faces}
+we add the contributions from \(Q_\sigma\) and \(K_\sigma\) for
+each choice of face, and average over the two choices of face.
+
+Each of the four lattices on the right-hand sides of
+\eqref{eq:log-faces} and~\eqref{eq:rank-faces} is itself a lattice
+of integer-valued functions of \(n-1\) variables. We can therefore
+apply the same construction to each of these lattices, and continue
+in this way until no variables remain.
+
+\medskip\noindent
+\emph{Assigning weights to sets.}
+Consider what is involved in specifying one particular sequence
+of restrictions, dealing with the variables in the order
+\(x_n,\ldots,x_1\).
+
+At each step we have to specify two things.
+First, which of the two faces do we restrict to? Secondly, having
+chosen the face, do we pass to the corresponding lattice \(Q\)
+or to the corresponding lattice \(K\)?
+
+Suppose that, when we come to eliminate the variable \(x_i\), we
+restrict to the face \(x_i=\varepsilon_i\), where \(\varepsilon_i\)
+is either 1 or \(-1\). Our choices of face are therefore specified
+by a point \(\varepsilon=(\varepsilon_1,\ldots,\varepsilon_n)\)
+of the cube.
+
+Even when all these choices have been made, we still have to
+decide, at each step, whether to pass to \(Q_{\varepsilon_i}\)
+or to \(K_{\varepsilon_i}\). Here the subscripts 1 and \(-1\)
+stand for \(+\) and \(-\), respectively. Let \(S\) be the set of
+indices \(i\) for which we pass to \(K_{\varepsilon_i}\).
+
+When we come to eliminate \(x_i\), it is the last of the remaining
+variables \(x_1,\ldots,x_i\). We can therefore apply the definitions
+of \(Q_\pm\) and \(K_\pm\) to the \emph{current} lattice, passing to
+\[
+ \begin{cases}
+ K_{\varepsilon_i}&\text{if }i\in S,\\
+ Q_{\varepsilon_i}&\text{if }i\notin S.
+ \end{cases}
+\]
+In other words, we impose the additional requirement that the
+function vanish on the opposite face \(x_i=-\varepsilon_i\)
+precisely when \(i\in S\).
+
+Together, \(\varepsilon\) and \(S\) specify completely a sequence
+of restrictions. After all the variables have been eliminated, we
+obtain a subgroup of \(\mathbb Z\), since each function now has
+just one value. If \(n=0\), the lattice \(P\) itself is already a
+subgroup of \(\mathbb Z\).
+
+Let \(\rho_P(S,\varepsilon)\) denote the rank of the final subgroup
+obtained when we start with \(P\) and make the choices specified
+by \(S\) and \(\varepsilon\). This rank is 0 or 1 according as the
+subgroup is zero or non-zero.
+
+For each \(S\subseteq[n]\), we define its weight to be the average
+of these ranks over all choices of \(\varepsilon\). Thus
+\begin{equation}\label{eq:weight-rank}
+ w_P(S)=\frac1{2^n}\sum_{\varepsilon\in\cube}\rho_P(S,\varepsilon).
+\end{equation}
+Equivalently, \(w_P(S)\) is the proportion of the \(2^n\) choices
+of \(\varepsilon\) for which the final subgroup is non-zero.
+In particular, \(0\le w_P(S)\le1\).
+
+When \(S=\emptyset\), we pass to a \(Q\) lattice at
+every step. We simply fix the variables one at a time, so that
+the final subgroup is
+\[
+ \{f(\varepsilon):f\in P\}.
+\]
+Its rank is 0 if every member of \(P\) vanishes at \(\varepsilon\)
+and 1 otherwise. Thus \(w_P(\emptyset)\) is the proportion of
+points of the cube at which some member of \(P\) is non-zero.
+
+When \(S\) is non-empty, we impose an additional requirement at
+each step corresponding to an index \(i\in S\). Before restricting
+to the face \(x_i=\varepsilon_i\), we retain only those functions
+in the current lattice which vanish identically on the opposite
+face \(x_i=-\varepsilon_i\). Consequently, the final subgroup may
+be a proper subgroup of \(\{f(\varepsilon):f\in P\}\).
+
+\medskip\noindent
+\emph{Recursive identities for the weights.}
+We now express the weights associated with \(P\) in terms of those
+associated with \(Q_+,Q_-,K_+\) and \(K_-\).
+
+Suppose that \(n\ge1\) and let \(T\subseteq[n-1]\). Consider first
+the procedure defining \(w_P(T)\). Since \(n\notin T\), at the
+step corresponding to \(x_n\) we pass from \(P\) to
+\(Q_{\varepsilon_n}\). The remaining \(n-1\) steps are precisely
+those specified by \(T\) and
+\(\varepsilon'=(\varepsilon_1,\ldots,\varepsilon_{n-1})\),
+starting with the lattice \(Q_{\varepsilon_n}\). Hence
+\[
+ \rho_P(T,\varepsilon)=
+ \rho_{Q_{\varepsilon_n}}(T,\varepsilon').
+\]
+For \(T\cup\{n\}\), the only difference is that at the step
+corresponding to \(x_n\) we pass to \(K_{\varepsilon_n}\).
+Splitting the average in~\eqref{eq:weight-rank} according to
+whether \(\varepsilon_n\) is 1 or \(-1\), we therefore obtain
+\begin{equation}\label{eq:weight-faces}
+ \begin{aligned}
+ w_P(T)&=\frac12\bigl(w_{Q_+}(T)+w_{Q_-}(T)\bigr),\\
+ w_P(T\cup\{n\})&=\frac12\bigl(w_{K_+}(T)+w_{K_-}(T)\bigr).
+ \end{aligned}
+\end{equation}
+
+\medskip\noindent
+\emph{The rank.}
+We first use~\eqref{eq:weight-faces} to show that the weights
+associated with any lattice sum to its rank. That is,
+\begin{equation}\label{eq:weight-sum}
+ \sum_{S\subseteq[n]}w_P(S)=\rk P.
+\end{equation}
+We proceed by induction on \(n\). When \(n=0\), the only weight
+is \(w_P(\emptyset)=\rk P\).
+
+Suppose that \(n\ge1\) and that~\eqref{eq:weight-sum} holds for
+every sublattice of \(\mathbb Z^{2^{n-1}}\). Partitioning the subsets
+of \([n]\) according to whether or not they contain \(n\), and
+using~\eqref{eq:weight-faces}, we obtain
+\[
+ \begin{aligned}
+ \sum_{S\subseteq[n]}w_P(S)
+ &=\sum_{T\subseteq[n-1]}\bigl(w_P(T)+w_P(T\cup\{n\})\bigr)\\
+ &=\frac12\sum_{\sigma\in\{+,-\}}\sum_{T\subseteq[n-1]}
+       \bigl(w_{Q_\sigma}(T)+w_{K_\sigma}(T)\bigr)\\
+ &=\frac12\sum_{\sigma\in\{+,-\}}\bigl(\rk Q_\sigma+\rk K_\sigma\bigr)\\
+ &=\rk P,
+ \end{aligned}
+\]
+where the penultimate equality follows from the induction hypothesis
+and the last from~\eqref{eq:rank-faces}. This proves~\eqref{eq:weight-sum}.
+
+\Needspace{10\baselineskip}
+\medskip\noindent
+\emph{The determinant.}
+For any sublattice \(P\) of \(\mathbb Z^{2^n}\), let
+\[
+ F(P)=\sum_{S\subseteq[n]}\left(\frac n2-|S|\right)w_P(S).
+\]
+Here \(n\) is the number of variables of the functions in \(P\).
+In particular, when evaluating \(F(Q_\sigma)\) or \(F(K_\sigma)\),
+we use \(n-1\) in place of \(n\).
+
+We shall show that
+\begin{equation}\label{eq:weighted-det}
+ \log_2\det P\ge F(P).
+\end{equation}
+Recall from~\eqref{eq:log-faces} that, for \(n\ge1\),
+\[
+ \log_2\det P\ge\frac r2+
+ \frac12\sum_{\sigma\in\{+,-\}}
+ \bigl(\log_2\det Q_\sigma+\log_2\det K_\sigma\bigr).
+\]
+The key observation is that \(F\) satisfies the corresponding equality,
+\begin{equation}\label{eq:F-faces}
+ F(P)=\frac r2+\frac12\sum_{\sigma\in\{+,-\}}
+ \bigl(F(Q_\sigma)+F(K_\sigma)\bigr).
+\end{equation}
+Once we have established~\eqref{eq:F-faces},
+inequality~\eqref{eq:weighted-det} will follow immediately by
+induction on \(n\).
+
+To prove~\eqref{eq:F-faces}, we again partition the subsets of
+\([n]\) according to whether or not they contain \(n\).
+Using~\eqref{eq:weight-faces}, we obtain
+\[
+ \begin{aligned}
+ F(P)
+ ={}&\frac12\sum_{\sigma\in\{+,-\}}\sum_{T\subseteq[n-1]}
+ \left(\frac n2-|T|\right)w_{Q_\sigma}(T)\\
+ &+\frac12\sum_{\sigma\in\{+,-\}}\sum_{T\subseteq[n-1]}
+ \left(\frac n2-|T|-1\right)w_{K_\sigma}(T).
+ \end{aligned}
+\]
+We now compare the coefficients in these two sums with those
+occurring in the definitions of \(F(Q_\sigma)\) and \(F(K_\sigma)\).
+We have
+\[
+ \begin{aligned}
+ \frac n2-|T|&=\left(\frac{n-1}{2}-|T|\right)+\frac12,\\
+ \frac n2-|T|-1&=\left(\frac{n-1}{2}-|T|\right)-\frac12.
+ \end{aligned}
+\]
+Thus the coefficient in the first sum exceeds the corresponding
+coefficient in \(F(Q_\sigma)\) by \(1/2\), while that in the second
+sum is less than the corresponding coefficient in \(F(K_\sigma)\)
+by \(1/2\).
+
+Since the weights associated with each lattice sum to its rank,
+it follows from~\eqref{eq:weight-sum} that
+\[
+ \begin{aligned}
+ F(P)=\frac12\sum_{\sigma\in\{+,-\}}\Bigl[&
+ \bigl(F(Q_\sigma)+\tfrac12\rk Q_\sigma\bigr)\\
+ &+\bigl(F(K_\sigma)-\tfrac12\rk K_\sigma\bigr)\Bigr].
+ \end{aligned}
+\]
+But \(\rk Q_\sigma-\rk K_\sigma=r\) for either choice of
+\(\sigma\). The contribution from the rank terms is therefore
+\[
+ \frac14\sum_{\sigma\in\{+,-\}}\bigl(\rk Q_\sigma-\rk K_\sigma\bigr)
+ =\frac14(r+r)=\frac r2.
+\]
+This establishes~\eqref{eq:F-faces}.
+
+\Needspace{12\baselineskip}
+We can now prove~\eqref{eq:weighted-det} by induction on \(n\).
+When \(n=0\), the only set is \(\emptyset\), whose coefficient is
+zero, so \(F(P)=0\). Since every subgroup of \(\mathbb Z\) has
+determinant at least 1, the result follows.
+
+Suppose that \(n\ge1\) and that
+\[
+ \log_2\det L\ge F(L)
+\]
+for every sublattice \(L\) of \(\mathbb Z^{2^{n-1}}\).
+
+In particular, the induction hypothesis applies to each of
+\(Q_+,Q_-,K_+\) and \(K_-\). Hence
+\[
+ \begin{aligned}
+ \log_2\det P
+ &\ge\frac r2+\frac12\sum_{\sigma\in\{+,-\}}
+ \bigl(\log_2\det Q_\sigma+\log_2\det K_\sigma\bigr)\\
+ &\ge\frac r2+\frac12\sum_{\sigma\in\{+,-\}}
+ \bigl(F(Q_\sigma)+F(K_\sigma)\bigr)\\
+ &=F(P),
+ \end{aligned}
+\]
+where the first inequality is~\eqref{eq:log-faces} and the final
+equality is~\eqref{eq:F-faces}. This completes the induction.
+
+\medskip\noindent
+\emph{The degree bound.}
+Suppose now that \(P\subseteq L_{n,k}\) has positive rank \(h\).
+
+As we observed earlier, each passage to a \(K\) lattice reduces the
+degree bound by one. After \(k\) such passages, only constant
+functions remain, and the only constant function which vanishes on
+a face is the zero function.
+
+Thus, if \(|S|>k\), the final subgroup is zero for every choice of
+\(\varepsilon\), so that \(w_P(S)=0\). It follows
+from~\eqref{eq:weight-sum} that
+\[
+ \sum_{\substack{S\subseteq[n]\\|S|\le k}}w_P(S)=h.
+\]
+In particular, when \(P=L_{n,k}\), the weights in this sum add up
+to \(m_{n,k}\), since this is the rank of \(L_{n,k}\). But there
+are precisely \(m_{n,k}\) terms in the sum, each at most 1.
+Consequently,
+\[
+ w_{L_{n,k}}(S)=1\qquad\text{whenever }|S|\le k.
+\]
+Thus \(F(L_{n,k})=A_{n,k}\). Since we shall show at the end of
+this appendix that \(\det L_{n,k}=2^{A_{n,k}}\), equality holds
+in~\eqref{eq:weighted-det} when \(P=L_{n,k}\).
+
+For an arbitrary sublattice \(P\) of \(L_{n,k}\) of positive rank
+\(h\), we have now established, by~\eqref{eq:weighted-det}, that
+\[
+ \frac{\log_2\det P}{h}
+ \ge\frac1h\sum_{\substack{S\subseteq[n]\\|S|\le k}}
+ \left(\frac n2-|S|\right)w_P(S).
+\]
+This is the first of the two inequalities stated at the beginning
+of the proof. It remains to show that the weighted average on the
+right is at least the ordinary average of the same quantities.
+
+\medskip\noindent
+\emph{Monotonicity of the weights.}
+Since \(n/2-|S|\) decreases as the size of \(S\) increases, the
+following property of the weights will be useful. Deleting an
+element from a set cannot decrease its weight. That is, if
+\(i\in S\), then
+\begin{equation}\label{eq:weight-monotone}
+ w_P(S)\le w_P(S\setminus\{i\}).
+\end{equation}
+To see this, compare the procedures for \(S\) and \(S\setminus\{i\}\),
+using the \emph{same} point \(\varepsilon\).
+
+They agree until we come to \(x_i\). At that step we replace
+\(K_{\varepsilon_i}\) by \(Q_{\varepsilon_i}\), which contains it.
+At each subsequent step, every restriction available from the
+smaller lattice is still available from the larger one, even if
+we require vanishing on the opposite face.
+
+Thus the final subgroup for \(S\) is contained in that for
+\(S\setminus\{i\}\). It follows that
+\[
+ \rho_P(S,\varepsilon)\le\rho_P(S\setminus\{i\},\varepsilon).
+\]
+Averaging over \(\varepsilon\) gives~\eqref{eq:weight-monotone}.
+
+\Needspace{9\baselineskip}
+\medskip\noindent
+\emph{Comparing mean set sizes.}
+Let \(\mu\) be the mean size of a subset of \([n]\) of size at
+most \(k\). Thus
+\[
+ \mu=\frac1{m_{n,k}}\sum_{j=0}^k j\binom nj
+ \qquad\text{and}\qquad
+ \frac{A_{n,k}}{m_{n,k}}=\frac n2-\mu.
+\]
+It therefore suffices to show that the weighted mean size of
+these subsets is at most \(\mu\), that is,
+\[
+ \frac1h\sum_{\substack{S\subseteq[n]\\|S|\le k}}|S|w_P(S)\le\mu.
+\]
+
+For \(0\le j\le k\), let \(p_j\) be the average weight of a
+\(j\)-element subset of \([n]\), so that
+\[
+ p_j=\frac{1}{\binom nj}
+ \sum_{\substack{S\subseteq[n]\\|S|=j}}w_P(S).
+\]
+We claim that \(p_j\) is non-increasing in \(j\).
+Indeed, for \(0\le j<k\), choose a \((j+1)\)-element subset of
+\([n]\) uniformly at random and delete a uniformly chosen element
+of it. Each \(j\)-element set can be obtained in precisely
+\(n-j\) ways, one for each possible deleted element. Thus the
+resulting set is uniformly distributed over the \(j\)-element
+subsets of \([n]\). By~\eqref{eq:weight-monotone}, its weight is
+at least that of the original set. Taking averages gives
+\(p_j\ge p_{j+1}\).
+
+Since \(0\le\mu\le k\), we have \(0\le\lfloor\mu\rfloor\le k\),
+so \(p_{\lfloor\mu\rfloor}\) is well defined. If \(j\le\mu\), then
+\[
+ p_j\ge p_{\lfloor\mu\rfloor}\qquad\text{and}\qquad j-\mu\le0.
+\]
+If \(j>\mu\), both inequalities are reversed. In either case,
+\[
+ (j-\mu)p_j\le(j-\mu)p_{\lfloor\mu\rfloor}.
+\]
+Consequently,
+\[
+ \begin{aligned}
+ \sum_{\substack{S\subseteq[n]\\|S|\le k}}(|S|-\mu)w_P(S)
+ &=\sum_{j=0}^k(j-\mu)\binom nj p_j\\
+ &\le p_{\lfloor\mu\rfloor}\sum_{j=0}^k(j-\mu)\binom nj\\
+ &=0,
+ \end{aligned}
+\]
+where the last equality follows from the definition of \(\mu\).
+Since the weights add up to \(h\), we have therefore shown that
+\[
+ \sum_{\substack{S\subseteq[n]\\|S|\le k}}|S|w_P(S)\le h\mu,
+\]
+as required.
+
+Our lower bound on the logarithm of the determinant now gives
+\[
+ \begin{aligned}
+ \frac{\log_2\det P}{h}
+ &\ge\frac n2-\frac1h
+ \sum_{\substack{S\subseteq[n]\\|S|\le k}}|S|w_P(S)\\
+ &\ge\frac n2-\mu\\
+ &=\frac{A_{n,k}}{m_{n,k}}.
+ \end{aligned}\qedhere
+\]
+\popQED
+
+\Needspace{9\baselineskip}
+\paragraph{Why does \(A_{n,d}\) occur in both counts?}
+We will calculate \(\det L_{n,k}\) directly by finding a lattice
+basis. The product which we expanded in deriving the
+congruence~\eqref{eq:cong} suggests which functions to use.
+
+For \(S\subseteq[n]\), let
+\[
+ b_S(x)=2^{-|S|}\prod_{i\in S}(1+x_i).
+\]
+Thus \(b_S(x)\) is 1 if \(x_i=1\) for every
+\(i\in S\), and is 0 otherwise. Expanding the product, we obtain
+\[
+ b_S=2^{-|S|}\sum_{T\subseteq S}\chi_T.
+\]
+In particular, \(b_S\) belongs to \(L_{n,k}\) whenever \(|S|\le k\).
+If we order the sets of size at most \(k\) by increasing cardinality,
+the matrix expressing the \(b_S\) in terms of the Fourier monomials
+is triangular, with non-zero diagonal entries \(2^{-|S|}\). Hence
+the \(m_{n,k}\) functions \(b_S\) are linearly independent and so
+form a basis of the \(m_{n,k}\)-dimensional real vector space of
+functions of degree at most \(k\).
+
+It remains to show that, if \(v\in L_{n,k}\) and we write
+\(v=\sum_{|S|\le k}a_S b_S\), then the coefficients \(a_S\) are
+integers. For \(T\subseteq[n]\) with \(|T|\le k\), let \(x_T\)
+be the point of the cube whose positive coordinates are precisely
+those indexed by \(T\). Since \(b_S(x_T)=1\) if and only if
+\(S\subseteq T\), we have
+\[
+ v(x_T)=\sum_{S\subseteq T}a_S.
+\]
+Now \(a_\emptyset=v(x_\emptyset)\) is an integer and, since
+\[
+ a_T=v(x_T)-\sum_{S\subsetneq T}a_S,
+\]
+it follows by induction on \(|T|\) that each \(a_T\) is an integer.
+This is simply M\"obius inversion on the Boolean lattice.
+
+Thus the \(b_S\) with \(|S|\le k\) form a lattice basis of \(L_{n,k}\).
+Since the Fourier monomials are orthogonal and each has length
+\(\sqrt N\), the triangular expansion above gives, by~\eqref{eq:A},
+\[
+ \det L_{n,k}=\prod_{|S|\le k}\frac{\sqrt N}{2^{|S|}}
+             =2^{A_{n,k}}.
+\]
+In particular, equality holds in Theorem~\ref{thm:lattice} when
+\(P=L_{n,k}\).
+
+Now \(2^{|S|}b_S(x)\) is precisely the product which gave rise to
+the modulus \(2^{|S|+1}\) in~\eqref{eq:cong}. In the proof of
+Proposition~\ref{prop:many}, this modulus gave us the
+degree-dependent part of the factor \(3\cdot 2^{n/2-|S|}\) in
+our bound on \(W_m\). This was \(2\sqrt N/2^{|S|+1}\), which is
+precisely the factor \(\sqrt N/2^{|S|}\) contributed by \(b_S\) to
+the determinant. Taking \(k=d\), where
+\(0\le d<n\), we obtain
+\[
+ \prod_{|S|\le d}\frac{2\sqrt N}{2^{|S|+1}}
+ =\det L_{n,d}=2^{A_{n,d}}=\det\Lambda_d.
+\]
+The last equality follows since \(\Lambda_d\) is isometric to
+\(L_{n,n-d-1}\) and \(A_{n,n-d-1}=A_{n,d}\). Thus the factor
+\(\Delta\) by which we divided the vectors of \(\Lambda_d\) in
+the proof of Lemma~\ref{lem:weighted} is the \(M\)th root of
+this product, where \(M=N-m_{n,d}\) is the rank of \(\Lambda_d\).
+
+\Needspace{9\baselineskip}
+\section*{Declaration of generative AI use}
+
+I used large language models in developing the mathematical arguments
+and writing this paper. I have been a member of OpenAI's ChatGPT for
+Academic Researchers programme since November 2026, and I gratefully
+acknowledge the additional access to ChatGPT provided through that
+programme.
+
+I worked interactively with OpenAI's ChatGPT and Anthropic's Claude.
+Both I and the AI systems proposed, tested, corrected, and refined
+mathematical arguments and their exposition. The weighted counting
+argument in the proof of Proposition~\ref{prop:many}, for example,
+emerged from this process, in which several alternative approaches
+were explored and assessed. I used these systems to assist with
+literature research, and I also used Google's Gemini to review the
+proofs and the exposition.
+
+Since the determinant inequality needed in Section~\ref{sec:upper} is
+established in an unrefereed research note, I asked ChatGPT, as a check
+on the result, to develop a self-contained proof. The resulting proof
+in Appendix~\ref{app:det} uses restrictions to opposite faces of the
+cube and a weighted form of the comparison of mean set sizes in that
+note. I have checked the proof in detail and substantially revised and rewritten it, with the assistance of ChatGPT, Claude, Gemini
+and Microsoft's Copilot.
+
+I take full responsibility for the contents of this paper.
+
+\Needspace{12\baselineskip}
+\begingroup
+\fontsize{9.3}{10.25}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{Anthony95}
+M.~Anthony,
+Classification by polynomial surfaces,
+\emph{Discrete Applied Mathematics} \textbf{61} (1995), 91--103.
+
+\bibitem{AnthonyCentral}
+M.~Anthony,
+Almost every Boolean function has central threshold degree,
+arXiv:2610.15057v2 (2026).
+
+\bibitem{Bruck}
+J.~Bruck,
+Harmonic analysis of polynomial threshold functions,
+\emph{SIAM Journal on Discrete Mathematics} \textbf{3} (1990), 168--177.
+
+\bibitem{Chen}
+Y.~Chen,
+Low-degree Fourier threshold for random Boolean functions,
+\emph{Electronic Communications in Probability} \textbf{31} (2026),
+paper no.~64, 1--8.
+
+\bibitem{Chow}
+C.~K.~Chow,
+On the characterization of threshold functions,
+in \emph{Proceedings of the Second Annual Symposium on Switching Circuit
+Theory and Logical Design}, 1961, pp.~34--38.
+
+\bibitem{DDFS}
+A.~De, I.~Diakonikolas, V.~Feldman, and R.~A.~Servedio,
+Nearly optimal solutions for the Chow parameters problem and low-weight approximation of halfspaces,
+\emph{Journal of the ACM} \textbf{61}(2) (2014), article~11, 36~pp.
+
+\bibitem{Denisov00}
+O.~V.~Denisov,
+A local limit theorem for the distribution of a part of the spectrum of
+a random binary function,
+\emph{Diskretnaya Matematika} \textbf{12}(1) (2000), 82--95
+(in Russian).
+
+\bibitem{DK}
+I.~Diakonikolas and D.~M.~Kane,
+Degree-\(d\) Chow parameters robustly determine degree-\(d\) PTFs (and algorithmic applications),
+in \emph{Proceedings of the 51st Annual ACM SIGACT Symposium on Theory
+of Computing}, 2019, pp.~804--815.
+
+\bibitem{Goldberg}
+P.~W.~Goldberg,
+A bound on the precision required to estimate a Boolean perceptron from its average satisfying assignment,
+\emph{SIAM Journal on Discrete Mathematics} \textbf{20} (2006), 328--343.
+
+\bibitem{OSext}
+R.~O'Donnell and R.~A.~Servedio,
+Extremal properties of polynomial threshold functions,
+\emph{Journal of Computer and System Sciences} \textbf{74} (2008), 298--312.
+
+\bibitem{OS}
+R.~O'Donnell and R.~A.~Servedio,
+The Chow parameters problem,
+\emph{SIAM Journal on Computing} \textbf{40} (2011), 165--199.
+
+\bibitem{Plasma}
+Plasma AI,
+research notes on Problem~774 in \emph{Erd\H{o}s problems: an open record},
+updated 18 September 2026 (accessed 18 December 2026).\par
+\emph{The Boolean moment route}.\par
+\nolinkurl{https://erdosproblems.ai/wiki/research/erdos_774/routes/boolean_moments}\par
+\emph{Semistability of integer Boolean polynomial lattices}.\par
+\nolinkurl{https://erdosproblems.ai/wiki/research/erdos_774/lemmas/moment_lattice_stability}\par
+\emph{Actual two-colorings from stable moment lattices}.\par
+\nolinkurl{https://erdosproblems.ai/wiki/research/erdos_774/routes/moment_gaussian_coloring}\par
+See also the \texttt{plasma-ai/erdos} repository, commit
+\texttt{5c555a89c630} (8 December 2026).
+
+\bibitem{RSD}
+O.~Regev and N.~Stephens-Davidowitz,
+A reverse Minkowski theorem,
+\emph{Annals of Mathematics} \textbf{199} (2024), 1--49.
+Also available as arXiv:1611.05979.
+
+\bibitem{Servedio}
+R.~A.~Servedio,
+Every linear threshold function has a low-weight approximator,
+\emph{Computational Complexity} \textbf{16} (2007), 180--209.
+
+\bibitem{Sherstov}
+A.~A.~Sherstov,
+The intersection of two halfspaces has high threshold degree,
+\emph{SIAM Journal on Computing} \textbf{42} (2013), 2329--2374.
+
+\bibitem{Vershynin}
+R.~Vershynin,
+Are most Boolean functions determined by low frequencies?
+\emph{Pure and Applied Functional Analysis} \textbf{10} (2025), 1557--1566.
+
+\bibitem{Winder}
+R.~O.~Winder,
+Chow parameters in threshold logic,
+\emph{Journal of the ACM} \textbf{18} (1971), 265--289.
+
+\end{thebibliography}
+\endgroup
+\end{document}

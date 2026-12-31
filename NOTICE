@@ -1,0 +1,12 @@
+anthony-2026 — Lean 4 formalization of Martin Anthony (2026),
+"How many Fourier levels determine a random Boolean function?", arXiv:2612.47375v1.
+
+Copyright (c) 2026 Lars Warren Ericson (Catskills Research Company).
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+THIRD-PARTY SOURCE MATERIAL NOTICE:
+The files in sources/ (Fourier_Determination_ArXiv_Anthony.tex, 00README.json,
+and 2612.47375v1.pdf) are Martin Anthony's arXiv:2612.47375v1 preprint and are
+NOT covered by the Apache-2.0 license of this repository. All rights in those
+source files remain with their original author. Martin Anthony did not
+participate in, review, or endorse this formalization, and was not contacted.
