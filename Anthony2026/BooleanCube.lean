@@ -586,7 +586,9 @@ theorem oppVerticesFun_detDeg_eq_two {n : ℕ} (hn : 2 ≤ n) (u : Cube n) :
         -chiZ S x + if x ∈ A then 2 * chiZ S x else 0 := by
       intro x
       simp only [boolValZ, signInt, A, Finset.mem_filter, Finset.mem_univ, true_and]
-      cases g x <;> (simp; try ring)
+      cases g x
+      · simp
+      · simp; ring
     simp only [chowCoeff, fourierCoeffZ]
     simp_rw [hsplit, Finset.sum_add_distrib, Finset.sum_neg_distrib, sum_chiZ_eq]
     simp only [hS, ite_false, neg_zero, zero_add]
