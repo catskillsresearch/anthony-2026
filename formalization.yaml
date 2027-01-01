@@ -3,26 +3,12 @@ version: "v0.4"
 
 project:
   name: "Formalization of Fourier levels to determine a random Boolean function"
-  description: >-
-    A Lean 4 / Mathlib formalization of Martin Anthony, "How many Fourier levels
-    determine a random Boolean function?", arXiv:2612.47375v1 (2026), together with
-    a formal-ball bridge connecting Anthony's Fourier determination degree to
-    Chongyun Zhao and Xiaoquan Xu, "Finite approximation and quasicontinuity of
-    formal balls with discrete radii", arXiv:2612.40920v1 (2026). Compared results
-    (74): 13 core results from Anthony (2026) (generalized Chow theorem,
-    Proposition 2.1, lower bound of Theorem 1, Eq. 3.1, Lemma 3.1, Eq. 3.2,
-    Theorem 1, Corollary 1.1, Theorem 2 squaring/median-step/upper-tail/lower-tail
-    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems and 16 approximation-profile theorems, 9 unconditional theorems discharging ReverseMinkowskiHypothesis via the vendored Regev-Stephens-Davidowitz proof, 10 threshold-degree lower-tail and upper-tail reduction theorems formalizing Anthony (1995) Lemma 2 and Theorems 3-4 and proving one-sided Corollary 1.1 unconditionally, 6 torus Fourier inversion and major-arc theorems reducing ChowCollisionHypothesis (H2c) to MinorArcIntegralHypothesis (H3c), and 10 minor-arc and discrete-derivative anti-concentration theorems proving the far minor-arc bound unconditionally for all (n, k), proving the approximation-profile lower bound unconditionally for every fixed d and every d(n) = o(n / log n) with zero external hypotheses, and 11 hypothesis-audit declarations. The audit proves that SubthresholdLatticeThetaHypothesis (H2b) and SubthresholdLargeWeightTailHypothesis (H3b) are refuted as stated, because their general-lattice form is stronger than needed, and that the original class IsSubthresholdProfileSeq admits the near-threshold sequence nearThresholdSeq, on which the profile lower bound fails; consequently ConditionalAntiConcentrationHypothesis (H0), SubthresholdExpectedRivalsHypothesis (H1b), ChowCollisionHypothesis (H2c), MinorArcIntegralHypothesis (H3c) and NearIntegerMinorArcHypothesis (H4a) are refuted as stated. Theorems assuming any of these hypotheses are vacuously true; they remain in the library as the record and are not compared. The tightened classes IsLogSubthresholdProfileSeq and IsLinearSubthresholdProfileSeq are introduced
-    (ultrametric inequality, closed-ball/Chow-class identity, isolation-index
-    identity, covering-number identity, Theorem 1 in formal-ball language, and
-    conditional Zhao-Xu quasicontinuity transfer, and four results on the approximation profile: its identification as a local covering number, its endpoint, and Theorem 1 restated at that endpoint; plus deterministic upper bounds, the Cauchy-Schwarz reduction, the unconditional typical-class lower bound H1a, the conditional hard-direction lower bounds, and the recursive hypothesis tree reducing H0 to H1b and down to the open leaves SubthresholdLatticeThetaHypothesis and ChowCollisionHypothesis). All Solution proofs are
-    sorry-free and use only standard axioms (propext, Classical.choice, Quot.sound).
-    The Regev-Stephens-Davidowitz reverse Minkowski theorem (vendored) and
-    Anthony's cited central threshold-degree theorem (arXiv:2610.15057v2, with
-    vendored Zaslavsky) are proved in full; the only external results taken as
-    explicit Prop hypotheses are the three Zhao-Xu domain-theoretic theorems. Neither Martin
-    Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or
-    endorsed this formalization, and none of them was contacted.
+  description: |
+    We present a complete Lean 4 / Mathlib formalization of Martin Anthony's "How many Fourier levels determine a random Boolean function?". Anthony shows that a uniformly random Boolean function on n variables is determined by its Fourier coefficients of degree at most n/2 − (1/2 + o(1))√(n log n), but not fewer, with high probability. The required degree is doubly exponentially concentrated about its median. As a corollary, it falls about ½√(n log n) below the threshold degree. We check the entire proof mechanically, including the results Anthony cites: the reverse Minkowski theorem of Regev and Stephens-Davidowitz, and Anthony's own theorem that almost every Boolean function has threshold degree near n/2. The latter rests on Zaslavsky's region count for hyperplane arrangements, the EXIT area theorem for Reed–Muller erasure codes, the Pfister–Sprumont–Zémor weight bounds, biased hypercontractivity, and the Bourgain–Kalai sharp-threshold theorem. No errors were found in Anthony's paper.
+
+    Going beyond the paper, we study the approximation profile: how many functions remain indistinguishable from a random function at each Fourier level. We prove a sharp lower bound for every level up to n/20 and for every level o(n). We show that the method cannot pass n/5, and that the bound fails just below n/2. Several natural intermediate statements turn out to be false as stated, and we give counterexamples.
+
+    Chongyun Zhao and Xiaoquan Xu study a parallel question in domain theory: when a point of a metric space is the limit of finite approximations by formal balls with discrete radii. Fourier agreement defines an ultrametric on Boolean functions whose balls are exactly the classes sharing coefficients through a given degree. In this dictionary, Anthony's determination degree is the radius at which a function's ball isolates it, and the approximation profile is a covering number. Anthony's theorem and our bounds thus measure, for a random point, the finite approximation that Zhao and Xu describe qualitatively. Their theorems are taken as explicit hypotheses.
   authors:
     - "Lars Warren Ericson"
   license: "Apache-2.0"

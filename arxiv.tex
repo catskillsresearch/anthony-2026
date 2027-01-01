@@ -249,18 +249,11 @@
 \maketitle
 
 \begin{abstract}
-We present a complete Lean~4 (v4.37.1) and Mathlib~\cite{Mathlib4} formalization of Martin Anthony's paper \emph{How many Fourier levels determine a random Boolean function?}~\cite{Anthony2026}, which establishes that a uniformly random Boolean function on $\{-1,1\}^n$ has Fourier determination degree $D_B(f) = \frac{n}{2} - (\frac{1}{2} + o(1))\sqrt{n \ln n}$ with probability tending to~$1$ (Theorem~1), exhibits doubly exponential concentration about the lower median $q_n$ with $q_{n+1} - q_n \in \{0,1\}$ (Theorem~2), and proves the semistability determinant inequality for integer Boolean polynomial lattices $L_{n,k}$ (Theorem~A.1). Every theorem is mechanically checked with zero \texttt{sorry} and uses only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No errors or counterexamples were found in Anthony's paper.
+We present a complete Lean~4 / Mathlib formalization of Martin Anthony's ``How many Fourier levels determine a random Boolean function?''~\cite{Anthony2026}. Anthony shows that a uniformly random Boolean function on $n$ variables is determined by its Fourier coefficients of degree at most $n/2 - (1/2 + o(1))\sqrt{n \log n}$, but not fewer, with high probability. The required degree is doubly exponentially concentrated about its median. As a corollary, it falls about $\frac{1}{2}\sqrt{n \log n}$ below the threshold degree. We check the entire proof mechanically, including the results Anthony cites: the reverse Minkowski theorem of Regev and Stephens-Davidowitz~\cite{RegevStephensDavidowitz2017}, and Anthony's own theorem that almost every Boolean function has threshold degree near $n/2$~\cite{Anthony1995,AnthonyCentral2026}. The latter rests on Zaslavsky's region count for hyperplane arrangements~\cite{Zaslavsky1975}, the EXIT area theorem for Reed--Muller erasure codes, the Pfister--Sprumont--Z\'emor weight bounds, biased hypercontractivity, and the Bourgain--Kalai sharp-threshold theorem~\cite{BourgainKalai1997}. No errors were found in Anthony's paper.
 
-Beyond the straight formalization of~\cite{Anthony2026}, this work makes five explicit contributions:
-(1)~\emph{Full unconditional formalization of Anthony's cited central threshold-degree theorem and two-sided Corollary~1.1}: we discharge the Regev--Stephens-Davidowitz reverse Minkowski theorem~\cite{RegevStephensDavidowitz2017} via a vendored Lean proof (\texttt{vendor/annals\_reverse\_minkowski/}, making Theorem~1 unconditional), prove Anthony~\cite{Anthony1995} Lemma~2 and Theorems~3--4 unconditionally, formalize Anthony's central threshold-degree preprint~\cite{AnthonyCentral2026}---Lemma~2 via vendored Zaslavsky's theorem (\texttt{vendor/formal\_papers\_zaslavsky/}) and Reed--Muller duality, the unconditional generalized Reed--Muller weight distribution via Kruskal--Katona and Chernoff, Russo--Margulis and the EXIT Area Theorem, and Lemma~3's $\mathrm{GL}(n,\mathbb{F}_2) \wr S_r$ reduction---and prove the group-free shell-decay leaf \texttt{LowDegreeShellDecayHypothesis} unconditionally for $c = 1/40$ (\texttt{lowDegreeShellDecay\_unconditional} in \texttt{Anthony2026/BourgainKalaiProof.lean}), thereby closing \texttt{WreathBourgainKalaiHypothesis}, \texttt{Lemma3BourgainKalaiHypothesis}, \texttt{ThresholdDegreeUpperHalfCeilHypothesis}, \texttt{ThresholdDegreeCentralHypothesis}, and two-sided Corollary~1.1 (\texttt{cor\_gap\_fully\_unconditional}) with zero remaining unproved hypotheses.
-(2)~\emph{Unconditional $p$-biased hypercontractivity and Friedgut--Kalai/KKL sharp threshold}: we prove $p$-biased $(2,4)$ Bonami--Beckner hypercontractivity at $\rho = 1/2$ for all $u \in [1/4,3/4]$, the unconditional $p$-biased Friedgut--Kalai sharp-threshold theorem~\cite{FriedgutKalai1996} (\texttt{friedgut\_kalai\_biased}), and the unconditional linear-in-$n$ Reed--Muller EXIT derivative bound (\texttt{rmExitFunc\_deriv\_ge\_linear}), which supplies the $(2,4)$ hypercontractivity engine for the unconditional proof of \texttt{LowDegreeShellDecayHypothesis} and Anthony's Lemma~3 via random subset restriction, Friedgut heavy/light splitting, and KKLMS Lemma~3.5~\cite{KKLMS2020}.
-(3)~\emph{Unconditional approximation-profile extensions and $n/5$ barrier}: we prove the subthreshold approximation-profile lower bound $\log_2 N_{d(n)}(f) \ge (1-\varepsilon)(A_{n,d(n)+1}-A_{n,d(n)})$ unconditionally with no external hypothesis whenever $d(n)+1 \le n/20$ eventually (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_twentieth}) and for every linear-regime sequence $d(n)/n \to 0$ (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_linear\_regime}), construct an explicit witness showing \texttt{nearMinorArc} is nonempty at $k = n/5$ (\texttt{nearMinorArc\_nonempty\_of\_fifth}), and formulate the audited leaf \texttt{ConstFracNearMinorArcHypothesis} for $n/20 < d(n)+1 < \ell_n$.
-(4)~\emph{Hypothesis audits and counterexamples}: we refute the over-broad lattice-theta hypotheses H2b and H3b and show that the original profile class \texttt{IsSubthresholdProfileSeq} admits the near-threshold witness \texttt{nearThresholdSeq} on which the lower bound fails (rendering H0, H1b, H2c, H3c, and H4a refuted as stated), and we audit \texttt{BourgainKalaiBoundedVarianceHypothesis}~\cite{BourgainKalai1997} to prove non-vacuity (\texttt{a1Param\_bounds\_of\_transitive}: $\ln|\Lambda| \le a_1(\Gamma) \le |\Lambda|\ln 2$) and scope it to \texttt{WreathBourgainKalaiHypothesis}.
-(5)~\emph{The Zhao--Xu formal-ball bridge}: we establish the finite-$n$ Chow ultrametric and formal-ball dictionary outright, connecting $D_B(f)$ to Chongyun Zhao and Xiaoquan Xu's theory of formal balls with discrete radii~\cite{ZhaoXu2026} under explicit \texttt{Prop} hypotheses.
+Going beyond the paper, we study the approximation profile: how many functions remain indistinguishable from a random function at each Fourier level. We prove a sharp lower bound for every level up to $n/20$ and for every level $o(n)$. We show that the method cannot pass $n/5$, and that the bound fails just below $n/2$. Several natural intermediate statements turn out to be false as stated, and we give counterexamples.
 
-\medskip\noindent\textbf{Author contact notice.} Neither Martin Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or endorsed this formalization, and none of them was contacted.
-
-\medskip\noindent\textbf{AI model card.} Only AI models actually used in this repository are listed: \textbf{Grok Bot}, operated under the direction and review of Lars Warren Ericson.
+Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026} study a parallel question in domain theory: when a point of a metric space is the limit of finite approximations by formal balls with discrete radii. Fourier agreement defines an ultrametric on Boolean functions whose balls are exactly the classes sharing coefficients through a given degree. In this dictionary, Anthony's determination degree is the radius at which a function's ball isolates it, and the approximation profile is a covering number. Anthony's theorem and our bounds thus measure, for a random point, the finite approximation that Zhao and Xu describe qualitatively. Their theorems are taken as explicit hypotheses.
 \end{abstract}
 
 \tableofcontents
@@ -269,7 +262,22 @@ Beyond the straight formalization of~\cite{Anthony2026}, this work makes five ex
 
 \section{Introduction}
 
-This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All twenty-three library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Seventy-four core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, approximation-profile, unconditional Reverse Minkowski, threshold-degree, torus Fourier, minor-arc, linear-regime and constant-fraction theorems, and eleven hypothesis-audit declarations (with superseded log-regime/$n/32$ entries and fourteen theorems assuming hypotheses refuted as stated retained in the library and omitted from comparison)---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
+This report documents the Lean~4 (v4.37.1) and Mathlib~\cite{Mathlib4} formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All twenty-five library modules under \texttt{Anthony2026/} (including the shared specification module \texttt{Anthony2026/Defs.lean}) compile with zero \texttt{sorry} and use only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Seventy-eight core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, approximation-profile, unconditional Reverse Minkowski, threshold-degree, torus Fourier, minor-arc, linear-regime, constant-fraction, biased-hypercontractivity, and unconditional Bourgain--Kalai theorems, together with eleven hypothesis-audit declarations (with superseded log-regime/$n/32$ entries and fourteen theorems assuming hypotheses refuted as stated retained in the library and omitted from comparison)---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
+
+\medskip\noindent\textbf{Author contact notice.} Neither Martin Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or endorsed this formalization, and none of them was contacted.
+
+\medskip\noindent\textbf{AI model card.} Only AI models actually used in this repository are listed: \textbf{Grok Bot}, operated under the direction and review of Lars Warren Ericson.
+
+\subsection{Summary of contributions}
+
+Beyond the straight formalization of~\cite{Anthony2026} (which establishes Theorem~1 on $D_B(f) = \frac{n}{2} - (\frac{1}{2} + o(1))\sqrt{n \ln n}$, Theorem~2 on doubly exponential concentration about the lower median $q_n$ with $q_{n+1} - q_n \in \{0,1\}$, and Theorem~A.1 on the semistability determinant inequality for integer Boolean polynomial lattices $L_{n,k}$), this work makes five explicit contributions:
+\begin{enumerate}
+\item \emph{Full unconditional formalization of Anthony's cited central threshold-degree theorem and two-sided Corollary~1.1}: we discharge the Regev--Stephens-Davidowitz reverse Minkowski theorem~\cite{RegevStephensDavidowitz2017} via a vendored Lean proof (\texttt{vendor/annals\_reverse\_minkowski/}, making Theorem~1 unconditional), prove Anthony~\cite{Anthony1995} Lemma~2 and Theorems~3--4 unconditionally, formalize Anthony's central threshold-degree preprint~\cite{AnthonyCentral2026}---Lemma~2 via vendored Zaslavsky's theorem (\texttt{vendor/formal\_papers\_zaslavsky/}) and Reed--Muller duality, the unconditional generalized Reed--Muller weight distribution via Kruskal--Katona and Chernoff, Russo--Margulis and the EXIT Area Theorem, and Lemma~3's $\mathrm{GL}(n,\mathbb{F}_2) \wr S_r$ reduction---and prove the group-free shell-decay leaf \texttt{LowDegreeShellDecayHypothesis} unconditionally for $c = 1/40$ (\texttt{lowDegreeShellDecay\_unconditional} in \texttt{Anthony2026/BourgainKalaiProof.lean}), thereby closing \texttt{WreathBourgainKalaiHypothesis}, \texttt{Lemma3BourgainKalaiHypothesis}, \texttt{ThresholdDegreeUpperHalfCeilHypothesis}, \texttt{ThresholdDegreeCentralHypothesis}, and two-sided Corollary~1.1 (\texttt{cor\_gap\_fully\_unconditional}) with zero remaining unproved hypotheses.
+\item \emph{Unconditional $p$-biased hypercontractivity and Friedgut--Kalai/KKL sharp threshold}: we prove $p$-biased $(2,4)$ Bonami--Beckner hypercontractivity at $\rho = 1/2$ for all $u \in [1/4,3/4]$, the unconditional $p$-biased Friedgut--Kalai sharp-threshold theorem~\cite{FriedgutKalai1996} (\texttt{friedgut\_kalai\_biased}), and the unconditional linear-in-$n$ Reed--Muller EXIT derivative bound (\texttt{rmExitFunc\_deriv\_ge\_linear}), which supplies the $(2,4)$ hypercontractivity engine for the unconditional proof of \texttt{LowDegreeShellDecayHypothesis} and Anthony's Lemma~3 via random subset restriction, Friedgut heavy/light splitting, and KKLMS Lemma~3.5~\cite{KKLMS2020}.
+\item \emph{Unconditional approximation-profile extensions and $n/5$ barrier}: we prove the subthreshold approximation-profile lower bound $\log_2 N_{d(n)}(f) \ge (1-\varepsilon)(A_{n,d(n)+1}-A_{n,d(n)})$ unconditionally with no external hypothesis whenever $d(n)+1 \le n/20$ eventually (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_twentieth}) and for every linear-regime sequence $d(n)/n \to 0$ (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_linear\_regime}), construct an explicit witness showing \texttt{nearMinorArc} is nonempty at $k = n/5$ (\texttt{nearMinorArc\_nonempty\_of\_fifth}), and formulate the audited leaf \texttt{ConstFracNearMinorArcHypothesis} for $n/20 < d(n)+1 < \ell_n$.
+\item \emph{Hypothesis audits and counterexamples}: we refute the over-broad lattice-theta hypotheses H2b and H3b and show that the original profile class \texttt{IsSubthresholdProfileSeq} admits the near-threshold witness \texttt{nearThresholdSeq} on which the lower bound fails (rendering H0, H1b, H2c, H3c, and H4a refuted as stated), and we audit \texttt{BourgainKalaiBoundedVarianceHypothesis}~\cite{BourgainKalai1997} to prove non-vacuity (\texttt{a1Param\_bounds\_of\_transitive}: $\ln|\Lambda| \le a_1(\Gamma) \le |\Lambda|\ln 2$) and scope it to \texttt{WreathBourgainKalaiHypothesis}.
+\item \emph{The Zhao--Xu formal-ball bridge}: we establish the finite-$n$ Chow ultrametric and formal-ball dictionary outright, connecting $D_B(f)$ to Chongyun Zhao and Xiaoquan Xu's theory of formal balls with discrete radii~\cite{ZhaoXu2026} under explicit \texttt{Prop} hypotheses.
+\end{enumerate}
 
 \subsection{Dependencies and explicit hypotheses}
 
@@ -282,8 +290,8 @@ Rather than declaring custom Lean \texttt{axiom} statements for deep external th
 \toprule
 \textbf{Hypothesis} & \textbf{Source} & \textbf{Role in the formalization} \\
 \midrule
-\texttt{ReverseMinkowskiHypothesis} & Regev--Stephens-Davidowitz~\cite{RegevStephensDavidowitz2017} & Finite-subsum form of Theorem~1.2 used in Lemma~3.1, Theorem~1, and Corollary~1.1. \\
-\texttt{ThresholdDegreeCentralHypothesis} & Anthony~\cite{Anthony1995,AnthonyCentral2026} & Lower-tail half ($\mathrm{td}(f) \ge \lfloor n/2 \rfloor$ w.h.p.) is now \textbf{proved outright} in \texttt{ThresholdDegree.lean} following Anthony~\cite{Anthony1995}, giving unconditional one-sided Corollary~1.1 (\texttt{cor\_gap\_lower\_unconditional}). Only the upper-tail half (\texttt{ThresholdDegreeUpperTailHypothesis}, implied by \texttt{ThresholdDegreeUpperHalfCeilHypothesis} from~\cite{AnthonyCentral2026}) remains as an explicit hypothesis for two-sided Corollary~1.1. \\
+\texttt{ReverseMinkowskiHypothesis} & Regev--Stephens-Davidowitz~\cite{RegevStephensDavidowitz2017} & Finite-subsum form of Theorem~1.2 used in Lemma~3.1, Theorem~1, and Corollary~1.1; \textbf{proved outright} via \texttt{vendor/annals\_reverse\_minkowski/} and \texttt{ReverseMinkowskiBridge.lean}. \\
+\texttt{ThresholdDegreeCentralHypothesis} & Anthony~\cite{Anthony1995,AnthonyCentral2026} & Both halves are now \textbf{proved outright}: the lower tail in \texttt{ThresholdDegree.lean} following Anthony~\cite{Anthony1995}, and the upper tail in \texttt{ZaslavskyBridge.lean}--\texttt{BourgainKalaiProof.lean} following Anthony~\cite{AnthonyCentral2026}, yielding two-sided \texttt{cor\_gap\_fully\_unconditional} with zero remaining unproved hypotheses. \\
 \texttt{ZhaoXuDcpoHypothesis} & Zhao--Xu~\cite{ZhaoXu2026} & Dcpo structure of $B_S(X)$ for complete $X$ and admissible discrete $S$. \\
 \texttt{ZhaoXuQuasicontinuousHypothesis} & Zhao--Xu~\cite{ZhaoXu2026} & Quasicontinuity of $B_S(X)$ when admissible spheres are compact. \\
 \texttt{ZhaoXuScottLocallyCompactHypothesis} & Zhao--Xu~\cite{ZhaoXu2026} & Local compactness of $B_S(X)$ with Mathlib's Scott topology \texttt{Topology.WithScott}. \\
@@ -422,6 +430,8 @@ Let $Q_n = \{-1,1\}^n$ and let $\mathcal{B}_n$ denote the set of Boolean functio
 \begin{lstlisting}[language=lean]
 module
 
+public import Anthony2026.Defs
+
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Card
@@ -452,18 +462,6 @@ Formalizes Sections 1.1–1.2 of Martin Anthony (2026),
 
 namespace Anthony2026
 
-/-- The Boolean cube `{-1, 1}^n`, represented as `Fin n → Bool`. -/
-abbrev Cube (n : ℕ) := Fin n → Bool
-
-/-- A Boolean function `f : {-1, 1}^n → {-1, 1}`, represented as `Cube n → Bool`. -/
-abbrev BoolFun (n : ℕ) := Cube n → Bool
-
-/-- Map `Bool` to `{-1, 1} ⊆ ℤ`: `true ↦ 1`, `false ↦ -1`. -/
-def signInt (b : Bool) : ℤ := if b then 1 else -1
-
-/-- Map `Bool` to `{-1, 1} ⊆ ℝ`: `true ↦ 1`, `false ↦ -1`. -/
-def signReal (b : Bool) : ℝ := if b then 1 else -1
-
 @[simp] lemma signInt_true : signInt true = 1 := rfl
 @[simp] lemma signInt_false : signInt false = -1 := rfl
 @[simp] lemma signReal_true : signReal true = 1 := rfl
@@ -490,12 +488,6 @@ lemma signInt_injective : Function.Injective signInt := by
 lemma signReal_injective : Function.Injective signReal := by
   intro a b h; cases a <;> cases b <;> simp_all [signReal] <;> linarith
 
-/-- Integer-valued evaluation of a Boolean function. -/
-def boolValZ {n : ℕ} (f : BoolFun n) (x : Cube n) : ℤ := signInt (f x)
-
-/-- Real-valued evaluation of a Boolean function. -/
-def boolVal {n : ℕ} (f : BoolFun n) (x : Cube n) : ℝ := signReal (f x)
-
 @[simp] lemma boolValZ_cast_real {n : ℕ} (f : BoolFun n) (x : Cube n) :
     (boolValZ f x : ℝ) = boolVal f x := signInt_cast_real (f x)
 
@@ -509,14 +501,6 @@ lemma card_cube (n : ℕ) : Fintype.card (Cube n) = 2 ^ n := by
 
 lemma card_boolFun (n : ℕ) : Fintype.card (BoolFun n) = 2 ^ (2 ^ n) := by
   simp [BoolFun, Cube]
-
-/-- Integer-valued Fourier character `χ_S(x) = ∏_{i ∈ S} x_i`. -/
-def chiZ {n : ℕ} (S : Finset (Fin n)) (x : Cube n) : ℤ :=
-  ∏ i ∈ S, signInt (x i)
-
-/-- Real-valued Fourier character `χ_S(x) = ∏_{i ∈ S} x_i`. -/
-def chi {n : ℕ} (S : Finset (Fin n)) (x : Cube n) : ℝ :=
-  ∏ i ∈ S, signReal (x i)
 
 @[simp] lemma chiZ_cast_real {n : ℕ} (S : Finset (Fin n)) (x : Cube n) :
     (chiZ S x : ℝ) = chi S x := by
@@ -656,14 +640,6 @@ lemma sum_chi_dual {n : ℕ} (x y : Cube n) :
     apply Finset.prod_eq_zero (Finset.mem_univ i)
     cases hxi : x i <;> cases hyi : y i <;> simp_all [signReal]
 
-/-- Unnormalized integer Fourier coefficient `c_S(v) = ∑_x v(x) χ_S(x)`. -/
-def fourierCoeffZ {n : ℕ} (v : Cube n → ℤ) (S : Finset (Fin n)) : ℤ :=
-  ∑ x : Cube n, v x * chiZ S x
-
-/-- Normalized real Fourier coefficient `f̂(S) = 2^{-n} ∑_x f(x) χ_S(x)`. -/
-noncomputable def fourierCoeff {n : ℕ} (f : Cube n → ℝ) (S : Finset (Fin n)) : ℝ :=
-  ((2 : ℝ) ^ n)⁻¹ * ∑ x : Cube n, f x * chi S x
-
 lemma fourierCoeff_of_int {n : ℕ} (v : Cube n → ℤ) (S : Finset (Fin n)) :
     fourierCoeff (fun x => (v x : ℝ)) S = ((2 : ℝ) ^ n)⁻¹ * (fourierCoeffZ v S : ℝ) := by
   simp [fourierCoeff, fourierCoeffZ]
@@ -711,58 +687,13 @@ theorem parseval {n : ℕ} (f : Cube n → ℝ) :
   apply Finset.sum_congr rfl; intro S _
   ring
 
-/-- Degree-`d` Chow coefficient `c_S(f)` of a Boolean function. -/
-def chowCoeff {n : ℕ} (f : BoolFun n) (S : Finset (Fin n)) : ℤ :=
-  fourierCoeffZ (boolValZ f) S
-
-/-- Two Boolean functions have the same degree-`d` Chow vector. -/
-def SameChowUpTo {n : ℕ} (d : ℕ) (f g : BoolFun n) : Prop :=
-  ∀ S : Finset (Fin n), S.card ≤ d → chowCoeff f S = chowCoeff g S
-
-instance {n : ℕ} (d : ℕ) (f g : BoolFun n) : Decidable (SameChowUpTo d f g) :=
-  inferInstanceAs (Decidable (∀ S : Finset (Fin n), S.card ≤ d → chowCoeff f S = chowCoeff g S))
-
-/-- The equivalence class `[f]_d` of Boolean functions with the same degree-`d` Chow vector. -/
-def chowClass {n : ℕ} (d : ℕ) (f : BoolFun n) : Finset (BoolFun n) :=
-  Finset.univ.filter (fun g => SameChowUpTo d f g)
-
 /-- `g` is a rival of `f` at degree `d`. -/
 def IsRival {n : ℕ} (d : ℕ) (f g : BoolFun n) : Prop :=
   g ≠ f ∧ SameChowUpTo d f g
 
-/-- `f` is determined at degree `d` if it has no rival at degree `d`. -/
-def IsDeterminedAt {n : ℕ} (d : ℕ) (f : BoolFun n) : Prop :=
-  ∀ g : BoolFun n, SameChowUpTo d f g → g = f
-
-instance {n : ℕ} (d : ℕ) (f : BoolFun n) : Decidable (IsDeterminedAt d f) :=
-  inferInstanceAs (Decidable (∀ g : BoolFun n, SameChowUpTo d f g → g = f))
-
 lemma isDeterminedAt_mono {n : ℕ} {d₁ d₂ : ℕ} (h : d₁ ≤ d₂) {f : BoolFun n}
     (hf : IsDeterminedAt d₁ f) : IsDeterminedAt d₂ f :=
   fun g hg => hf g (fun S hS => hg S (le_trans hS h))
-
-lemma isDeterminedAt_n {n : ℕ} (f : BoolFun n) : IsDeterminedAt n f := by
-  intro g hfg
-  apply boolVal_injective
-  funext x
-  rw [← fourier_inversion (boolVal g) x, ← fourier_inversion (boolVal f) x]
-  apply Finset.sum_congr rfl
-  intro S _
-  have hS : S.card ≤ n := by
-    calc S.card ≤ Fintype.card (Fin n) := Finset.card_le_univ S
-      _ = n := Fintype.card_fin n
-  have hc : chowCoeff f S = chowCoeff g S := hfg S hS
-  have hfS : fourierCoeff (boolVal f) S = ((2 : ℝ) ^ n)⁻¹ * (chowCoeff f S : ℝ) := by
-    simp only [chowCoeff, fourierCoeff, fourierCoeffZ, ← boolValZ_cast_real, ← chiZ_cast_real]
-    push_cast; rfl
-  have hgS : fourierCoeff (boolVal g) S = ((2 : ℝ) ^ n)⁻¹ * (chowCoeff g S : ℝ) := by
-    simp only [chowCoeff, fourierCoeff, fourierCoeffZ, ← boolValZ_cast_real, ← chiZ_cast_real]
-    push_cast; rfl
-  rw [hfS, hgS, hc]
-
-/-- The Fourier determination degree `D_B(f) = min {d : [f]_d = {f}}`. -/
-def detDeg {n : ℕ} (f : BoolFun n) : ℕ :=
-  Nat.find (⟨n, isDeterminedAt_n f⟩ : ∃ d, IsDeterminedAt d f)
 
 lemma detDeg_spec {n : ℕ} (f : BoolFun n) : IsDeterminedAt (detDeg f) f :=
   Nat.find_spec (⟨n, isDeterminedAt_n f⟩ : ∃ d, IsDeterminedAt d f)
@@ -802,31 +733,6 @@ lemma card_chowClass_eq_one_iff {n : ℕ} {d : ℕ} {f : BoolFun n} :
       simp only [chowClass, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
       exact ⟨fun hg => hdet g hg, fun hg => by subst hg; intro S _; rfl⟩
     rw [heq, Finset.card_singleton]
-
-/-- A real function `p` has Fourier degree at most `d`. -/
-def HasFourierDegLe {n : ℕ} (d : ℕ) (p : Cube n → ℝ) : Prop :=
-  ∀ S : Finset (Fin n), d < S.card → fourierCoeff p S = 0
-
-/-- `p` is a polynomial of degree at most `d` sign-representing `f`. -/
-def SignRepresents {n : ℕ} (d : ℕ) (p : Cube n → ℝ) (f : BoolFun n) : Prop :=
-  HasFourierDegLe d p ∧ ∀ x : Cube n, 0 < boolVal f x * p x
-
-lemma exists_signRepresents_n {n : ℕ} (f : BoolFun n) :
-    ∃ p : Cube n → ℝ, SignRepresents n p f := by
-  refine ⟨boolVal f, ?_, ?_⟩
-  · intro S hS
-    exfalso
-    have : S.card ≤ n := by
-      calc S.card ≤ Fintype.card (Fin n) := Finset.card_le_univ S
-        _ = n := Fintype.card_fin n
-    omega
-  · intro x
-    simp [boolVal, signReal_mul_self]
-
-/-- The threshold degree `td(f)`: the least `d` such that `f` is sign-represented
-by a polynomial of degree at most `d`. -/
-noncomputable def threshDeg {n : ℕ} (f : BoolFun n) : ℕ :=
-  by classical exact Nat.find (⟨n, exists_signRepresents_n f⟩ : ∃ d, ∃ p, SignRepresents d p f)
 
 /-- Generalized Chow theorem for `[-1, 1]`-valued functions (Section 1.2):
 if `p` sign-represents `f` at degree `d` and `g : Cube n → [-1, 1]` matches
@@ -1525,23 +1431,6 @@ lemma isDeterminedAt_faces_of {n d : ℕ} {f : BoolFun (n + 1)} (hf : IsDetermin
   have hmax := max_detDeg_restrict_le f
   constructor <;> rw [← detDeg_le_iff] <;> omega
 
-/-- Number of `n`-variable Boolean functions determined at degree `d`. -/
-def countDet (n d : ℕ) : ℕ :=
-  (Finset.univ.filter (fun f : BoolFun n => IsDeterminedAt d f)).card
-
-/-- Uniform probability `F_n(d) = Pr(D_n ≤ d)`. -/
-noncomputable def probDet (n d : ℕ) : ℝ :=
-  (countDet n d : ℝ) / (Fintype.card (BoolFun n) : ℝ)
-
-/-- Uniform probability `Pr(D_n > d) = 1 - F_n(d)`. -/
-noncomputable def probUndet (n d : ℕ) : ℝ :=
-  1 - probDet n d
-
-/-- Uniform probability `Pr(D_n < k)`. -/
-noncomputable def probLt (n k : ℕ) : ℝ :=
-  ((Finset.univ.filter (fun f : BoolFun n => detDeg f < k)).card : ℝ) /
-    (Fintype.card (BoolFun n) : ℝ)
-
 lemma card_boolFun_pos (n : ℕ) : (0 : ℝ) < (Fintype.card (BoolFun n) : ℝ) := by
   rw [card_boolFun]; positivity
 
@@ -1742,13 +1631,6 @@ theorem thm_B_square {n : ℕ} (hn : 1 ≤ n) (d : ℕ) :
       have h2 : 1 - a ^ 2 ≤ 1 - probDet (m + 1) d := by linarith
       nlinarith
     linarith
-
-lemma exists_probDet_ge_half (n : ℕ) : ∃ d : ℕ, (1 : ℝ) / 2 ≤ probDet n d :=
-  ⟨n, by rw [probDet_n]; norm_num⟩
-
-/-- The lower median `q_n = min {d : F_n(d) ≥ 1/2}`. -/
-noncomputable def lowerMedian (n : ℕ) : ℕ :=
-  by classical exact Nat.find (exists_probDet_ge_half n)
 
 lemma probDet_lowerMedian (n : ℕ) : (1 : ℝ) / 2 ≤ probDet n (lowerMedian n) := by
   classical exact Nat.find_spec (exists_probDet_ge_half n)
@@ -2105,14 +1987,6 @@ theorem chow_congruence {n : ℕ} (f : BoolFun n) (S : Finset (Fin n)) :
       = (2 ^ S.card : ℤ) * ((F.card : ℤ) - ∑ x ∈ F, boolValZ f x) := by ring
     _ = (2 ^ S.card : ℤ) * (2 * k) := by rw [hk]
     _ = (2 ^ S.card : ℤ) * 2 * k := by ring
-
-/-- Number of subsets of `Fin n` of size at most `d`: `m_{n, d} = ∑_{j=0}^d C(n, j)`. -/
-def m_nd (n d : ℕ) : ℕ :=
-  ∑ j ∈ Finset.range (d + 1), Nat.choose n j
-
-/-- The exponent `A_{n, d} = ∑_{j=0}^d (n/2 - j) C(n, j)`. -/
-noncomputable def A_nd (n d : ℕ) : ℝ :=
-  ∑ j ∈ Finset.range (d + 1), ((n : ℝ) / 2 - (j : ℝ)) * (Nat.choose n j : ℝ)
 
 lemma card_subsets_le (n d : ℕ) :
     (Finset.univ.filter (fun S : Finset (Fin n) => S.card ≤ d)).card = m_nd n d := by
@@ -2877,22 +2751,6 @@ theorem local_asymptotic (C : ℝ) (hC : 0 < C) :
     _ ≤ 8 * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) +
           (C + 1) * (2 * C + 1) ^ 3 * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) := add_le_add hterm1 hterm2
     _ = (8 + (C + 1) * (2 * C + 1) ^ 3) * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) := by ring
-
-/-- The shift parameter `s_n = (1 / 2) √(n ln(n / (8π)))`. -/
-noncomputable def sParam (n : ℕ) : ℝ :=
-  (1 / 2) * Real.sqrt ((n : ℝ) * Real.log ((n : ℝ) / (8 * Real.pi)))
-
-/-- The explicit lower degree `ℓ_n = ⌊n / 2 - s_n⌋`. -/
-noncomputable def lowerDeg (n : ℕ) : ℕ :=
-  Nat.floor ((n : ℝ) / 2 - sParam n)
-
-/-- The explicit upper degree `u_n = ⌈n / 2 - (1/2) √(n (ln n - 2 ln ln n - 4))⌉`. -/
-noncomputable def upperDeg (n : ℕ) : ℕ :=
-  Nat.ceil ((n : ℝ) / 2 - (1 / 2) * Real.sqrt ((n : ℝ) * (Real.log (n : ℝ) - 2 * Real.log (Real.log (n : ℝ)) - 4)))
-
-/-- The scale parameter `R_n = 2^n √(ln n / n)`. -/
-noncomputable def RParam (n : ℕ) : ℝ :=
-  (2 : ℝ) ^ n * Real.sqrt (Real.log (n : ℝ) / (n : ℝ))
 
 end Anthony2026
 \end{lstlisting}
@@ -5142,24 +5000,6 @@ namespace Anthony2026
 
 open scoped BigOperators Matrix
 
-/-- Integer-valued functions on the Boolean cube `Cube n`. -/
-abbrev IntFun (n : ℕ) := Cube n → ℤ
-
-/-- Real-valued functions on the Boolean cube `Cube n`. -/
-abbrev RealFun (n : ℕ) := Cube n → ℝ
-
-/-- Canonical embedding of `IntFun n` into `RealFun n`. -/
-def intToReal (n : ℕ) : IntFun n →ₗ[ℤ] RealFun n where
-  toFun v x := (v x : ℝ)
-  map_add' u v := by funext x; simp
-  map_smul' c v := by funext x; simp
-
-/-- Standard Euclidean inner product on `RealFun n`. -/
-def dotR {n : ℕ} (u v : RealFun n) : ℝ := ∑ x : Cube n, u x * v x
-
-/-- Squared Euclidean norm on `RealFun n`. -/
-def normSqR {n : ℕ} (u : RealFun n) : ℝ := dotR u u
-
 lemma dotR_comm {n : ℕ} (u v : RealFun n) : dotR u v = dotR v u := by
   unfold dotR; apply Finset.sum_congr rfl; intro x _; ring
 
@@ -5193,9 +5033,6 @@ lemma normSqR_eq_zero_iff {n : ℕ} (u : RealFun n) : normSqR u = 0 ↔ u = 0 :=
     exact mul_self_eq_zero.mp h0
   · rintro rfl; simp
 
-/-- Gram matrix of a family of vectors in `RealFun n`. -/
-def gramMatrix {n : ℕ} {ι : Type*} (b : ι → RealFun n) : Matrix ι ι ℝ :=
-  Matrix.of (fun i j => dotR (b i) (b j))
 
 lemma gramMatrix_isHermitian {n : ℕ} {ι : Type*} (b : ι → RealFun n) :
     (gramMatrix b).IsHermitian := by
@@ -5260,15 +5097,6 @@ lemma gramMatrix_det_change_of_basis {n : ℕ} {ι : Type*} [Fintype ι] [Decida
     (gramMatrix (fun i => ∑ j : ι, M i j • b j)).det = (M.det) ^ 2 * (gramMatrix b).det := by
   rw [gramMatrix_change_of_basis, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
   ring
-
-/-- Every submodule of `IntFun n` is a free finitely generated `ℤ`-module. -/
-instance instModuleFiniteSubmoduleIntFun (n : ℕ) (P : Submodule ℤ (IntFun n)) :
-    Module.Finite ℤ P :=
-  Module.Finite.of_injective P.subtype Subtype.val_injective
-
-instance instModuleFreeSubmoduleIntFun (n : ℕ) (P : Submodule ℤ (IntFun n)) :
-    Module.Free ℤ P :=
-  Module.free_of_finite_type_torsion_free'
 
 /-- A `ℤ`-linearly independent family in `IntFun n` remains `ℝ`-linearly independent in `RealFun n`. -/
 lemma linearIndependent_intToReal {n : ℕ} {ι : Type*} [Fintype ι]
@@ -5365,16 +5193,6 @@ lemma linearIndependent_intToReal {n : ℕ} {ι : Type*} [Fintype ι]
     exact hdetR_ne (Matrix.exists_mulVec_eq_zero_iff.mp ⟨c, hne, hGc⟩)
   intro i
   exact congrFun hc0 i
-
-/-- The rank of a sublattice `P ≤ IntFun n`. -/
-noncomputable def latticeRank {n : ℕ} (P : Submodule ℤ (IntFun n)) : ℕ :=
-  Module.finrank ℤ P
-
-/-- Basis-independent Euclidean determinant of a sublattice `P ≤ IntFun n`:
-the square root of the Gram determinant of any `ℤ`-basis of `P`. -/
-noncomputable def latticeDet {n : ℕ} (P : Submodule ℤ (IntFun n)) : ℝ :=
-  let b := Module.Free.chooseBasis ℤ P
-  Real.sqrt (gramMatrix (fun i => intToReal n (b i : IntFun n))).det
 
 /-- `latticeDet P` can be computed from ANY finite `ℤ`-basis of `P`. -/
 theorem latticeDet_eq_of_basis {n : ℕ} {P : Submodule ℤ (IntFun n)} {ι : Type*}
@@ -7521,16 +7339,6 @@ lemma avgWeight_antitone {n : ℕ} (P : Submodule ℤ (IntFun n)) {i j : ℕ}
 
 /-! ## 3. Degree-bounded lattice L_{n, k} and Theorem A.1 -/
 
-/-- The lattice `L_{n, k}` of integer-valued functions on `Cube n` of Fourier degree at most `k`. -/
-def degLeLattice (n k : ℕ) : Submodule ℤ (IntFun n) where
-  carrier := {v | ∀ S : Finset (Fin n), k < S.card → ∑ x : Cube n, v x * chiZ S x = 0}
-  zero_mem' := fun _ _ => by simp
-  add_mem' := fun {u v} hu hv S hS => by
-    simp_rw [Pi.add_apply, add_mul, Finset.sum_add_distrib]
-    rw [hu S hS, hv S hS, add_zero]
-  smul_mem' := fun c {v} hv S hS => by
-    simp_rw [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-    rw [hv S hS, mul_zero]
 
 private lemma chiZ_snoc_liftSet {n : ℕ} (T : Finset (Fin n)) (x : Cube n) (b : Bool) :
     chiZ (liftSet T) (Fin.snoc x b) = chiZ T x := by
@@ -7849,17 +7657,6 @@ theorem thm_lattice {n k : ℕ} (hk : k ≤ n) {P : Submodule ℤ (IntFun n)}
 
 /-! ## 4. Sign-flip isometry to the vanishing-Chow lattice Λ_d -/
 
-/-- The lattice `Λ_d` of integer-valued functions on `Cube n` whose Fourier coefficients
-    of degree at most `d` vanish. -/
-def vanishChowLattice (n d : ℕ) : Submodule ℤ (IntFun n) where
-  carrier := {v | ∀ S : Finset (Fin n), S.card ≤ d → ∑ x : Cube n, v x * chiZ S x = 0}
-  zero_mem' := fun _ _ => by simp
-  add_mem' := fun {u v} hu hv S hS => by
-    simp_rw [Pi.add_apply, add_mul, Finset.sum_add_distrib]
-    rw [hu S hS, hv S hS, add_zero]
-  smul_mem' := fun c {v} hv S hS => by
-    simp_rw [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-    rw [hv S hS, mul_zero]
 
 /-- The sign-flip involution `(flipSign v) x = χ_{[n]}(x) * v x` on `IntFun n`. -/
 def flipSign (n : ℕ) : IntFun n ≃ₗ[ℤ] IntFun n where
@@ -8304,16 +8101,10 @@ open Finset BigOperators Real Filter
 
 /-! ## 1. Change functions and Equation (3.1) -/
 
-/-- A function `φ : Cube n → ℤ` is a *change function* if it takes values in `{-1, 0, 1}`. -/
-def isChangeFun {n : ℕ} (φ : IntFun n) : Prop :=
-  ∀ x : Cube n, φ x = -1 ∨ φ x = 0 ∨ φ x = 1
 
 instance {n : ℕ} (φ : IntFun n) : Decidable (isChangeFun φ) :=
   inferInstanceAs (Decidable (∀ x : Cube n, φ x = -1 ∨ φ x = 0 ∨ φ x = 1))
 
-/-- The support weight `w(φ) = |{x : φ(x) ≠ 0}|`. -/
-def supportWeight {n : ℕ} (φ : IntFun n) : ℕ :=
-  (Finset.univ.filter (fun x : Cube n => φ x ≠ 0)).card
 
 lemma normSqR_of_isChangeFun {n : ℕ} {φ : IntFun n} (hφ : isChangeFun φ) :
     normSqR (intToReal n φ) = (supportWeight φ : ℝ) := by
@@ -8322,17 +8113,6 @@ lemma normSqR_of_isChangeFun {n : ℕ} {φ : IntFun n} (hφ : isChangeFun φ) :
   apply Finset.sum_congr rfl
   intro x _
   rcases hφ x with h | h | h <;> simp [h]
-
-def fin3ToInt : Fin 3 → ℤ
-  | ⟨0, _⟩ => -1
-  | ⟨1, _⟩ => 0
-  | ⟨2, _⟩ => 1
-
-/-- The finite set `T_d` of nonzero change functions in `vanishChowLattice n d`. -/
-noncomputable def T_d (n d : ℕ) : Finset (IntFun n) := by
-  classical
-  exact ((Finset.univ : Finset (Cube n → Fin 3)).image (fun c x => fin3ToInt (c x))).filter
-    (fun φ => φ ≠ 0 ∧ φ ∈ vanishChowLattice n d)
 
 lemma mem_T_d {n d : ℕ} {φ : IntFun n} :
     φ ∈ T_d n d ↔ isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ vanishChowLattice n d := by
@@ -8498,9 +8278,6 @@ lemma card_compatible {n : ℕ} {φ : IntFun n} (hch : isChangeFun φ) :
     rw [Fintype.card_subtype]
   rw [h1, Fintype.card_congr e, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe, hZcard]
 
-/-- Expected number of rivals of a uniformly random Boolean function at degree `d`. -/
-noncomputable def expectedRivals (n d : ℕ) : ℝ :=
-  (∑ f : BoolFun n, (((chowClass d f).card - 1 : ℕ) : ℝ)) / (Fintype.card (BoolFun n) : ℝ)
 
 /-- **Equation (3.1)**: `E[|[f]_d| - 1] = ∑ φ ∈ T_d n d, 2^(-w(φ))`. -/
 theorem expectedRivals_eq (n d : ℕ) :
@@ -8588,19 +8365,6 @@ theorem prob_detDeg_gt_le_expectedRivals (n d : ℕ) :
 
 /-! ## 2. Reverse Minkowski Hypothesis and Lemma 3.1 -/
 
-/-- Explicit hypothesis for the Reverse Minkowski Theorem of Regev and Stephens-Davidowitz
-    (arXiv:1611.05979, Theorem 1.2): for every lattice `Λ ≤ IntFun n` and scale `Δ > 0` such that
-    every positive-rank sublattice `P ≤ Λ` satisfies `Δ ^ (latticeRank P) ≤ latticeDet P`, with
-    `τ = 10 * (log (latticeRank Λ) + 2)`, every finite set `F` of nonzero vectors in `Λ` satisfies
-    `∑ v ∈ F, exp (-π τ² ‖v / Δ‖²) ≤ 1 / 2`. -/
-def ReverseMinkowskiHypothesis : Prop :=
-  ∀ (n : ℕ) (Λ : Submodule ℤ (IntFun n)) (Δ : ℝ),
-    0 < Δ →
-    (∀ P : Submodule ℤ (IntFun n), P ≤ Λ → 0 < latticeRank P →
-      Δ ^ (latticeRank P) ≤ latticeDet P) →
-    ∀ F : Finset (IntFun n), (∀ v ∈ F, v ∈ Λ ∧ v ≠ 0) →
-      ∑ v ∈ F, Real.exp (-Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 *
-        (normSqR (intToReal n v) / Δ ^ 2)) ≤ 1 / 2
 
 /-- **Lemma 3.1** (Anthony 2026): assuming `ReverseMinkowskiHypothesis`, if `0 ≤ d(n) < n`
     eventually and `A_{n, d(n)} / 2^n - log_2 n → ∞`, then `expectedRivals n (d n) → 0`. -/
@@ -9109,16 +8873,6 @@ theorem thm_A (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
     rw [div_le_one hcard_pos]
     exact_mod_cast (Finset.card_le_univ _).trans_eq Finset.card_univ
 
-/-- Explicit hypothesis for threshold-degree concentration around `n/2`
-    (Anthony 1995 & Anthony 2026, arXiv:2610.15057v2): for every `ε > 0`,
-    `Pr(|(td(f) - n/2) / √(n ln n)| < ε) → 1`. -/
-def ThresholdDegreeCentralHypothesis : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((threshDeg f : ℝ) - (n : ℝ) / 2) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ))| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1)
 
 /-- **Corollary 1.1** (Anthony 2026): assuming `ReverseMinkowskiHypothesis` and
     `ThresholdDegreeCentralHypothesis`, the gap `(td(f) - D_B(f)) / √(n ln n)`
@@ -9192,8 +8946,17 @@ end Anthony2026
 
 \section{A bridge to formal balls with discrete radii}\label{sec:bridge}
 
-\begin{sourcequote}{Bridge framing and explicit Zhao--Xu hypotheses (arXiv:2612.40920v1)}
-Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026} study the formal-ball poset $B_S(X) = X \times S$ of a metric space $(X, d)$ with a discrete radius set $S \subseteq [0,\infty)$ containing $0$, ordered by $(x, r) \le (y, s) \iff d(x, y) \le r - s$. Their main theorems characterize when $B_S(X)$ is a dcpo (completeness of $X$), when $B_S(X)$ is a quasicontinuous dcpo (compactness of admissible spheres $\{y \in X : d(x, y) = r\}$ for positive $r \in S$), and the resulting local compactness of the Scott topology on $B_S(X)$. In \texttt{Anthony2026/Bridge.lean}, we do \emph{not} reprove Zhao and Xu's theorems; instead, we state their setup and conclusions explicitly as \texttt{Prop} hypotheses (\texttt{ZhaoXuDcpoHypothesis}, \texttt{ZhaoXuQuasicontinuousHypothesis}, and \texttt{ZhaoXuScottLocallyCompactHypothesis}), prove the finite-$n$ Chow ultrametric and formal-ball dictionary outright, and verify all hypotheses of Zhao and Xu for $\mathcal{B}_n$.
+The connection between Martin Anthony's Fourier determination problem~\cite{Anthony2026} and Chongyun Zhao and Xiaoquan Xu's theory of formal balls with discrete radii~\cite{ZhaoXu2026} is an exact four-entry dictionary on the set $\mathcal{B}_n$ of $n$-variable Boolean functions:
+\begin{itemize}
+  \item \textbf{Fourier-agreement level $\leftrightarrow$ ultrametric:} defining the Chow agreement index $a(f,g) \in \{-1,0,\dots,n\}$ as the highest degree $d$ through which $f$ and $g$ share all Fourier coefficients, the function $\delta(f,g) = 2^{-a(f,g)}$ (with $\delta(f,f) = 0$) is an ultrametric on $\mathcal{B}_n$ taking values in the discrete radius set $S_n = \{0\} \cup \{2^{-d} : 0 \le d \le n\}$.
+  \item \textbf{Closed balls $\leftrightarrow$ Chow classes:} for every $0 \le d \le n$, the closed metric ball $\overline{B}_\delta(f, 2^{-d})$---equivalently, the maximal-element shadow of the formal ball $(f, 2^{-d}) \in B_{S_n}(\mathcal{B}_n)$---is \emph{exactly} the degree-$d$ Chow equivalence class $[f]_d$.
+  \item \textbf{Determination degree $\leftrightarrow$ isolation radius:} Anthony's Fourier determination degree $D_B(f)$ is precisely the smallest level $d$ (largest discrete radius $2^{-d}$) at which the formal ball $(f, 2^{-d})$ isolates $f$ as its unique maximal-element upper bound.
+  \item \textbf{Approximation profile $\leftrightarrow$ covering number:} the number of distinct degree-$d$ Chow classes equals the number of distinct closed balls of radius $2^{-d}$ (a global covering number of $\mathcal{B}_n$), and the local approximation profile $N_d(f) = |\{[g]_{d+1} : g \in [f]_d\}|$ is the radius-$2^{-(d+1)}$ covering number of the closed ball $\overline{B}_\delta(f, 2^{-d})$.
+\end{itemize}
+At any fixed $n$, the metric space $(\mathcal{B}_n, \delta)$ is finite, so completeness and compactness of spheres hold automatically; the mathematical content of the bridge is this exact dictionary, which translates Anthony's asymptotic determination theorem and our approximation-profile bounds into quantitative measurements of finite formal-ball approximation as $n \to \infty$.
+
+\begin{sourcequote}{Explicit Zhao--Xu hypotheses (arXiv:2612.40920v1)}
+Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026} study the formal-ball poset $B_S(X) = X \times S$ of a metric space $(X, d)$ with a discrete radius set $S \subseteq [0,\infty)$ containing $0$, ordered by $(x, r) \le (y, s) \iff d(x, y) \le r - s$, characterizing when $B_S(X)$ is a dcpo, when it is a quasicontinuous dcpo, and when its Scott topology is locally compact. In \texttt{Anthony2026/Bridge.lean}, Zhao and Xu's three main theorems are taken as explicit \texttt{Prop} hypotheses (\texttt{ZhaoXuDcpoHypothesis}, \texttt{ZhaoXuQuasicontinuousHypothesis}, and \texttt{ZhaoXuScottLocallyCompactHypothesis}); the finite-$n$ ultrametric dictionary and all side conditions for $(\mathcal{B}_n, \delta, S_n)$ are proved outright.
 \end{sourcequote}
 
 \emph{(AI-generated mathematical English translation of the Lean code.)}
@@ -9331,15 +9094,6 @@ open Finset BigOperators Real Filter
 
 /-! ## 1. The finite-n Chow ultrametric -/
 
-/-- The set of degrees `d ≤ n` at which `f` and `g` have identical degree-`≤ d` Chow vectors. -/
-def agreeLevels {n : ℕ} (f g : BoolFun n) : Finset ℕ :=
-  (Finset.range (n + 1)).filter (fun d => ∀ S : Finset (Fin n), S.card ≤ d → chowCoeff f S = chowCoeff g S)
-
-/-- The Chow agreement index `a(f, g) ∈ {-1, 0, …, n}`: the largest `d ≤ n` such that
-    `f` and `g` agree on all Chow coefficients of degree `≤ d`, or `-1` if they differ at degree 0. -/
-def chowAgree {n : ℕ} (f g : BoolFun n) : ℤ :=
-  if h : (agreeLevels f g).Nonempty then ((agreeLevels f g).max' h : ℤ) else -1
-
 lemma chowAgree_ge_neg_one {n : ℕ} (f g : BoolFun n) : -1 ≤ chowAgree f g := by
   unfold chowAgree
   split_ifs with h
@@ -9437,9 +9191,6 @@ lemma chowAgree_ultrametric {n : ℕ} (f g h : BoolFun n) :
       (chowAgree_ge_iff hm_le_n).mp (hm_eq ▸ min_le_right _ _)
     exact ((Finset.mem_filter.mp hfg).2 S hS).trans ((Finset.mem_filter.mp hgh).2 S hS)
 
-/-- The Chow ultrametric on `BoolFun n`: `δ(f, g) = 0` if `f = g`, else `2^(-a(f, g))`. -/
-noncomputable def chowDist {n : ℕ} (f g : BoolFun n) : ℝ :=
-  if f = g then 0 else (2 : ℝ) ^ (-chowAgree f g)
 
 lemma chowDist_self {n : ℕ} (f : BoolFun n) : chowDist f f = 0 := by
   simp [chowDist]
@@ -9460,12 +9211,6 @@ lemma chowDist_eq_zero {n : ℕ} (f g : BoolFun n) : chowDist f g = 0 ↔ f = g 
       linarith
     · intro heq; exact absurd heq h
 
-lemma chowDist_symm {n : ℕ} (f g : BoolFun n) : chowDist f g = chowDist g f := by
-  unfold chowDist
-  by_cases h : f = g
-  · subst h; simp
-  · have h' : g ≠ f := Ne.symm h
-    simp [h, h', chowAgree_symm]
 
 /-- **Ultrametric inequality** for `chowDist`: `δ(f, h) ≤ max (δ(f, g)) (δ(g, h))`. -/
 theorem chowDist_ultrametric {n : ℕ} (f g h : BoolFun n) :
@@ -9488,12 +9233,6 @@ theorem chowDist_ultrametric {n : ℕ} (f g h : BoolFun n) :
     apply le_trans _ (le_max_right _ _)
     exact zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega)
 
-lemma chowDist_triangle {n : ℕ} (f g h : BoolFun n) :
-    chowDist f h ≤ chowDist f g + chowDist g h := by
-  calc chowDist f h ≤ max (chowDist f g) (chowDist g h) := chowDist_ultrametric f g h
-    _ ≤ chowDist f g + chowDist g h :=
-      max_le (le_add_of_nonneg_right (chowDist_nonneg g h))
-        (le_add_of_nonneg_left (chowDist_nonneg f g))
 
 /-- **Dictionary item (3)**: Closed balls of radius `2^(-d)` under `chowDist` are precisely
     the degree-`d` Chow equivalence classes `chowClass d f`. -/
@@ -9516,26 +9255,6 @@ theorem closedBall_eq_chowClass {n : ℕ} (f : BoolFun n) {d : ℕ} (hd : d ≤ 
       have := (chowAgree_ge_iff hd).mpr hg
       omega
 
-/-- Wrapper type equipping `BoolFun n` with the Chow ultrametric `MetricSpace` structure. -/
-@[ext]
-structure ChowSpace (n : ℕ) where
-  val : BoolFun n
-deriving DecidableEq
-
-instance (n : ℕ) : Fintype (ChowSpace n) :=
-  Fintype.ofEquiv (BoolFun n)
-    { toFun := ChowSpace.mk
-      invFun := ChowSpace.val
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
-noncomputable instance (n : ℕ) : MetricSpace (ChowSpace n) where
-  dist x y := chowDist x.val y.val
-  dist_self x := chowDist_self x.val
-  dist_comm x y := chowDist_symm x.val y.val
-  dist_triangle x y z := chowDist_triangle x.val y.val z.val
-  eq_of_dist_eq_zero {x y} h := ChowSpace.ext ((chowDist_eq_zero x.val y.val).mp h)
-
 /-- `ChowSpace n` is finite, hence complete as a metric space. -/
 instance (n : ℕ) : CompleteSpace (ChowSpace n) :=
   Metric.complete_of_cauchySeq_tendsto fun u hu => by
@@ -9553,28 +9272,6 @@ instance (n : ℕ) : CompleteSpace (ChowSpace n) :=
     linarith
 
 /-! ## 2. Formal-ball poset B_S(X) with discrete radii (Zhao–Xu) -/
-
-/-- The formal-ball poset `B_S(X) = X × S` over a metric space `X` with radius set `S ⊆ ℝ`,
-    ordered by `(x, r) ≤ (y, s) ↔ dist x y ≤ r - s`. -/
-@[ext]
-structure FormalBall (X : Type*) (S : Set ℝ) where
-  center : X
-  radius : S
-
-instance {X : Type*} [MetricSpace X] {S : Set ℝ} : PartialOrder (FormalBall X S) where
-  le a b := dist a.center b.center ≤ (a.radius : ℝ) - (b.radius : ℝ)
-  le_refl a := by simp
-  le_trans a b c hab hbc := by
-    calc dist a.center c.center
-        ≤ dist a.center b.center + dist b.center c.center := dist_triangle _ _ _
-      _ ≤ ((a.radius : ℝ) - (b.radius : ℝ)) + ((b.radius : ℝ) - (c.radius : ℝ)) := add_le_add hab hbc
-      _ = (a.radius : ℝ) - (c.radius : ℝ) := by ring
-  le_antisymm a b hab hba := by
-    have hnn : 0 ≤ dist a.center b.center := dist_nonneg
-    have hsym : dist b.center a.center = dist a.center b.center := dist_comm _ _
-    have hr : (a.radius : ℝ) = (b.radius : ℝ) := by linarith
-    have hd : dist a.center b.center = 0 := by linarith
-    exact FormalBall.ext (eq_of_dist_eq_zero hd) (Subtype.ext hr)
 
 /-- Maximal elements of `B_S(X)` are precisely the zero-radius formal balls `(x, 0)`. -/
 theorem isMax_iff_radius_eq_zero {X : Type*} [MetricSpace X] {S : Set ℝ}
@@ -9599,10 +9296,6 @@ theorem isMax_iff_radius_eq_zero {X : Type*} [MetricSpace X] {S : Set ℝ}
     have hEq : b = c := FormalBall.ext (eq_of_dist_eq_zero hd0) (Subtype.ext (by linarith))
     rw [hEq]
 
-/-- The shadow of a formal ball `b` on the maximal elements `{(y, 0) | y ∈ X}`. -/
-def maxShadow {X : Type*} [MetricSpace X] {S : Set ℝ} (h0 : (0 : ℝ) ∈ S)
-    (b : FormalBall X S) : Set X :=
-  {y : X | b ≤ ⟨y, ⟨0, h0⟩⟩}
 
 /-- The maximal-element shadow of `(x, r)` is the closed metric ball `Metric.closedBall x r`. -/
 theorem maxShadow_eq_closedBall {X : Type*} [MetricSpace X] {S : Set ℝ}
@@ -9615,26 +9308,11 @@ theorem maxShadow_eq_closedBall {X : Type*} [MetricSpace X] {S : Set ℝ}
 
 /-! ## 3. Finite-n Chow formal-ball dictionary -/
 
-/-- The discrete radius set `S_n = {0} ∪ {2^(-d) | 0 ≤ d ≤ n}` for `ChowSpace n`. -/
-noncomputable def chowRadii (n : ℕ) : Set ℝ :=
-  {0} ∪ Set.range (fun d : Fin (n + 1) => (2 : ℝ) ^ (-(d.1 : ℤ)))
-
-lemma zero_mem_chowRadii (n : ℕ) : (0 : ℝ) ∈ chowRadii n :=
-  Or.inl rfl
-
-lemma pow_neg_mem_chowRadii {n d : ℕ} (hd : d ≤ n) :
-    (2 : ℝ) ^ (-(d : ℤ)) ∈ chowRadii n :=
-  Or.inr ⟨⟨d, Nat.lt_succ_of_le hd⟩, rfl⟩
-
 lemma chowRadii_nonneg (n : ℕ) : ∀ r ∈ chowRadii n, (0 : ℝ) ≤ r := by
   rintro r (rfl | ⟨d, rfl⟩)
   · exact le_refl _
   · positivity
 
-/-- The formal ball `(f, 2^(-d))` in `B_{S_n}(ChowSpace n)`. -/
-noncomputable def chowBall {n : ℕ} (f : BoolFun n) (d : ℕ) (hd : d ≤ n) :
-    FormalBall (ChowSpace n) (chowRadii n) :=
-  ⟨⟨f⟩, ⟨(2 : ℝ) ^ (-(d : ℤ)), pow_neg_mem_chowRadii hd⟩⟩
 
 /-- **Dictionary item (4)**: The maximal-element shadow of `(f, 2^(-d))` is the Chow class `[f]_d`. -/
 theorem maxShadow_chowBall {n : ℕ} (f : BoolFun n) {d : ℕ} (hd : d ≤ n) :
@@ -9668,10 +9346,6 @@ theorem isDeterminedAt_iff_maxShadow_singleton {n : ℕ} (f : BoolFun n) {d : �
       simpa [ChowSpace.ext_iff] using this
     rw [heq, Finset.card_singleton]
 
-/-- The formal-ball isolation index of `f`: the least `d ≤ n` such that `(f, 2^(-d))`
-    has singleton maximal-element shadow `{f}`. -/
-noncomputable def ballIsolationIndex {n : ℕ} (f : BoolFun n) : ℕ :=
-  sInf {d : ℕ | ∃ hd : d ≤ n, maxShadow (zero_mem_chowRadii n) (chowBall f d hd) = {⟨f⟩}}
 
 /-- **Dictionary item (5b)**: `detDeg f = ballIsolationIndex f`. -/
 theorem detDeg_eq_ballIsolationIndex {n : ℕ} (f : BoolFun n) :
@@ -9689,18 +9363,6 @@ theorem detDeg_eq_ballIsolationIndex {n : ℕ} (f : BoolFun n) :
     exact detDeg_le_iff.mpr ((isDeterminedAt_iff_maxShadow_singleton f hd).mpr hsh)
   · exact Nat.sInf_le ⟨detDeg_le_n f,
       (isDeterminedAt_iff_maxShadow_singleton f (detDeg_le_n f)).mp (detDeg_spec f)⟩
-
-/-- **Dictionary item (6)**: The number of distinct degree-`d` Chow equivalence classes equals
-    the number of distinct closed balls of radius `2^(-d)` in `ChowSpace n`, and equals the
-    minimal cardinality of a cover of `ChowSpace n` by closed balls of radius `2^(-d)`. -/
-noncomputable def chowBallCount (n d : ℕ) : ℕ := by
-  classical
-  exact ((Finset.univ : Finset (ChowSpace n)).image
-    (fun x => Metric.closedBall x ((2 : ℝ) ^ (-(d : ℤ))))).card
-
-noncomputable def chowClassCount (n d : ℕ) : ℕ := by
-  classical
-  exact ((Finset.univ : Finset (BoolFun n)).image (fun f => chowClass d f)).card
 
 theorem chowBallCount_eq_chowClassCount {n d : ℕ} (hd : d ≤ n) :
     chowBallCount n d = chowClassCount n d := by
@@ -9771,38 +9433,6 @@ theorem thm_A_formalBall (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 
 
 /-! ## 4. Zhao–Xu domain-theoretic setup and conditional transfer theorems -/
 
-/-- A poset is a *dcpo* (directed-complete partial order) if every nonempty directed subset
-    has a least upper bound. -/
-def IsDcpo (P : Type*) [PartialOrder P] : Prop :=
-  ∀ D : Set P, D.Nonempty → DirectedOn (· ≤ ·) D → ∃ s : P, IsLUB D s
-
-/-- Finite-set way-below relation `F ≪ x` in a poset `P`: every nonempty directed set whose
-    supremum dominates `x` meets the upper set `↑F`. -/
-def FinWayBelow {P : Type*} [PartialOrder P] (F : Finset P) (x : P) : Prop :=
-  ∀ (D : Set P) (s : P), D.Nonempty → DirectedOn (· ≤ ·) D → IsLUB D s → x ≤ s →
-    ∃ d ∈ D, ∃ y ∈ F, y ≤ d
-
-/-- A dcpo is *quasicontinuous* (Gierz–Hofmann–Keimel–Lawson–Mislove–Scott; Zhao–Xu) if for
-    every `x`, the family of nonempty finite sets `F ≪ x` is directed in the Smyth order
-    and separates `x` from every `y` with `¬ x ≤ y`. -/
-def IsQuasicontinuousDcpo (P : Type*) [PartialOrder P] : Prop :=
-  IsDcpo P ∧
-  ∀ x : P,
-    (∃ F : Finset P, F.Nonempty ∧ FinWayBelow F x) ∧
-    (∀ F₁ F₂ : Finset P, F₁.Nonempty → F₂.Nonempty → FinWayBelow F₁ x → FinWayBelow F₂ x →
-      ∃ F₃ : Finset P, F₃.Nonempty ∧ FinWayBelow F₃ x ∧
-        ∀ z ∈ F₃, (∃ a ∈ F₁, a ≤ z) ∧ (∃ b ∈ F₂, b ≤ z)) ∧
-    (∀ y : P, ¬ x ≤ y → ∃ F : Finset P, F.Nonempty ∧ FinWayBelow F x ∧ ∀ z ∈ F, ¬ z ≤ y)
-
-/-- A discrete radius set `S ⊆ [0, ∞)` containing `0`, where every positive radius is isolated in `S`. -/
-def IsAdmissibleRadiusSet (S : Set ℝ) : Prop :=
-  (0 : ℝ) ∈ S ∧ (∀ r ∈ S, (0 : ℝ) ≤ r) ∧
-  ∀ r ∈ S, r ≠ 0 → ∃ ε > 0, ∀ s ∈ S, s ≠ r → ε ≤ |s - r|
-
-/-- Compactness of admissible spheres `{y ∈ X | dist x y = r}` for positive `r ∈ S` (Zhao–Xu). -/
-def AdmissibleSpheresCompact (X : Type*) [MetricSpace X] (S : Set ℝ) : Prop :=
-  ∀ (x : X) (r : ℝ), r ∈ S → 0 < r → IsCompact {y : X | dist x y = r}
-
 /-- Explicit hypothesis for Zhao–Xu's dcpo characterization of `B_S(X)` (arXiv:2612.40920v1):
     if `X` is a complete metric space and `S` is an admissible discrete radius set,
     then `FormalBall X S` is a dcpo. -/
@@ -9810,13 +9440,6 @@ def ZhaoXuDcpoHypothesis : Prop :=
   ∀ (X : Type) [MetricSpace X] [CompleteSpace X] (S : Set ℝ),
     IsAdmissibleRadiusSet S → IsDcpo (FormalBall X S)
 
-/-- Explicit hypothesis for Zhao–Xu's quasicontinuity theorem (arXiv:2612.40920v1):
-    if `X` is a complete metric space, `S` is an admissible discrete radius set, and every
-    admissible sphere is compact, then `FormalBall X S` is a quasicontinuous dcpo. -/
-def ZhaoXuQuasicontinuousHypothesis : Prop :=
-  ∀ (X : Type) [MetricSpace X] [CompleteSpace X] (S : Set ℝ),
-    IsAdmissibleRadiusSet S → AdmissibleSpheresCompact X S →
-    IsQuasicontinuousDcpo (FormalBall X S)
 
 /-- Explicit hypothesis for Zhao–Xu's Scott-topology consequence (arXiv:2612.40920v1):
     under the same hypotheses, `FormalBall X S` equipped with Mathlib's Scott topology
@@ -9908,20 +9531,6 @@ theorem chowFormalBall_isDcpo_direct (n : ℕ) :
     fun u hu => hu hmD⟩⟩
 
 /-! ## 4. The approximation profile and a joint open question -/
-
-/-- The degree-`d` Chow vector of `f`: its Chow coefficients on subsets of size at most `d`. -/
-def chowVector {n : ℕ} (d : ℕ) (f : BoolFun n) : {S : Finset (Fin n) // S.card ≤ d} → ℤ :=
-  fun S => chowCoeff f S.1
-
-/-- The approximation profile `N_d(f)`: the number of distinct degree-`(d+1)` Chow vectors
-    among the functions `g ∈ [f]_d`. -/
-def approximationProfile {n : ℕ} (d : ℕ) (f : BoolFun n) : ℕ :=
-  ((chowClass d f).image (chowVector (d + 1))).card
-
-/-- The endpoint of the approximation profile: the least level from which `N_k(f) = 1`
-    at every subsequent level `k`. -/
-noncomputable def profileEndpoint {n : ℕ} (f : BoolFun n) : ℕ :=
-  sInf {d : ℕ | ∀ k : ℕ, d ≤ k → approximationProfile k f = 1}
 
 lemma chowVector_eq_iff {n d : ℕ} {f g : BoolFun n} :
     chowVector d f = chowVector d g ↔ SameChowUpTo d f g := by
@@ -10106,10 +9715,6 @@ theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ}
       atTop (nhds 1) := by
   simpa only [profileEndpoint_eq_detDeg] using thm_A hRM hε
 
-/-- The uniform probability of an event for a Boolean function on `n` variables. -/
-noncomputable def uniformBoolProb (n : ℕ) (P : BoolFun n → Prop) : ℝ := by
-  classical
-  exact ((Finset.univ.filter P).card : ℝ) / (Fintype.card (BoolFun n) : ℝ)
 
 /-- **Open question.** Let `f` be a uniformly random Boolean function on `n` variables and
 consider the logarithmic approximation profile `log₂ N_d(f)` across levels `0 ≤ d ≤ n`.
@@ -10543,11 +10148,6 @@ theorem approximationProfile_eq_sum_inv_card {n : ℕ} (d : ℕ) (f : BoolFun n)
 noncomputable def condNextClassAvg {n : ℕ} (d : ℕ) (f : BoolFun n) : ℝ :=
   (∑ g ∈ chowClass d f, ((chowClass (d + 1) g).card : ℝ)) / ((chowClass d f).card : ℝ)
 
-/-- Conditional collision probability of the level-`(d+1)` Chow vector inside `[f]_d`:
-    the probability that two independent uniform draws `g₁, g₂ ∈ [f]_d` share the same
-    degree-`(d+1)` Chow vector. -/
-noncomputable def condCollisionProb {n : ℕ} (d : ℕ) (f : BoolFun n) : ℝ :=
-  (∑ g ∈ chowClass d f, ((chowClass (d + 1) g).card : ℝ)) / (((chowClass d f).card : ℝ) ^ 2)
 
 lemma condCollisionProb_eq_div {n : ℕ} (d : ℕ) (f : BoolFun n) :
     condCollisionProb d f = condNextClassAvg d f / ((chowClass d f).card : ℝ) := by
@@ -10725,13 +10325,6 @@ lemma tendsto_log_add_two_div_n :
   have hpos : (n : ℝ) + 2 ≠ 0 := by positivity
   field_simp [hpos]
 
-/-- A sequence of Fourier levels `d(n)` is a *subthreshold profile sequence* if eventually
-    `2 (d(n) + 1) < n`, `n / 2 - (d(n) + 1) → ∞`, and
-    `m_{n, d(n)} / (A_{n, d(n)+1} - A_{n, d(n)}) → 0`. -/
-def IsSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
-  (∀ᶠ n in atTop, 2 * (d n + 1) < n) ∧
-  Tendsto (fun n : ℕ => (n : ℝ) / 2 - ((d n + 1 : ℕ) : ℝ)) atTop atTop ∧
-  Tendsto (fun n : ℕ => (m_nd n (d n) : ℝ) / (A_nd n (d n + 1) - A_nd n (d n))) atTop (nhds 0)
 
 /-- Any sequence `d(n) = o(n)` is a subthreshold profile sequence (in particular any constant `d`). -/
 theorem isSubthresholdProfileSeq_of_tendsto_zero {d : ℕ → ℕ}
@@ -10996,16 +10589,6 @@ theorem typicalClass_lower_bound {d : ℕ → ℕ} (hd : IsSubthresholdProfileSe
 
 /-! ## 4. Hard direction and recursive hypothesis tree -/
 
-/-- **Node H0 (Level 1 open hypothesis — conditional anti-concentration)**:
-    For every subthreshold profile sequence `d` and every `ε > 0`, the conditional collision
-    probability of the level-`(d+1)` Chow vector inside `[f]_d` is w.h.p. at most
-    `2^{-(1 - ε)(A_{n, d+1} - A_{n, d})}`. -/
-def ConditionalAntiConcentrationHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ ε : ℝ, 0 < ε →
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      condCollisionProb (d n) f ≤
-        (2 : ℝ) ^ (-(1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)))))
-      atTop (nhds 1)
 
 /-- **Hard direction (proved from H0)**:
     Under `ConditionalAntiConcentrationHypothesis`, for every subthreshold profile sequence `d`
@@ -11125,14 +10708,6 @@ theorem thm_normalizedProfile_lower_half (hH0 : ConditionalAntiConcentrationHypo
       exact iff_true_intro (hneg.trans hnonneg)
     rw [hall, Finset.card_univ, div_self (Nat.cast_ne_zero.mpr (Fintype.card_pos (α := BoolFun n)).ne')]
 
-/-- **Node H1b (Level 2 open hypothesis — subthreshold expected rivals)**:
-    For every subthreshold profile sequence `d` and every `δ > 0`, eventually
-    `1 + expectedRivals n (d n + 1) ≤ 2^{2^n - A_{n, d n + 1} + δ (A_{n, d n + 1} - A_{n, d n})}`. -/
-def SubthresholdExpectedRivalsHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      1 + expectedRivals n (d n + 1) ≤
-        (2 : ℝ) ^ ((2 : ℝ) ^ n - A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- **Recursive refinement step 1 (PROVED)**:
     `SubthresholdExpectedRivalsHypothesis` (H1b) + proved `typicalClass_lower_bound` (H1a)
@@ -11250,24 +10825,6 @@ theorem vanishChow_semistable {n k : ℕ} (hk : k < n) :
         Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hmul
     _ = latticeDet P := Real.rpow_logb (by positivity) (by norm_num) (latticeDet_pos P)
 
-/-- **Node H2b (Level 3 open leaf — subthreshold lattice theta bound)**:
-    Subthreshold counterpart to `ReverseMinkowskiHypothesis`. For any sequence of semistable
-    integer sublattices `Λ_n ≤ IntFun n` at scales `Δ_n = 2^{A_n / (2^n - m_n)}` and finite
-    sets `F_n` of nonzero `{-1, 0, 1}`-valued change functions in `Λ_n`, if `m_n / s_n → 0`
-    for a positive slack scale `s_n`, then for every `δ > 0`, eventually
-    `1 + ∑_{φ ∈ F_n} 2^{-‖φ‖²} ≤ 2^{2^n - A_n + δ s_n}`. -/
-def SubthresholdLatticeThetaHypothesis : Prop :=
-  ∀ (Λ : ∀ n : ℕ, Submodule ℤ (IntFun n)) (A s : ℕ → ℝ) (m : ℕ → ℕ)
-    (F : ∀ n : ℕ, Finset (IntFun n)),
-    (∀ᶠ n in atTop, m n < 2 ^ n ∧ 0 < s n) →
-    Tendsto (fun n : ℕ => (m n : ℝ) / s n) atTop (nhds 0) →
-    (∀ᶠ n in atTop, ∀ P : Submodule ℤ (IntFun n), P ≤ Λ n → 0 < latticeRank P →
-      ((2 : ℝ) ^ (A n / ((2 ^ n - m n : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P) →
-    (∀ᶠ n in atTop, ∀ φ ∈ F n, isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ Λ n) →
-    ∀ δ : ℝ, 0 < δ →
-      ∀ᶠ n : ℕ in atTop,
-        1 + ∑ φ ∈ F n, (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
-          (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
 
 /-- **Recursive refinement step 2 (PROVED)**:
     `SubthresholdLatticeThetaHypothesis` (H2b) + proved `vanishChow_semistable` (H2a)
@@ -11348,15 +10905,6 @@ theorem thm_approximationProfile_lower_of_latticeTheta
     (conditionalAntiConcentration_of_expectedRivals
       (subthresholdExpectedRivals_of_latticeTheta hTheta)) hd hε
 
-/-- **Node H2c (Equivalent probabilistic open leaf — global Chow-vector collision bound)**:
-    For independent uniformly random `f, g ∈ BoolFun n`,
-    `Pr(C_{d+1}(f) = C_{d+1}(g)) ≤ 2^{-A_{n, d+1} + δ (A_{n, d+1} - A_{n, d})}`. -/
-def ChowCollisionHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n =>
-          SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) / ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- Exact identity relating global Chow collision probability to `expectedRivals`. -/
 lemma collisionProb_eq_expectedRivals (n k : ℕ) :
@@ -11420,30 +10968,6 @@ theorem subthresholdExpectedRivals_iff_chowCollision :
 
 
 /-! ## 5. Attempted derivation of H2b from ReverseMinkowskiHypothesis and the large-weight tail -/
-
-/-- The Reverse Minkowski Gaussian decay parameter `α = π τ² / Δ²` for a lattice `Λ ≤ IntFun n`
-    at scale `Δ = 2^{A / (2^n - m)}`, where `τ = 10 (log (rank Λ) + 2)`. -/
-noncomputable def rmDecayParam {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ) : ℝ :=
-  Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 /
-    ((2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))) ^ 2
-
-/-- Short-vector subset of `F` controlled by `ReverseMinkowskiHypothesis`: vectors whose
-    weight ratio `exp ((α - log 2) ‖v‖²)` is at most `2^{2^n - A}`. -/
-noncomputable def rmShortVectors {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
-    (F : Finset (IntFun n)) : Finset (IntFun n) := by
-  classical
-  exact F.filter (fun v =>
-    (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v) ≤
-      ((2 : ℝ) ^ n - A) * Real.log 2)
-
-/-- Large-weight tail of `F` outside the `ReverseMinkowskiHypothesis` weight budget:
-    vectors with `(α - log 2) ‖v‖² > (2^n - A) log 2`. -/
-noncomputable def rmLargeWeightTail {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
-    (F : Finset (IntFun n)) : Finset (IntFun n) := by
-  classical
-  exact F.filter (fun v =>
-    ((2 : ℝ) ^ n - A) * Real.log 2 <
-      (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v))
 
 /-- Exact partition of `∑_{v ∈ F} 2^{-‖v‖²}` into short vectors and the large-weight tail. -/
 lemma rmShortVectors_add_rmLargeWeightTail {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
@@ -11787,24 +11311,6 @@ theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
   have h2ne : (2 : ℝ) ^ n ≠ 0 := by positivity
   field_simp [h2ne]
 
-/-- **Node H3b (Level 4 open leaf — subthreshold large-weight tail bound)**:
-    Controls only the large-weight tail `rmLargeWeightTail Λ_n A_n m_n F_n` outside the
-    weight budget already bounded by `ReverseMinkowskiHypothesis`. Above threshold
-    (`α_n ≤ log 2` and `A_n ≤ 2^n`), this tail is empty; below threshold, it contains the
-    typical-weight change functions (`w(φ) ~ 2^{n-1} >> R_n = o(2^n)`). -/
-def SubthresholdLargeWeightTailHypothesis : Prop :=
-  ∀ (Λ : ∀ n : ℕ, Submodule ℤ (IntFun n)) (A s : ℕ → ℝ) (m : ℕ → ℕ)
-    (F : ∀ n : ℕ, Finset (IntFun n)),
-    (∀ᶠ n in atTop, m n < 2 ^ n ∧ 0 < s n) →
-    Tendsto (fun n : ℕ => (m n : ℝ) / s n) atTop (nhds 0) →
-    (∀ᶠ n in atTop, ∀ P : Submodule ℤ (IntFun n), P ≤ Λ n → 0 < latticeRank P →
-      ((2 : ℝ) ^ (A n / ((2 ^ n - m n : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P) →
-    (∀ᶠ n in atTop, ∀ φ ∈ F n, isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ Λ n) →
-    ∀ δ : ℝ, 0 < δ →
-      ∀ᶠ n : ℕ in atTop,
-        1 + ∑ φ ∈ rmLargeWeightTail (Λ n) (A n) (m n) (F n),
-            (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
-          (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
 
 /-- **Recursive refinement step 3 (PROVED)**:
     `ReverseMinkowskiHypothesis` (**H3a**, the same assumption used in Theorem 1)
@@ -12417,10 +11923,6 @@ open Filter Topology
 
 /-! ## Section 1: Cover's Function-Counting Theorem (Anthony 1995, Lemma 2) -/
 
-/-- Cover–Schläfli central hyperplane arrangement bound:
-    `C(N, m) = 2 * ∑_{i=0}^{m-1} C(N - 1, i)`. -/
-def coverBound (N m : ℕ) : ℕ :=
-  2 * ∑ i ∈ Finset.range m, Nat.choose (N - 1) i
 
 lemma coverBound_zero_right (N : ℕ) : coverBound N 0 = 0 := by
   simp [coverBound]
@@ -12458,12 +11960,6 @@ lemma coverBound_succ_left {N m : ℕ} (hN : 1 ≤ N) (hm : 1 ≤ m) :
   rw [hpascal, Finset.sum_add_distrib]
   omega
 
-/-- The set of sign patterns `f : Fin N → Bool` linearly separable by a homogeneous
-    hyperplane on the `N` vectors `v : Fin N → (Fin m → ℝ)`. -/
-noncomputable def signPatterns {N m : ℕ} (v : Fin N → (Fin m → ℝ)) : Finset (Fin N → Bool) :=
-  by classical
-  exact Finset.univ.filter (fun f : Fin N → Bool =>
-    ∃ w : Fin m → ℝ, ∀ i : Fin N, 0 < signReal (f i) * ∑ j : Fin m, w j * v i j)
 
 /-- **Cover's function-counting theorem** (Anthony 1995, Lemma 2):
     `N ≥ 1` points in `ℝ^m` admit at most `coverBound N m` homogeneous linear dichotomies. -/
@@ -13124,24 +12620,6 @@ theorem cor_gap_lower_unconditional {ε : ℝ} (hε : 0 < ε) :
 
 /-! ## Section 5: Upper-Tail Reduction of `ThresholdDegreeCentralHypothesis` -/
 
-/-- Remaining upper-tail half of `ThresholdDegreeCentralHypothesis`: for every `ε > 0`,
-    `Pr((td(f) - n/2) / √(n ln n) < ε) → 1`. -/
-def ThresholdDegreeUpperTailHypothesis : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          ((threshDeg f : ℝ) - (n : ℝ) / 2) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1)
-
-/-- Sharp upper-bound hypothesis of Anthony (2026), *Almost every Boolean function has central
-    threshold degree* (arXiv:2610.15057v2): `Pr(td(f) ≤ ⌈n/2⌉) → 1`. -/
-def ThresholdDegreeUpperHalfCeilHypothesis : Prop :=
-  Tendsto (fun n : ℕ =>
-    ((Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ (n + 1) / 2)).card : ℝ) /
-      (Fintype.card (BoolFun n) : ℝ))
-    atTop (nhds 1)
-
 /-- Anthony (2026, arXiv:2610.15057v2)'s `⌈n/2⌉` upper bound implies
     `ThresholdDegreeUpperTailHypothesis`. -/
 theorem upperTail_of_upperHalfCeil (h : ThresholdDegreeUpperHalfCeilHypothesis) :
@@ -13327,29 +12805,6 @@ namespace Anthony2026
 open Finset BigOperators Real Filter MeasureTheory
 
 /-! ## Section 1: Congruence-reduced torus kernel and major/minor arcs -/
-
-/-- Subsets of `Fin n` of cardinality at most `k`. -/
-abbrev SubsetsLe (n k : ℕ) := {S : Finset (Fin n) // S.card ≤ k}
-
-/-- The unit torus fundamental domain `[-1/2, 1/2]^{SubsetsLe n k}`. -/
-noncomputable def torusCube (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  Set.univ.pi (fun _ => Set.Icc (-1 / 2 : ℝ) (1 / 2 : ℝ))
-
-/-- Phase function `ψ_η(x) = ∑_{S ⊆ pos(x), |S| ≤ k} η_S`. -/
-def torusPhase {n k : ℕ} (η : SubsetsLe n k → ℝ) (x : Cube n) : ℝ :=
-  ∑ S : SubsetsLe n k, if ∀ i ∈ S.1, x i = true then η S else 0
-
-/-- Nonnegative Fourier kernel `Φ_{n, k}(η) = ∏_{x ∈ Cube n} cos²(π ψ_η(x))`. -/
-noncomputable def torusKernel {n k : ℕ} (η : SubsetsLe n k → ℝ) : ℝ :=
-  ∏ x : Cube n, (Real.cos (Real.pi * torusPhase η x)) ^ 2
-
-/-- Major arc: points in `torusCube n k` where every cube coordinate satisfies `|ψ_η(x)| ≤ 1/2`. -/
-noncomputable def majorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  {η ∈ torusCube n k | ∀ x : Cube n, |torusPhase η x| ≤ 1 / 2}
-
-/-- Minor arc: complement of `majorArc n k` in `torusCube n k`. -/
-noncomputable def minorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  torusCube n k \ majorArc n k
 
 lemma continuous_torusPhase {n k : ℕ} (x : Cube n) :
     Continuous (fun η : SubsetsLe n k → ℝ => torusPhase η x) := by
@@ -14158,14 +13613,6 @@ theorem collisionProb_eq_majorArc_add_minorArc (n k : ℕ) :
 
 /-! ## Section 4: Minor-Arc Open Leaf (Node H3c) and Reduction of H2c -/
 
-/-- **Node H3c (Minor-arc open leaf)**: for any subthreshold profile sequence `d` and any
-    `δ > 0`, eventually the minor-arc integral satisfies
-    `∫_{η ∈ minorArc n (d n + 1)} torusKernel η ≤ 2^{-A_{n, d+1} + δ (A_{n, d+1} - A_{n, d})}`. -/
-def MinorArcIntegralHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      ∫ η in minorArc n (d n + 1), torusKernel η ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- **Reduction H3c → H2c (PROVED)**: `MinorArcIntegralHypothesis` implies
     `ChowCollisionHypothesis` (combining the unconditional major-arc bound
@@ -14278,8 +13725,6 @@ open Finset BigOperators Real Filter MeasureTheory
 
 /-! ## Section 1: Distance to `ℤ` and the Unconditional Far Minor-Arc Bound -/
 
-/-- Distance from a real number `y` to the nearest integer: `|y - round y|`. -/
-noncomputable def distZ (y : ℝ) : ℝ := |y - (round y : ℝ)|
 
 lemma distZ_nonneg (y : ℝ) : 0 ≤ distZ y := abs_nonneg _
 
@@ -14357,10 +13802,6 @@ lemma cos_sq_pi_le_exp_distZ (y : ℝ) :
   have hle := cos_sq_pi_le_exp (abs_sub_round y)
   simpa [distZ, sq_abs] using hle
 
-/-- Total squared distance to `ℤ` across the Boolean cube:
-    `torusEnergy η = ∑_{x ∈ Cube n} distZ(ψ_η(x))²`. -/
-noncomputable def torusEnergy {n k : ℕ} (η : SubsetsLe n k → ℝ) : ℝ :=
-  ∑ x : Cube n, (distZ (torusPhase η x)) ^ 2
 
 lemma torusEnergy_nonneg {n k : ℕ} (η : SubsetsLe n k → ℝ) : 0 ≤ torusEnergy η :=
   Finset.sum_nonneg (fun _ _ => sq_nonneg _)
@@ -14383,14 +13824,6 @@ lemma torusKernel_le_exp_energy {n k : ℕ} (η : SubsetsLe n k → ℝ) :
       exact mul_le_mul (cos_sq_pi_le_exp_distZ _) ih
         (Finset.prod_nonneg (fun _ _ => sq_nonneg _)) (Real.exp_pos _).le
   exact hprod Finset.univ
-
-/-- Far minor arc: points of `minorArc n k` with `torusEnergy η ≥ (log 2 / π²) · A_{n, k}`. -/
-noncomputable def farMinorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  {η ∈ minorArc n k | (Real.log 2 / Real.pi ^ 2) * A_nd n k ≤ torusEnergy η}
-
-/-- Near-integer minor arc: points of `minorArc n k` with `torusEnergy η < (log 2 / π²) · A_{n, k}`. -/
-noncomputable def nearMinorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  minorArc n k \ farMinorArc n k
 
 lemma measurable_distZ : Measurable distZ := by
   have hround : Measurable (fun y : ℝ => (round y : ℝ)) := by
@@ -15602,17 +15035,6 @@ theorem thm_normalizedProfile_lower_half_unconditional {d : ℕ → ℕ}
 
 /-! ## Section 4: Strictly Smaller Open Leaf (Node H4a) for the Remaining `n / log n ≲ d(n) = o(n)` Gap -/
 
-/-- **Node H4a (Near-integer minor-arc open leaf)**: for any subthreshold profile sequence `d`
-    and any `δ > 0`, eventually
-    `∫_{η ∈ nearMinorArc n (d n + 1)} torusKernel η ≤ 2^{-A_{n, d+1} + δ (A_{n, d+1} - A_{n, d})}`.
-    By `nearMinorArc_eq_empty_of_small`, this holds unconditionally (with integral `0`)
-    whenever `(d(n) + 1) log(n + 2) / n → 0`; only the narrow regime `n / log n ≲ d(n) = o(n)`
-    remains open. -/
-def NearIntegerMinorArcHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      ∫ η in nearMinorArc n (d n + 1), torusKernel η ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- **Reduction H4a → H3c (PROVED)**: `NearIntegerMinorArcHypothesis` implies
     `MinorArcIntegralHypothesis` (combining `farMinorArc_integral_le` with
@@ -15764,15 +15186,6 @@ theorem not_subthresholdLargeWeightTailHypothesis : ¬ SubthresholdLargeWeightTa
   linarith
 
 /-! ## Near-threshold sequences in the original profile class -/
-
-/-- The offset `√n · log log n`. -/
-noncomputable def nearGap (n : ℕ) : ℝ :=
-  Real.sqrt (n : ℝ) * Real.log (Real.log (n : ℝ))
-
-/-- A near-threshold level `d(n) = ⌊n/2 - √n · log log n⌋ - 1`, which lies above Anthony's
-    threshold `ℓ_n` for large `n`. -/
-noncomputable def nearThresholdSeq (n : ℕ) : ℕ :=
-  Nat.floor ((n : ℝ) / 2 - nearGap n) - 1
 
 lemma tendsto_loglog_atTop :
     Tendsto (fun n : ℕ => Real.log (Real.log (n : ℝ))) atTop atTop :=
@@ -16331,18 +15744,6 @@ theorem not_nearIntegerMinorArcHypothesis : ¬ NearIntegerMinorArcHypothesis :=
   fun h => not_minorArcIntegralHypothesis (minorArc_of_nearMinorArc h)
 
 /-! ## Tightened profile classes -/
-
-/-- *Logarithmic subthreshold profile sequences*: `(d(n) + 1) · log (n + 2) / n → 0`.
-    This is exactly the regime in which the approximation-profile lower bound is proved
-    unconditionally in `Anthony2026/MinorArc.lean`. -/
-def IsLogSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
-  Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0)
-
-/-- *Linear subthreshold profile sequences*: subthreshold profile sequences with `d(n) / n → 0`.
-    Every such sequence satisfies `d(n) ≤ n / 4` eventually, hence lies below Anthony's
-    threshold `ℓ_n ∼ n/2 - (1/2) √(n ln n)`. -/
-def IsLinearSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
-  IsSubthresholdProfileSeq d ∧ Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)
 
 theorem isLinearSubthresholdProfileSeq_of_tendsto_zero {d : ℕ → ℕ}
     (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
@@ -17939,9 +17340,6 @@ open Finset BigOperators Real Filter MeasureTheory
 
 /-! ## Section 1: Direct `L²` Clean-Ball Averaging and Tighter Emptiness -/
 
-/-- Weighted subset sum `∑_{|S| ≤ k} 2^{|S|}`. -/
-noncomputable def sumTwoPowCard (n k : ℕ) : ℝ :=
-  ∑ S : SubsetsLe n k, (2 : ℝ) ^ S.1.card
 
 lemma sumTwoPowCard_eq_sum_choose (n k : ℕ) :
     sumTwoPowCard n k = ∑ j ∈ Finset.range (k + 1), (2 : ℝ) ^ j * (Nat.choose n j : ℝ) := by
@@ -18322,11 +17720,6 @@ lemma sumTwoPowCard_le_binaryEntropy_pow {n k : ℕ} (hk1 : 1 ≤ k) (h2k : 2 * 
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hjk) (Nat.cast_nonneg _)
   exact hle.trans (mul_le_mul_of_nonneg_left (m_nd_le_binaryEntropy_pow hk1 h2k) (by positivity))
 
-/-- Constant-fraction subthreshold sequence class: `∃ c < 1/2`, eventually `d(n) + 1 ≤ c · n`.
-    Contains `IsLinearSubthresholdProfileSeq`, is contained in `IsSubthresholdProfileSeq`,
-    and excludes near-threshold sequences such as `nearThresholdSeq`. -/
-def IsConstFracSubthresholdSeq (d : ℕ → ℕ) : Prop :=
-  ∃ c : ℝ, c < 1 / 2 ∧ ∀ᶠ n : ℕ in atTop, ((d n + 1 : ℕ) : ℝ) ≤ c * (n : ℝ)
 
 theorem isConstFracSubthresholdSeq_of_linear {d : ℕ → ℕ}
     (hd : IsLinearSubthresholdProfileSeq d) :
@@ -18629,9 +18022,6 @@ theorem thm_approximationProfile_lower_unconditional_of_twentieth {d : ℕ → �
 
 /-! ## Section 3: Constructive Emptiness Barrier for `nearMinorArc` -/
 
-/-- The initial `(k + 1)`-element subset `{0, 1, ..., k} ⊆ Fin n`. -/
-def initSubset (n k : ℕ) : Finset (Fin n) :=
-  Finset.univ.filter (fun i : Fin n => i.val < k + 1)
 
 lemma card_initSubset {n k : ℕ} (hk : k + 1 ≤ n) : (initSubset n k).card = k + 1 := by
   have hbij : (initSubset n k).card = (Finset.range (k + 1)).card := by
@@ -18643,12 +18033,6 @@ lemma card_initSubset {n k : ℕ} (hk : k + 1 ≤ n) : (initSubset n k).card = k
       exact ⟨⟨j, lt_of_lt_of_le hjlt hk⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hjlt⟩, rfl⟩
   rw [hbij, Finset.card_range]
 
-/-- Degree-`≤ k` projection of the degree-`(k + 1)` indicator `1_{initSubset n k ⊆ pos(x)}`:
-    `η_S = (-1)^{k - |S|} · 2^{|S| - (k + 1)}` for `S ⊆ initSubset n k` (with `|S| ≤ k`), else `0`. -/
-noncomputable def nearMinorArcWitness (n k : ℕ) : SubsetsLe n k → ℝ :=
-  fun S => if S.1 ⊆ initSubset n k then
-    (-1 : ℝ) ^ (k - S.1.card) * (2 : ℝ) ^ ((S.1.card : ℤ) - (k + 1 : ℤ))
-  else 0
 
 /-- Expansion of `chi K x = ∏_{i ∈ K} signReal (x i)` in the indicator basis:
     `chi K x = ∑_{S ⊆ K} (-1)^{|K| - |S|} · 2^{|S|} · 1_{S ⊆ pos(x)}`. -/
@@ -19068,18 +18452,6 @@ theorem nearMinorArc_nonempty_of_fifth :
 
 /-! ## Section 4: Audited Scoped Leaf for the Remaining Constant-Fraction Range -/
 
-/-- **Scoped constant-fraction near-minor-arc hypothesis** (audited against prior refutations):
-    for every constant-fraction subthreshold sequence `d` (`∃ c < 1/2`, eventually `d(n)+1 ≤ c n`)
-    and every `δ > 0`, eventually
-    `∫_{nearMinorArc n (d n + 1)} torusKernel η ≤ 2^{-A_{n, d(n)+1} + δ · (A_{n, d(n)+1} - A_{n, d(n)})}`.
-
-    Already proved unconditionally for `c ≤ 1/20` (with integral `= 0`); excludes `nearThresholdSeq`
-    (`not_isConstFracSubthresholdSeq_nearThresholdSeq`) and all arbitrary-lattice counterexamples. -/
-def ConstFracNearMinorArcHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsConstFracSubthresholdSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      (∫ η in nearMinorArc n (d n + 1), torusKernel η) ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- Under `ConstFracNearMinorArcHypothesis`, the full approximation-profile lower bound holds
     for every constant-fraction subthreshold sequence `d`. -/
@@ -23855,21 +23227,12 @@ namespace Anthony2026
 
 /-! ## Section 1: Finite-set `p`-biased measure and Bourgain–Kalai (1997) Theorem 1 -/
 
-/-- The `t`-biased product measure of an event `P` on subsets of a finite set `Λ`. -/
-noncomputable def finErasureProb (Λ : Type) [Fintype Λ] (P : Finset Λ → Prop) (t : ℝ) : ℝ :=
-  letI := Classical.decPred P
-  ∑ U ∈ Finset.univ.filter P, t ^ U.card * (1 - t) ^ (Fintype.card Λ - U.card)
 
 lemma differentiable_finErasureProb (Λ : Type) [Fintype Λ] (P : Finset Λ → Prop) :
     Differentiable ℝ (finErasureProb Λ P) := by
   unfold finErasureProb
   fun_prop
 
-/-- Orbit `Orb_Γ(T) = { g(T) : g ∈ Γ }` of a subset `T ⊆ Λ` under `Γ ≤ Perm Λ`. -/
-noncomputable def orbitFinset {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) : Finset (Finset Λ) :=
-  letI := Classical.decPred (fun U : Finset Λ => ∃ g ∈ Γ, U = T.image g)
-  Finset.univ.filter (fun U : Finset Λ => ∃ g ∈ Γ, U = T.image g)
 
 lemma mem_orbitFinset {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (Γ : Subgroup (Equiv.Perm Λ)) (T U : Finset Λ) :
@@ -23878,10 +23241,6 @@ lemma mem_orbitFinset {Λ : Type} [Fintype Λ] [DecidableEq Λ]
   unfold orbitFinset
   simp
 
-/-- Orbit size `|Orb_Γ(T)|` of a subset `T ⊆ Λ` under a permutation group `Γ ≤ Perm Λ`. -/
-noncomputable def orbitCard {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) : ℕ :=
-  (orbitFinset Γ T).card
 
 lemma orbitCard_pos {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) :
@@ -23890,18 +23249,6 @@ lemma orbitCard_pos {Λ : Type} [Fintype Λ] [DecidableEq Λ]
   refine Finset.card_pos.mpr ⟨T.image (1 : Equiv.Perm Λ), ?_⟩
   rw [mem_orbitFinset]
   exact ⟨1, Γ.one_mem, rfl⟩
-
-/-- Bourgain–Kalai parameter `φ_Γ(s) = min_{|T| = s} ln |Orb_Γ(T)|`. -/
-noncomputable def phiParam {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) (s : ℕ) : ℝ :=
-  sInf { x : ℝ | ∃ T : Finset Λ, T.card = s ∧ x = Real.log (orbitCard Γ T : ℝ) }
-
-/-- Bourgain–Kalai parameter `a₁(Γ) = sup { φ_Γ(s) : 1 ≤ s ≤ |Λ|, φ_Γ(s) > s² }`
-    (equations (0.11)–(0.12) of Bourgain & Kalai 1997, with `τ = 1`). -/
-noncomputable def a1Param {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) : ℝ :=
-  sSup { x : ℝ | ∃ s : ℕ, 1 ≤ s ∧ s ≤ Fintype.card Λ ∧
-    (s : ℝ) ^ 2 < phiParam Γ s ∧ x = phiParam Γ s }
 
 lemma le_phiParam_of_forall {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (Γ : Subgroup (Equiv.Perm Λ)) {s : ℕ} (hs : s ≤ Fintype.card Λ) {B : ℝ}
@@ -25481,31 +24828,10 @@ theorem cor_gap_of_wreathBourgainKalai (hW : WreathBourgainKalaiHypothesis) {ε 
 
 /-! ## Section 2: `u`-Biased Fourier Analysis and `(2, 4)` Bonami–Beckner Hypercontractivity -/
 
-/-- The `u`-biased product weight on `Finset Λ`. -/
-def biasedWeight {Λ : Type*} [Fintype Λ] (u : ℝ) (U : Finset Λ) : ℝ :=
-  u ^ U.card * (1 - u) ^ (Fintype.card Λ - U.card)
 
 lemma biasedWeight_nonneg {Λ : Type*} [Fintype Λ] {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1)
     (U : Finset Λ) : 0 ≤ biasedWeight u U := by
   unfold biasedWeight; exact mul_nonneg (pow_nonneg hu0 _) (pow_nonneg (by linarith) _)
-
-/-- The `u`-biased expectation `E_u[f]` on `Finset Λ`. -/
-def biasedExpect (Λ : Type*) [Fintype Λ] (u : ℝ) (f : Finset Λ → ℝ) : ℝ :=
-  ∑ U : Finset Λ, biasedWeight u U * f U
-
-/-- Single-coordinate `u`-biased orthonormal character `φ_u`:
-    `√((1 - u) / u)` if `i ∈ U`, `-√(u / (1 - u))` if `i ∉ U`. -/
-def biasedCoordChar (u : ℝ) (b : Bool) : ℝ :=
-  if b then Real.sqrt ((1 - u) / u) else -Real.sqrt (u / (1 - u))
-
-/-- `u`-biased Walsh character `χ_S^{(u)}(U) = ∏_{i ∈ S} φ_u(i ∈ U)`. -/
-def biasedChar {Λ : Type*} [DecidableEq Λ] (u : ℝ) (S U : Finset Λ) : ℝ :=
-  ∏ i ∈ S, biasedCoordChar u (decide (i ∈ U))
-
-/-- `u`-biased Fourier coefficient `f̂^{(u)}(S) = E_u[f · χ_S^{(u)}]`. -/
-def biasedFourier (Λ : Type*) [Fintype Λ] [DecidableEq Λ] (u : ℝ) (f : Finset Λ → ℝ)
-    (S : Finset Λ) : ℝ :=
-  biasedExpect Λ u (fun U => f U * biasedChar u S U)
 
 /-- `u`-biased noise operator `(T_ρ^{(u)} f)(U) = ∑_S ρ^{|S|} f̂^{(u)}(S) χ_S^{(u)}(U)`. -/
 def biasedNoiseOp (Λ : Type*) [Fintype Λ] [DecidableEq Λ] (u ρ : ℝ) (f : Finset Λ → ℝ)
@@ -27706,31 +27032,6 @@ theorem shell_fourier_mass_ge_half_var {c : ℝ} (hc : 0 < c) :
 
 /-! ## Section 3: Group-Free Shell-Decay Leaf and Audit -/
 
-/-- **Smallest isolated Bourgain–Kalai symmetry-amplification leaf** (group-free,
-    monotonicity-free, derivative-free): for every Boolean event `P` with bounded variance
-    `μ ∈ [1/4, 3/4]`, `u ∈ [1/4, 3/4]`, total influence `I_u[P] ≤ (c/4) n ln n · μ(1 - μ)`,
-    and all `⌊√n⌋`-order truncated generalized influences bounded by `exp(-(1/5) n ln n) μ(1 - μ)`,
-    strictly less than half the variance lies in the degree shell `n/16 < |T| ≤ ⌊c n ln n⌋`. -/
-def LowDegreeShellDecayHypothesis : Prop :=
-  ∃ c : ℝ, 0 < c ∧
-    ∀ᶠ n : ℕ in atTop,
-      ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ],
-        ∀ u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4),
-          ∀ (P : Finset Λ → Prop),
-            let μ := finErasureProb Λ P u
-            let ind : Finset Λ → ℝ := fun U => letI := Classical.decPred P; if P U then 1 else 0
-            μ ∈ Set.Icc (1 / 4 : ℝ) (3 / 4) →
-            (∑ T : Finset Λ, (T.card : ℝ) * (biasedFourier Λ u ind T) ^ 2) ≤
-              (c / 4) * (n : ℝ) * Real.log (n : ℝ) * (μ * (1 - μ)) →
-            (∀ S : Finset Λ, S.card = Nat.sqrt n →
-              (∑ T ∈ Finset.univ.filter (fun T : Finset Λ =>
-                  S ⊆ T ∧ T.card ≤ Nat.floor (c * (n : ℝ) * Real.log (n : ℝ))),
-                (biasedFourier Λ u ind T) ^ 2) ≤
-                Real.exp (-(1 / 5 : ℝ) * (n : ℝ) * Real.log (n : ℝ)) * (μ * (1 - μ))) →
-            (∑ T ∈ Finset.univ.filter (fun T : Finset Λ =>
-                n / 16 < T.card ∧ T.card ≤ Nat.floor (c * (n : ℝ) * Real.log (n : ℝ))),
-              (biasedFourier Λ u ind T) ^ 2) <
-              (1 / 2 : ℝ) * (μ * (1 - μ))
 
 /-- **Audit / non-vacuity of `LowDegreeShellDecayHypothesis`**: for every `c > 0`, eventually in `n`,
     there exists an explicit Boolean event (the 1-coordinate dictator on `Fin 2` at `u = 1/2`)

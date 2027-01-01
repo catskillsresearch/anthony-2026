@@ -2,7 +2,13 @@
 
 [![Lean 4](https://github.com/catskillsresearch/anthony-2026/actions/workflows/build.yml/badge.svg)](https://github.com/catskillsresearch/anthony-2026/actions/workflows/build.yml)
 
-Lean 4 / Mathlib formalization of Martin Anthony, *How many Fourier levels determine a random Boolean function?*, arXiv:2612.47375v1 (2026), together with a formal-ball bridge to Chongyun Zhao and Xiaoquan Xu, *Finite approximation and quasicontinuity of formal balls with discrete radii*, arXiv:2612.40920v1 (2026).
+## Abstract
+
+We present a complete Lean 4 / Mathlib formalization of Martin Anthony's "How many Fourier levels determine a random Boolean function?". Anthony shows that a uniformly random Boolean function on n variables is determined by its Fourier coefficients of degree at most n/2 − (1/2 + o(1))√(n log n), but not fewer, with high probability. The required degree is doubly exponentially concentrated about its median. As a corollary, it falls about ½√(n log n) below the threshold degree. We check the entire proof mechanically, including the results Anthony cites: the reverse Minkowski theorem of Regev and Stephens-Davidowitz, and Anthony's own theorem that almost every Boolean function has threshold degree near n/2. The latter rests on Zaslavsky's region count for hyperplane arrangements, the EXIT area theorem for Reed–Muller erasure codes, the Pfister–Sprumont–Zémor weight bounds, biased hypercontractivity, and the Bourgain–Kalai sharp-threshold theorem. No errors were found in Anthony's paper.
+
+Going beyond the paper, we study the approximation profile: how many functions remain indistinguishable from a random function at each Fourier level. We prove a sharp lower bound for every level up to n/20 and for every level o(n). We show that the method cannot pass n/5, and that the bound fails just below n/2. Several natural intermediate statements turn out to be false as stated, and we give counterexamples.
+
+Chongyun Zhao and Xiaoquan Xu study a parallel question in domain theory: when a point of a metric space is the limit of finite approximations by formal balls with discrete radii. Fourier agreement defines an ultrametric on Boolean functions whose balls are exactly the classes sharing coefficients through a given degree. In this dictionary, Anthony's determination degree is the radius at which a function's ball isolates it, and the approximation profile is a covering number. Anthony's theorem and our bounds thus measure, for a random point, the finite approximation that Zhao and Xu describe qualitatively. Their theorems are taken as explicit hypotheses.
 
 ## Summary of Contributions
 
