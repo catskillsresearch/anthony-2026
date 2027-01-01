@@ -40,6 +40,18 @@ among functions `g ∈ [f]_d`):
      `expectedRivals_eq` implies **H1b** (`subthresholdExpectedRivals_of_latticeTheta`).
    - `ChowCollisionHypothesis` (**H2c**, equivalent probabilistic open leaf) is proved
      equivalent to **H1b** (`subthresholdExpectedRivals_iff_chowCollision`).
+   - **Attempted derivation of H2b from `ReverseMinkowskiHypothesis`**:
+     `ReverseMinkowskiHypothesis` (**H3a**, the same assumption used in Theorem 1) unconditionally
+     controls the short-vector sum `rmShortVectors` (`rmShortVectors_sum_le_of_reverseMinkowski`),
+     and above threshold the complementary tail `rmLargeWeightTail` is empty
+     (`rmLargeWeightTail_eq_empty_of_superthreshold`). Below threshold (`d(n) / n → 0`), however,
+     the Reverse Minkowski Gaussian decay parameter `rmDecayParam` diverges to `+∞`
+     (`tendsto_rmDecayParam_atTop_subthreshold`) and the controlled weight cutoff shrinks to
+     `o(2^n)` (`tendsto_rmWeightCutoff_div_two_pow_zero`), leaving typical-weight change functions
+     (`w(φ) ~ 2^{n-1}`) outside its reach. Isolating that tail gives the smaller open leaf
+     `SubthresholdLargeWeightTailHypothesis` (**H3b**), and
+     `subthresholdLatticeTheta_of_reverseMinkowski_and_tail` proves **H2b** from **H3a + H3b**,
+     yielding the end-to-end theorem `thm_approximationProfile_lower_of_reverseMinkowski_and_tail`.
 -/
 
 @[expose] public section
@@ -1237,5 +1249,424 @@ theorem subthresholdExpectedRivals_iff_chowCollision :
       _ = (2 : ℝ) ^ ((2 : ℝ) ^ n - A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n))) := by
           rw [← Real.rpow_natCast (2 : ℝ) (2 ^ n), ← Real.rpow_add (by positivity : (0 : ℝ) < 2)]
           congr 1; push_cast; ring
+
+
+/-! ## 5. Attempted derivation of H2b from ReverseMinkowskiHypothesis and the large-weight tail -/
+
+/-- The Reverse Minkowski Gaussian decay parameter `α = π τ² / Δ²` for a lattice `Λ ≤ IntFun n`
+    at scale `Δ = 2^{A / (2^n - m)}`, where `τ = 10 (log (rank Λ) + 2)`. -/
+noncomputable def rmDecayParam {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ) : ℝ :=
+  Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 /
+    ((2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))) ^ 2
+
+/-- Short-vector subset of `F` controlled by `ReverseMinkowskiHypothesis`: vectors whose
+    weight ratio `exp ((α - log 2) ‖v‖²)` is at most `2^{2^n - A}`. -/
+noncomputable def rmShortVectors {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
+    (F : Finset (IntFun n)) : Finset (IntFun n) := by
+  classical
+  exact F.filter (fun v =>
+    (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v) ≤
+      ((2 : ℝ) ^ n - A) * Real.log 2)
+
+/-- Large-weight tail of `F` outside the `ReverseMinkowskiHypothesis` weight budget:
+    vectors with `(α - log 2) ‖v‖² > (2^n - A) log 2`. -/
+noncomputable def rmLargeWeightTail {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
+    (F : Finset (IntFun n)) : Finset (IntFun n) := by
+  classical
+  exact F.filter (fun v =>
+    ((2 : ℝ) ^ n - A) * Real.log 2 <
+      (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v))
+
+/-- Exact partition of `∑_{v ∈ F} 2^{-‖v‖²}` into short vectors and the large-weight tail. -/
+lemma rmShortVectors_add_rmLargeWeightTail {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
+    (F : Finset (IntFun n)) :
+    ∑ v ∈ F, (2 : ℝ) ^ (-normSqR (intToReal n v)) =
+      (∑ v ∈ rmShortVectors Λ A m F, (2 : ℝ) ^ (-normSqR (intToReal n v))) +
+      (∑ v ∈ rmLargeWeightTail Λ A m F, (2 : ℝ) ^ (-normSqR (intToReal n v))) := by
+  classical
+  unfold rmShortVectors rmLargeWeightTail
+  have hnot : F.filter (fun v =>
+      ((2 : ℝ) ^ n - A) * Real.log 2 <
+        (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v)) =
+      F.filter (fun v => ¬ ((rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v) ≤
+        ((2 : ℝ) ^ n - A) * Real.log 2)) := by
+    ext v; simp [not_le]
+  rw [hnot]
+  exact (Finset.sum_filter_add_sum_filter_not F _ _).symm
+
+/-- **Above-threshold vanishing of the large-weight tail (PROVED OUTRIGHT)**:
+    Whenever `rmDecayParam Λ A m ≤ log 2` and `A ≤ 2^n`, `rmLargeWeightTail Λ A m F = ∅`. -/
+theorem rmLargeWeightTail_eq_empty_of_superthreshold {n : ℕ} (Λ : Submodule ℤ (IntFun n))
+    (A : ℝ) (m : ℕ) (F : Finset (IntFun n))
+    (hα : rmDecayParam Λ A m ≤ Real.log 2) (hA : A ≤ (2 : ℝ) ^ n) :
+    rmLargeWeightTail Λ A m F = ∅ := by
+  classical
+  unfold rmLargeWeightTail
+  rw [Finset.filter_eq_empty_iff]
+  intro v _
+  rw [not_lt]
+  have hnorm_nn : 0 ≤ normSqR (intToReal n v) := by
+    unfold normSqR dotR; exact Finset.sum_nonneg (fun _ _ => mul_self_nonneg _)
+  have hlhs : (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v) ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hα) hnorm_nn
+  have hrhs : 0 ≤ ((2 : ℝ) ^ n - A) * Real.log 2 :=
+    mul_nonneg (sub_nonneg.mpr hA) (Real.log_pos (by norm_num)).le
+  linarith
+
+/-- **Short-vector bound from `ReverseMinkowskiHypothesis` (PROVED)**:
+    For any lattice `Λ ≤ IntFun n` semistable at `Δ = 2^{A / (2^n - m)}` and any finite
+    set `F ⊆ Λ \ {0}`, `ReverseMinkowskiHypothesis` bounds the short-vector sum by
+    `(1/2) * 2^{2^n - A}`. -/
+theorem rmShortVectors_sum_le_of_reverseMinkowski
+    (hRM : ReverseMinkowskiHypothesis) {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
+    (hsemi : ∀ P : Submodule ℤ (IntFun n), P ≤ Λ → 0 < latticeRank P →
+      ((2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P)
+    (F : Finset (IntFun n)) (hF : ∀ v ∈ F, v ∈ Λ ∧ v ≠ 0) :
+    ∑ v ∈ rmShortVectors Λ A m F, (2 : ℝ) ^ (-normSqR (intToReal n v)) ≤
+      (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A) := by
+  classical
+  let Δ : ℝ := (2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))
+  have hΔ_pos : 0 < Δ := by dsimp [Δ]; positivity
+  have hRM_short := hRM n Λ Δ hΔ_pos hsemi (rmShortVectors Λ A m F)
+    (fun v hv => hF v (Finset.mem_filter.mp hv).1)
+  calc ∑ v ∈ rmShortVectors Λ A m F, (2 : ℝ) ^ (-normSqR (intToReal n v))
+      = ∑ v ∈ rmShortVectors Λ A m F,
+          Real.exp ((rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v)) *
+          Real.exp (-Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 *
+            (normSqR (intToReal n v) / Δ ^ 2)) := by
+        apply Finset.sum_congr rfl
+        intro v _
+        rw [← Real.exp_add, Real.rpow_def_of_pos (by positivity : (0 : ℝ) < 2)]
+        congr 1
+        dsimp [rmDecayParam, Δ]
+        ring
+    _ ≤ ∑ v ∈ rmShortVectors Λ A m F,
+          (2 : ℝ) ^ ((2 : ℝ) ^ n - A) *
+          Real.exp (-Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 *
+            (normSqR (intToReal n v) / Δ ^ 2)) := by
+        apply Finset.sum_le_sum
+        intro v hv
+        have hcond := (Finset.mem_filter.mp hv).2
+        apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+        rw [Real.rpow_def_of_pos (by positivity : (0 : ℝ) < 2)]
+        apply Real.exp_le_exp.mpr
+        linarith
+    _ = (2 : ℝ) ^ ((2 : ℝ) ^ n - A) *
+          ∑ v ∈ rmShortVectors Λ A m F,
+            Real.exp (-Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 *
+              (normSqR (intToReal n v) / Δ ^ 2)) := by
+        rw [← Finset.mul_sum]
+    _ ≤ (2 : ℝ) ^ ((2 : ℝ) ^ n - A) * (1 / 2 : ℝ) :=
+        mul_le_mul_of_nonneg_left hRM_short (by positivity)
+    _ = (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A) := by ring
+
+/-- Lower bound on the rank of `vanishChowLattice n k`: the `2^n - m_{n, k}` Fourier
+    characters `chiZ T` with `|T| > k` are linearly independent elements of `Λ_k`. -/
+lemma vanishChowLattice_rank_ge (n k : ℕ) :
+    2 ^ n - m_nd n k ≤ latticeRank (vanishChowLattice n k) := by
+  classical
+  let H : Finset (Finset (Fin n)) := Finset.univ.filter (fun T : Finset (Fin n) => k < T.card)
+  let v : {T : Finset (Fin n) // T ∈ H} → vanishChowLattice n k := fun T =>
+    ⟨chiZ T.1, by
+      intro S hS
+      have hne : T.1 ≠ S := by
+        intro hEq; subst hEq
+        exact absurd hS (not_le.mpr (Finset.mem_filter.mp T.2).2)
+      rw [orthogonalityZ]; simp [hne]⟩
+  have hli : LinearIndependent ℤ v := by
+    rw [Fintype.linearIndependent_iff]
+    intro c hc T
+    have hval : ∑ x : Cube n, ((∑ U : {T // T ∈ H}, c U • (v U : IntFun n)) x) * chiZ T.1 x = 0 := by
+      have h0 : (∑ U : {T // T ∈ H}, c U • (v U : IntFun n)) = 0 := by
+        have := congrArg (fun u : vanishChowLattice n k => (u : IntFun n)) hc
+        simpa using this
+      rw [h0]; simp
+    simp_rw [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul] at hval
+    rw [Finset.sum_comm] at hval
+    have hterm : ∀ U : {T // T ∈ H},
+        ∑ x : Cube n, c U * chiZ U.1 x * chiZ T.1 x =
+          if U = T then c T * (2 ^ n : ℤ) else 0 := by
+      intro U
+      simp_rw [mul_assoc, ← Finset.mul_sum, orthogonalityZ]
+      by_cases hUT : U = T
+      · subst hUT; simp
+      · have hne : U.1 ≠ T.1 := fun h => hUT (Subtype.ext h)
+        simp [hUT, hne]
+    dsimp only [v] at hval
+    simp_rw [hterm] at hval; simpa using hval
+  have hcard_le : Fintype.card {T : Finset (Fin n) // T ∈ H} ≤
+      latticeRank (vanishChowLattice n k) := by
+    unfold latticeRank
+    exact hli.fintype_card_le_finrank
+  have hcard_H : Fintype.card {T : Finset (Fin n) // T ∈ H} = 2 ^ n - m_nd n k := by
+    rw [Fintype.card_coe]
+    have hpart : (Finset.univ.filter (fun T : Finset (Fin n) => T.card ≤ k)).card + H.card =
+        (Finset.univ : Finset (Finset (Fin n))).card := by
+      have hnot : H = Finset.univ.filter (fun T : Finset (Fin n) => ¬ T.card ≤ k) := by
+        ext T; simp [H, not_le]
+      rw [hnot, Finset.card_filter_add_card_filter_not]
+    have hle_card : (Finset.univ.filter (fun T : Finset (Fin n) => T.card ≤ k)).card = m_nd n k :=
+      card_subsets_le n k
+    have huniv : (Finset.univ : Finset (Finset (Fin n))).card = 2 ^ n := by
+      simp [Fintype.card_finset]
+    omega
+  omega
+
+/-- Elementary binomial tail bound: for `4 * k ≤ n`, `C(n, k) / 2^n ≤ ((3/4) * 2^{1/4})^n`. -/
+lemma choose_div_two_pow_le {n k : ℕ} (hk : 4 * k ≤ n) :
+    (Nat.choose n k : ℝ) / (2 : ℝ) ^ n ≤ ((3 / 4 : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ)) ^ n := by
+  have hbin : (Nat.choose n k : ℝ) * (1 / 2 : ℝ) ^ k ≤ (3 / 2 : ℝ) ^ n := by
+    have h1 : (1 / 2 : ℝ) ^ k * (Nat.choose n k : ℝ) ≤
+        ∑ j ∈ Finset.range (n + 1), (1 / 2 : ℝ) ^ j * (1 : ℝ) ^ (n - j) * (Nat.choose n j : ℝ) := by
+      have hmem : k ∈ Finset.range (n + 1) := Finset.mem_range.mpr (by omega)
+      have hle := Finset.single_le_sum
+        (f := fun j => (1 / 2 : ℝ) ^ j * (1 : ℝ) ^ (n - j) * (Nat.choose n j : ℝ))
+        (fun j _ => by positivity) hmem
+      simpa using hle
+    have h2 : ∑ j ∈ Finset.range (n + 1), (1 / 2 : ℝ) ^ j * (1 : ℝ) ^ (n - j) * (Nat.choose n j : ℝ) =
+        ((1 / 2 : ℝ) + 1) ^ n := (add_pow (1 / 2 : ℝ) 1 n).symm
+    have h3 : ((1 / 2 : ℝ) + 1) ^ n = (3 / 2 : ℝ) ^ n := by norm_num
+    linarith
+  have hC : (Nat.choose n k : ℝ) ≤ (3 / 2 : ℝ) ^ n * (2 : ℝ) ^ k := by
+    have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ k := by positivity
+    have hmul := mul_le_mul_of_nonneg_right hbin (show (0 : ℝ) ≤ (2 : ℝ) ^ k by positivity)
+    have hcancel : (1 / 2 : ℝ) ^ k * (2 : ℝ) ^ k = 1 := by rw [← mul_pow]; norm_num
+    linarith [show (Nat.choose n k : ℝ) * (1 / 2 : ℝ) ^ k * (2 : ℝ) ^ k = (Nat.choose n k : ℝ) by
+      rw [mul_assoc, hcancel, mul_one]]
+  have h2k : (2 : ℝ) ^ k ≤ ((2 : ℝ) ^ (1 / 4 : ℝ)) ^ n := by
+    rw [← Real.rpow_natCast (2 : ℝ) k, ← Real.rpow_natCast ((2 : ℝ) ^ (1 / 4 : ℝ)) n,
+        ← Real.rpow_mul (by positivity : (0 : ℝ) ≤ 2)]
+    apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
+    have hkR : (4 : ℝ) * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hk
+    linarith
+  calc (Nat.choose n k : ℝ) / (2 : ℝ) ^ n
+      ≤ ((3 / 2 : ℝ) ^ n * (2 : ℝ) ^ k) / (2 : ℝ) ^ n :=
+        div_le_div_of_nonneg_right hC (by positivity)
+    _ ≤ ((3 / 2 : ℝ) ^ n * ((2 : ℝ) ^ (1 / 4 : ℝ)) ^ n) / (2 : ℝ) ^ n :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h2k (by positivity)) (by positivity)
+    _ = ((3 / 4 : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ)) ^ n := by
+        rw [← mul_pow, ← div_pow]; congr 1; ring
+
+lemma three_quarters_mul_two_rpow_quarter_lt_one :
+    (3 / 4 : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ) < 1 := by
+  have hpos : 0 < (3 / 4 : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ) := by positivity
+  have hpow : ((3 / 4 : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ)) ^ 4 < 1 ^ 4 := by
+    rw [mul_pow, ← Real.rpow_natCast ((2 : ℝ) ^ (1 / 4 : ℝ)) 4,
+        ← Real.rpow_mul (by positivity : (0 : ℝ) ≤ 2)]
+    norm_num
+  by_contra hge; push Not at hge
+  have : 1 ^ 4 ≤ ((3 / 4 : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ)) ^ 4 := by gcongr
+  linarith
+
+/-- For `d(n) / n → 0`, `m_{n, d(n)+1} / 2^n → 0` and `A_{n, d(n)+1} / 2^n → 0`. -/
+lemma tendsto_m_nd_and_A_nd_div_two_pow_zero {d : ℕ → ℕ}
+    (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
+    Tendsto (fun n : ℕ => (m_nd n (d n + 1) : ℝ) / (2 : ℝ) ^ n) atTop (nhds 0) ∧
+    Tendsto (fun n : ℕ => A_nd n (d n + 1) / (2 : ℝ) ^ n) atTop (nhds 0) := by
+  let r : ℝ := (3 / 4 : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ)
+  have hr_pos : 0 < r := by positivity
+  have hr_lt : r < 1 := three_quarters_mul_two_rpow_quarter_lt_one
+  have hsmall : ∀ᶠ n : ℕ in atTop, 4 * (d n + 1) + 4 ≤ n := by
+    have hlim : Tendsto (fun n : ℕ => ((d n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0) := by
+      have h2 : Tendsto (fun n : ℕ => (2 : ℝ) / (n : ℝ)) atTop (nhds 0) :=
+        tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+      simpa [add_div] using hd0.add h2
+    filter_upwards [hlim.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4)),
+        Filter.eventually_ge_atTop 1] with n hn hn1
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+    have hlt : (d n : ℝ) + 2 < (1 / 4 : ℝ) * (n : ℝ) := (div_lt_iff₀ hn_pos).mp hn
+    have h4 : (4 * (d n + 1) + 4 : ℝ) < (n : ℝ) := by linarith
+    exact_mod_cast h4.le
+  have hnr : Tendsto (fun n : ℕ => (n : ℝ) * r ^ n) atTop (nhds 0) := by
+    have h := tendsto_pow_const_mul_const_pow_of_lt_one 1 hr_pos.le hr_lt
+    simpa [pow_one] using h
+  constructor
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hnr ?_ ?_
+    · filter_upwards with n; positivity
+    · filter_upwards [hsmall] with n hn
+      have hm_le : m_nd n (d n + 1) ≤ (d n + 2) * Nat.choose n (d n + 1) := by
+        unfold m_nd
+        calc ∑ j ∈ Finset.range (d n + 1 + 1), Nat.choose n j
+            ≤ ∑ _j ∈ Finset.range (d n + 1 + 1), Nat.choose n (d n + 1) :=
+              Finset.sum_le_sum (fun j hj =>
+                choose_mono_le_half (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) (by omega))
+          _ = (d n + 2) * Nat.choose n (d n + 1) := by simp
+      have hcho := choose_div_two_pow_le (n := n) (k := d n + 1) (by omega)
+      have hd2 : ((d n + 2 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : d n + 2 ≤ n)
+      calc (m_nd n (d n + 1) : ℝ) / (2 : ℝ) ^ n
+          ≤ ((d n + 2 : ℕ) : ℝ) * ((Nat.choose n (d n + 1) : ℝ) / (2 : ℝ) ^ n) := by
+            rw [← mul_div_assoc]; exact div_le_div_of_nonneg_right (by exact_mod_cast hm_le) (by positivity)
+        _ ≤ (n : ℝ) * r ^ n := by gcongr
+  · have hnr2 : Tendsto (fun n : ℕ => ((n : ℝ) / (4 * r)) * r ^ n) atTop (nhds 0) := by
+      have h := hnr.const_mul (1 / (4 * r))
+      rw [mul_zero] at h
+      refine h.congr (fun n => by ring)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hnr2 ?_ ?_
+    · filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+      rw [A_nd_eq hn]; positivity
+    · filter_upwards [hsmall] with n hn
+      have hn1 : 1 ≤ n := by omega
+      rw [A_nd_eq hn1]
+      have hcho := choose_div_two_pow_le (n := n - 1) (k := d n + 1) (by omega)
+      have h2pow : (2 : ℝ) ^ n = 2 * (2 : ℝ) ^ (n - 1) := by
+        conv_lhs => rw [show n = (n - 1) + 1 by omega, pow_succ, mul_comm]
+      have hrpow : r ^ (n - 1) = r ^ n / r := by
+        conv_rhs => rw [show n = (n - 1) + 1 by omega, pow_succ]
+        field_simp [hr_pos.ne']
+      calc ((n : ℝ) / 2 * (Nat.choose (n - 1) (d n + 1) : ℝ)) / (2 : ℝ) ^ n
+          = ((n : ℝ) / 4) * ((Nat.choose (n - 1) (d n + 1) : ℝ) / (2 : ℝ) ^ (n - 1)) := by
+            rw [h2pow]; ring
+        _ ≤ ((n : ℝ) / 4) * r ^ (n - 1) := by gcongr
+        _ = ((n : ℝ) / (4 * r)) * r ^ n := by rw [hrpow]; ring
+
+/-- **Quantitative breakdown of Reverse Minkowski below threshold (PROVED OUTRIGHT)**:
+    When `d(n) / n → 0`, the Reverse Minkowski decay parameter `α_n = π τ_n² / Δ_n²` for
+    `vanishChowLattice n (d n + 1)` diverges to `+∞` (in particular, eventually `α_n > log 2`,
+    reversing the sign of `α_n - log 2` relative to Section 3's Lemma 3.1). -/
+theorem tendsto_rmDecayParam_atTop_subthreshold {d : ℕ → ℕ}
+    (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
+    Tendsto (fun n : ℕ =>
+      rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)))
+      atTop atTop := by
+  obtain ⟨hm0, hA0⟩ := tendsto_m_nd_and_A_nd_div_two_pow_zero hd0
+  have hmlt : ∀ᶠ n : ℕ in atTop, (m_nd n (d n + 1) : ℝ) / (2 : ℝ) ^ n ≤ 1 / 2 :=
+    hm0.eventually (Iic_mem_nhds (by norm_num))
+  have hAlt : ∀ᶠ n : ℕ in atTop, A_nd n (d n + 1) / (2 : ℝ) ^ n ≤ 1 / 2 :=
+    hA0.eventually (Iic_mem_nhds (by norm_num))
+  have hlow : Tendsto (fun n : ℕ => Real.pi * (10 * ((n - 1 : ℝ) * Real.log 2 + 2)) ^ 2 / 4)
+      atTop atTop := by
+    have hlin : Tendsto (fun n : ℕ => 10 * (((n : ℝ) - 1) * Real.log 2 + 2)) atTop atTop :=
+      Tendsto.const_mul_atTop (by norm_num)
+        (((tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).atTop_mul_const
+          (Real.log_pos (by norm_num))).atTop_add tendsto_const_nhds)
+    have hsq : Tendsto (fun n : ℕ => (10 * (((n : ℝ) - 1) * Real.log 2 + 2)) ^ 2) atTop atTop :=
+      (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp hlin
+    exact (Tendsto.const_mul_atTop Real.pi_pos hsq).atTop_div_const (by norm_num : (0 : ℝ) < 4)
+  refine Filter.tendsto_atTop_mono' atTop ?_ hlow
+  filter_upwards [hmlt, hAlt, Filter.eventually_ge_atTop 2] with n hmn hAn hn2
+  have h2pos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
+  have hm_le : (m_nd n (d n + 1) : ℝ) ≤ (1 / 2 : ℝ) * (2 : ℝ) ^ n := (div_le_iff₀ h2pos).mp hmn
+  have hA_le : A_nd n (d n + 1) ≤ (1 / 2 : ℝ) * (2 : ℝ) ^ n := (div_le_iff₀ h2pos).mp hAn
+  have hM_ge : (2 : ℝ) ^ (n - 1) ≤ ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ) := by
+    have hm_nat : m_nd n (d n + 1) ≤ 2 ^ n := by
+      have : (m_nd n (d n + 1) : ℝ) ≤ (2 : ℝ) ^ n := by linarith
+      exact_mod_cast this
+    rw [Nat.cast_sub hm_nat]
+    have h2split : (2 : ℝ) ^ n = 2 * (2 : ℝ) ^ (n - 1) := by
+      conv_lhs => rw [show n = (n - 1) + 1 by omega, pow_succ, mul_comm]
+    push_cast; linarith
+  have hM_pos : (0 : ℝ) < ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ) := lt_of_lt_of_le (by positivity) hM_ge
+  have hΔ_le : (2 : ℝ) ^ (A_nd n (d n + 1) / ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ)) ≤ 2 := by
+    have hexp : A_nd n (d n + 1) / ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ) ≤ 1 := by
+      rw [div_le_one hM_pos]
+      have h2split : (2 : ℝ) ^ n = 2 * (2 : ℝ) ^ (n - 1) := by
+        conv_lhs => rw [show n = (n - 1) + 1 by omega, pow_succ, mul_comm]
+      linarith
+    calc (2 : ℝ) ^ (A_nd n (d n + 1) / ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ))
+        ≤ (2 : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp
+      _ = 2 := Real.rpow_one 2
+  have hΔ_sq_le : ((2 : ℝ) ^ (A_nd n (d n + 1) / ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ))) ^ 2 ≤ 4 := by
+    have hΔ_nn : 0 ≤ (2 : ℝ) ^ (A_nd n (d n + 1) / ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ)) := by positivity
+    nlinarith
+  have hrank_ge : (2 : ℝ) ^ (n - 1) ≤ (latticeRank (vanishChowLattice n (d n + 1)) : ℝ) :=
+    hM_ge.trans (by exact_mod_cast vanishChowLattice_rank_ge n (d n + 1))
+  have hlog_ge : ((n : ℝ) - 1) * Real.log 2 ≤ Real.log (latticeRank (vanishChowLattice n (d n + 1)) : ℝ) := by
+    have h1 := Real.log_le_log (by positivity) hrank_ge
+    rw [Real.log_pow] at h1
+    have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+    rw [hcast] at h1; exact h1
+  have hτ_ge : 10 * (((n : ℝ) - 1) * Real.log 2 + 2) ≤
+      10 * (Real.log (latticeRank (vanishChowLattice n (d n + 1)) : ℝ) + 2) := by linarith
+  have hτ_nn : 0 ≤ 10 * (((n : ℝ) - 1) * Real.log 2 + 2) := by
+    have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
+    have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    nlinarith
+  unfold rmDecayParam
+  calc Real.pi * (10 * (((n : ℝ) - 1) * Real.log 2 + 2)) ^ 2 / 4
+      ≤ Real.pi * (10 * (Real.log (latticeRank (vanishChowLattice n (d n + 1)) : ℝ) + 2)) ^ 2 / 4 := by
+        apply div_le_div_of_nonneg_right _ (by norm_num)
+        apply mul_le_mul_of_nonneg_left _ Real.pi_pos.le
+        nlinarith
+    _ ≤ Real.pi * (10 * (Real.log (latticeRank (vanishChowLattice n (d n + 1)) : ℝ) + 2)) ^ 2 /
+          ((2 : ℝ) ^ (A_nd n (d n + 1) / ((2 ^ n - m_nd n (d n + 1) : ℕ) : ℝ))) ^ 2 :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) hΔ_sq_le
+
+/-- **Reverse Minkowski weight cutoff shrinks to `o(2^n)` below threshold (PROVED OUTRIGHT)**:
+    When `d(n) / n → 0`, the maximum support weight
+    `R_n = (2^n - A_{n, d(n)+1}) log 2 / (α_n - log 2)` covered by `ReverseMinkowskiHypothesis`
+    satisfies `R_n / 2^n → 0`, leaving typical-weight change functions (`w(φ) ~ 2^{n-1}`)
+    in `rmLargeWeightTail`. -/
+theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
+    (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
+    Tendsto (fun n : ℕ =>
+      ((((2 : ℝ) ^ n - A_nd n (d n + 1)) * Real.log 2) /
+        (rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)) -
+          Real.log 2)) / (2 : ℝ) ^ n) atTop (nhds 0) := by
+  have hα := tendsto_rmDecayParam_atTop_subthreshold hd0
+  have hA0 := (tendsto_m_nd_and_A_nd_div_two_pow_zero hd0).2
+  have hnum : Tendsto (fun n : ℕ => (1 - A_nd n (d n + 1) / (2 : ℝ) ^ n) * Real.log 2)
+      atTop (nhds (Real.log 2)) := by
+    have h := ((tendsto_const_nhds (x := (1 : ℝ))).sub hA0).mul_const (Real.log 2)
+    simpa using h
+  have hden : Tendsto (fun n : ℕ =>
+      rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)) -
+        Real.log 2) atTop atTop :=
+    hα.atTop_add tendsto_const_nhds
+  have hdiv := hnum.div_atTop hden
+  refine hdiv.congr' ?_
+  filter_upwards with n
+  have h2ne : (2 : ℝ) ^ n ≠ 0 := by positivity
+  field_simp [h2ne]
+
+/-- **Node H3b (Level 4 open leaf — subthreshold large-weight tail bound)**:
+    Controls only the large-weight tail `rmLargeWeightTail Λ_n A_n m_n F_n` outside the
+    weight budget already bounded by `ReverseMinkowskiHypothesis`. Above threshold
+    (`α_n ≤ log 2` and `A_n ≤ 2^n`), this tail is empty; below threshold, it contains the
+    typical-weight change functions (`w(φ) ~ 2^{n-1} >> R_n = o(2^n)`). -/
+def SubthresholdLargeWeightTailHypothesis : Prop :=
+  ∀ (Λ : ∀ n : ℕ, Submodule ℤ (IntFun n)) (A s : ℕ → ℝ) (m : ℕ → ℕ)
+    (F : ∀ n : ℕ, Finset (IntFun n)),
+    (∀ᶠ n in atTop, m n < 2 ^ n ∧ 0 < s n) →
+    Tendsto (fun n : ℕ => (m n : ℝ) / s n) atTop (nhds 0) →
+    (∀ᶠ n in atTop, ∀ P : Submodule ℤ (IntFun n), P ≤ Λ n → 0 < latticeRank P →
+      ((2 : ℝ) ^ (A n / ((2 ^ n - m n : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P) →
+    (∀ᶠ n in atTop, ∀ φ ∈ F n, isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ Λ n) →
+    ∀ δ : ℝ, 0 < δ →
+      ∀ᶠ n : ℕ in atTop,
+        1 + ∑ φ ∈ rmLargeWeightTail (Λ n) (A n) (m n) (F n),
+            (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
+          (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
+
+/-- **Recursive refinement step 3 (PROVED)**:
+    `ReverseMinkowskiHypothesis` (**H3a**, the same assumption used in Theorem 1)
+    + `SubthresholdLargeWeightTailHypothesis` (**H3b**) implies
+    `SubthresholdLatticeThetaHypothesis` (**H2b**). -/
+theorem subthresholdLatticeTheta_of_reverseMinkowski_and_tail
+    (hRM : ReverseMinkowskiHypothesis)
+    (hTail : SubthresholdLargeWeightTailHypothesis) :
+    SubthresholdLatticeThetaHypothesis := by
+  intro Λ A s m F hm_lt hm_div hsemi hF δ hδ
+  have ht := hTail Λ A s m F hm_lt hm_div hsemi hF δ hδ
+  filter_upwards [hm_lt, hsemi, hF, ht] with n ⟨_, hs_pos⟩ hsemi_n hF_n ht_n
+  rw [rmShortVectors_add_rmLargeWeightTail (Λ n) (A n) (m n) (F n)]
+  have hshort := rmShortVectors_sum_le_of_reverseMinkowski hRM (Λ n) (A n) (m n) hsemi_n (F n)
+    (fun v hv => let ⟨_, hne, hmem⟩ := hF_n v hv; ⟨hmem, hne⟩)
+  have hmono : (2 : ℝ) ^ ((2 : ℝ) ^ n - A n) ≤ (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+  linarith
+
+/-- **End-to-end hard direction from `ReverseMinkowskiHypothesis` (Theorem 1's assumption)
+    plus the isolated large-weight tail hypothesis `SubthresholdLargeWeightTailHypothesis`**. -/
+theorem thm_approximationProfile_lower_of_reverseMinkowski_and_tail
+    (hRM : ReverseMinkowskiHypothesis)
+    (hTail : SubthresholdLargeWeightTailHypothesis)
+    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) :=
+  thm_approximationProfile_lower_of_latticeTheta
+    (subthresholdLatticeTheta_of_reverseMinkowski_and_tail hRM hTail) hd hε
 
 end Anthony2026

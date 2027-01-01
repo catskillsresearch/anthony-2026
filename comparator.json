@@ -34,7 +34,13 @@
     "Anthony2026.conditionalAntiConcentration_of_expectedRivals",
     "Anthony2026.subthresholdExpectedRivals_of_latticeTheta",
     "Anthony2026.thm_approximationProfile_lower_of_latticeTheta",
-    "Anthony2026.subthresholdExpectedRivals_iff_chowCollision"
+    "Anthony2026.subthresholdExpectedRivals_iff_chowCollision",
+    "Anthony2026.rmLargeWeightTail_eq_empty_of_superthreshold",
+    "Anthony2026.rmShortVectors_sum_le_of_reverseMinkowski",
+    "Anthony2026.tendsto_rmDecayParam_atTop_subthreshold",
+    "Anthony2026.tendsto_rmWeightCutoff_div_two_pow_zero",
+    "Anthony2026.subthresholdLatticeTheta_of_reverseMinkowski_and_tail",
+    "Anthony2026.thm_approximationProfile_lower_of_reverseMinkowski_and_tail"
   ],
   "definition_names": [],
   "permitted_axioms": [

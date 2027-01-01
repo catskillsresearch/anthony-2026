@@ -678,4 +678,79 @@ theorem thm_approximationProfile_lower_of_latticeTheta
 theorem subthresholdExpectedRivals_iff_chowCollision :
     SubthresholdExpectedRivalsHypothesis ↔ ChowCollisionHypothesis := sorry
 
+
+noncomputable def rmDecayParam {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ) : ℝ :=
+  Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 /
+    ((2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))) ^ 2
+
+noncomputable def rmShortVectors {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
+    (F : Finset (IntFun n)) : Finset (IntFun n) := by
+  classical
+  exact F.filter (fun v =>
+    (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v) ≤
+      ((2 : ℝ) ^ n - A) * Real.log 2)
+
+noncomputable def rmLargeWeightTail {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
+    (F : Finset (IntFun n)) : Finset (IntFun n) := by
+  classical
+  exact F.filter (fun v =>
+    ((2 : ℝ) ^ n - A) * Real.log 2 <
+      (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v))
+
+def SubthresholdLargeWeightTailHypothesis : Prop :=
+  ∀ (Λ : ∀ n : ℕ, Submodule ℤ (IntFun n)) (A s : ℕ → ℝ) (m : ℕ → ℕ)
+    (F : ∀ n : ℕ, Finset (IntFun n)),
+    (∀ᶠ n in atTop, m n < 2 ^ n ∧ 0 < s n) →
+    Tendsto (fun n : ℕ => (m n : ℝ) / s n) atTop (nhds 0) →
+    (∀ᶠ n in atTop, ∀ P : Submodule ℤ (IntFun n), P ≤ Λ n → 0 < latticeRank P →
+      ((2 : ℝ) ^ (A n / ((2 ^ n - m n : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P) →
+    (∀ᶠ n in atTop, ∀ φ ∈ F n, isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ Λ n) →
+    ∀ δ : ℝ, 0 < δ →
+      ∀ᶠ n : ℕ in atTop,
+        1 + ∑ φ ∈ rmLargeWeightTail (Λ n) (A n) (m n) (F n),
+            (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
+          (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
+
+-- Reverse Minkowski decomposition and subthreshold breakdown: 6 results
+
+theorem rmLargeWeightTail_eq_empty_of_superthreshold {n : ℕ} (Λ : Submodule ℤ (IntFun n))
+    (A : ℝ) (m : ℕ) (F : Finset (IntFun n))
+    (hα : rmDecayParam Λ A m ≤ Real.log 2) (hA : A ≤ (2 : ℝ) ^ n) :
+    rmLargeWeightTail Λ A m F = ∅ := sorry
+
+theorem rmShortVectors_sum_le_of_reverseMinkowski
+    (hRM : ReverseMinkowskiHypothesis) {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
+    (hsemi : ∀ P : Submodule ℤ (IntFun n), P ≤ Λ → 0 < latticeRank P →
+      ((2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P)
+    (F : Finset (IntFun n)) (hF : ∀ v ∈ F, v ∈ Λ ∧ v ≠ 0) :
+    ∑ v ∈ rmShortVectors Λ A m F, (2 : ℝ) ^ (-normSqR (intToReal n v)) ≤
+      (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A) := sorry
+
+theorem tendsto_rmDecayParam_atTop_subthreshold {d : ℕ → ℕ}
+    (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
+    Tendsto (fun n : ℕ =>
+      rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)))
+      atTop atTop := sorry
+
+theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
+    (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
+    Tendsto (fun n : ℕ =>
+      ((((2 : ℝ) ^ n - A_nd n (d n + 1)) * Real.log 2) /
+        (rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)) -
+          Real.log 2)) / (2 : ℝ) ^ n) atTop (nhds 0) := sorry
+
+theorem subthresholdLatticeTheta_of_reverseMinkowski_and_tail
+    (hRM : ReverseMinkowskiHypothesis)
+    (hTail : SubthresholdLargeWeightTailHypothesis) :
+    SubthresholdLatticeThetaHypothesis := sorry
+
+theorem thm_approximationProfile_lower_of_reverseMinkowski_and_tail
+    (hRM : ReverseMinkowskiHypothesis)
+    (hTail : SubthresholdLargeWeightTailHypothesis)
+    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) := sorry
+
 end Anthony2026
