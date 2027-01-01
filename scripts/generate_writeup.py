@@ -222,7 +222,9 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
     {–}{{--}}1
     {—}{{---}}1
     {…}{{\ensuremath{\ldots}}}1
-    {ö}{{\"o}}1,
+    {ö}{{"o}}1
+    {⇒}{{$\Rightarrow$}}1
+    {↥}{{$\uparrow$}}1,
   morecomment=[s][\color{commentcolor}]{/-}{-/},
   morecomment=[l][\itshape\color{commentcolor}]{--},
   showstringspaces=false,
@@ -419,7 +421,7 @@ For $f, g \in \mathcal{B}_n$, define the Chow agreement index $a(f, g) \in \{-1,
     parts.append(render_listing("Anthony2026/Bridge.lean"))
 
     # Exploratory Cantor-space section
-    parts.append(r"""\section{Exploratory counterexamples on Cantor space}\label{sec:cantor}
+    parts.append(r"""\section{Cantor space characterizations and the remaining question}\label{sec:cantor}
 
 \begin{sourcequote}{Exploratory scope}
 This section is an exploratory investigation of the $n \to \infty$ Cantor-space analogue of the Chow ultrametric on $\Omega = \{0,1\}^{\mathbb{N}}$ with Walsh characters $\chi_S$ ($S \subset \mathbb{N}$ finite), testing whether the naive infinite-dimensional extension satisfies the hypotheses of Zhao and Xu~\cite{ZhaoXu2026}.
@@ -431,7 +433,25 @@ Representing cylinder Boolean functions on $\{0,1\}^{\mathbb{N}}$ by their finit
 \item \emph{Failure of completeness} (\texttt{walshParitySeq\_dist\_le}, \texttt{walshParitySeq\_no\_unit\_limit}): the parity sequence $f_k = \chi_{\{0,\dots,k\}}$ is Cauchy in the Walsh--Chow ultrametric ($\delta(f_j, f_k) \le 2^{-d}$ for $j, k \ge d$), yet any limit must have all Walsh coefficients equal to $0$, contradicting Parseval's identity $\sum_S \widehat{f}(S)^2 = 1$ for $\pm 1$-valued functions.
 \item \emph{Failure of admissible-sphere compactness} (\texttt{walshSingletons\_infinite\_separated\_on\_sphere}): on the admissible sphere of radius $1 = 2^0$ around the dictator $\chi_{\{0\}}$, the family of dictators $g_k = \chi_{\{k+1\}}$ ($k \in \mathbb{N}$) satisfies $\delta(\chi_{\{0\}}, g_k) = 1$ for all $k$ and $\delta(g_j, g_k) = 1$ for all $j \ne k$. Thus the radius-$1$ sphere contains an infinite $1$-separated discrete subset and fails to be compact---even after passing to the $[-1,1]$-valued weak-$*$ completion $L^\infty(\Omega, [-1,1])$.
 \end{enumerate}
-By contrast, the infinite discrete radius set $S_\infty = \{0\} \cup \{2^{-d} : d \in \mathbb{N}\}$ is proved to be admissible (\texttt{cantorRadii\_isAdmissible}), so under \texttt{ZhaoXuQuasicontinuousHypothesis} any complete metric subclass $X$ of Cantor functions whose admissible spheres are compact (for instance, subclasses constrained by bounded total influence or bounded Fourier weight) immediately yields a quasicontinuous formal-ball dcpo (\texttt{cantorSubclass\_isQuasicontinuous}).
+By contrast, the infinite discrete radius set $S_\infty = \{0\} \cup \{2^{-d} : d \in \mathbb{N}\}$ is proved to be admissible (\texttt{cantorRadii\_isAdmissible}), so under \texttt{ZhaoXuQuasicontinuousHypothesis} any complete metric subclass $X$ of Cantor functions whose admissible spheres are compact immediately yields a quasicontinuous formal-ball dcpo (\texttt{cantorSubclass\_isQuasicontinuous}).
+
+\medskip\noindent\textbf{Characterizations.}
+To make subclasses into genuine metric spaces, spectra are restricted to those whose recorded support is exactly the set of nonzero coefficients (\texttt{WalshPoint}); every spectrum has such a representative with the same coefficients. For a class $F$ of such points, write $C_d(f)$ for the degree-$\le d$ Walsh data of $f$.
+\begin{enumerate}
+\item[(a)] \texttt{totallyBounded\_iff\_levelData\_finite}: $F$ is totally bounded if and only if for every $d$ the set $\{C_d(f) : f \in F\}$ is finite.
+\item[(b)] \texttt{sphere\_totallyBounded\_iff}: the admissible sphere of radius $2^{-d}$ around $f$ within $F$ is totally bounded if and only if, at every level $k$, the degree-$\le k$ data takes finitely many values on that sphere. The weaker condition that the degree-$(d+1)$ data takes finitely many values on the ball $[f]_d \cap F$ is necessary (\texttt{nextLevel\_finite\_of\_sphere\_totallyBounded}), but it is not sufficient: \texttt{nextLevel\_finite\_not\_sufficient} exhibits the class $\{\chi_{\{2\}}\} \cup \{\chi_{\{2,k+3\}} : k \in \mathbb{N}\}$, in which the ball of radius $1$ around $\chi_{\{2\}}$ has only two degree-$1$ data values, while the radius-$1$ sphere contains the pairwise $\tfrac12$-separated family $\chi_{\{2,k+3\}}$.
+\item[(c)] \texttt{cauchySeq\_iff\_stabilizes}: a sequence is Cauchy if and only if its Walsh data stabilizes at every level. \texttt{isComplete\_iff\_profiles\_realized}: $F$ is complete if and only if every coefficient profile arising as the stabilizing profile of a sequence in $F$ is the coefficient profile of some point of $F$.
+\end{enumerate}
+A sphere is compact if and only if it is totally bounded and complete (\texttt{sphere\_isCompact\_iff}). The sphere is closed in the ball, so completeness of the ball implies completeness of the sphere (\texttt{sphere\_isComplete\_of\_ball\_isComplete}), and when the ball is complete, the sphere is compact if and only if it is totally bounded (\texttt{sphere\_isCompact\_iff\_of\_ball\_isComplete}). Completeness of the ball is sufficient here but not necessary, since an empty sphere is compact even if the ball is not complete.
+
+\medskip\noindent\textbf{Negative results.}
+Any class containing infinitely many dictators $\chi_{\{k\}}$ has a non-compact admissible sphere (\texttt{not\_compact\_sphere\_of\_infinite\_dictators}). The total influence $\sum_S |S|\,\widehat f(S)^2$ and the Fourier spectral norm $\sum_S |\widehat f(S)|$ of a dictator are both $1$, so for every $M \ge 1$ the bounded-influence class and the bounded-spectral-norm class of Boolean spectra contain every dictator. Hence neither restores compact admissible spheres (\texttt{boundedInfluence\_not\_compact\_sphere}, \texttt{boundedSpectralNorm\_not\_compact\_sphere}), and the restricted compact-sphere question \texttt{CantorRestrictedCompactQuestion} is answered negatively for both (\texttt{not\_cantorRestrictedCompactQuestion\_boundedInfluence}, \texttt{not\_cantorRestrictedCompactQuestion\_boundedSpectralNorm}).
+
+\medskip\noindent\textbf{Positive case.}
+The Boolean spectra depending only on a fixed finite coordinate set $W$ form a finite class (\texttt{juntaClass\_finite}), by Fourier extraction on the cube of $W$. It is therefore compact and complete, and all its admissible spheres are compact. Under \texttt{ZhaoXuQuasicontinuousHypothesis}, the formal-ball poset of this class over $S_\infty$ is quasicontinuous (\texttt{juntaSpace\_formalBall\_isQuasicontinuous}). This case is finite, so it does not produce an infinite example.
+
+\medskip\noindent\textbf{Remaining open question.}
+\texttt{CantorInfiniteNonJuntaCompactSphereQuestion} asks whether there exists an infinite class of Boolean spectra, closed under permutations of the coordinates, which is complete and has totally bounded admissible spheres, but is not contained in the functions depending on any single finite coordinate set. A natural candidate restricts, for each level $j$, the degree-$j$ Fourier support to a fixed finite window of coordinates, and adds a tail condition preventing Fourier mass from escaping to arbitrarily high levels along Cauchy sequences. The window condition would make the data at each level range over a finite set, giving totally bounded spheres by (b), while the tail condition is meant to restore the completeness that fails for the unrestricted class through the parity sequence. Whether such a class can be infinite, closed under coordinate permutations, and not finitely supported is left open.
 
 """)
     parts.append(render_listing("Anthony2026/CantorQuestion.lean"))

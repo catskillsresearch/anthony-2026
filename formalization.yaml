@@ -80,7 +80,7 @@ status:
     An exploratory module (Anthony2026/CantorQuestion.lean, outside the compared
     set) proves explicit Walsh-character counterexamples showing that the naive
     infinite-dimensional Cantor-space Chow ultrametric fails both completeness
-    and admissible-sphere compactness. Neither Martin Anthony nor Chongyun Zhao
+    and admissible-sphere compactness, characterizes total boundedness, sphere total boundedness and completeness by finite Walsh data at each level, answers the restricted compact-sphere question negatively for bounded influence and bounded spectral norm, treats the finite-coordinate positive case, and states the remaining open question. Neither Martin Anthony nor Chongyun Zhao
     or Xiaoquan Xu participated in, reviewed, or endorsed this formalization,
     and none of them was contacted.
   sorry_count: 0
