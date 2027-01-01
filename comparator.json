@@ -49,7 +49,17 @@
     "Anthony2026.thm_A_formalBall_unconditional",
     "Anthony2026.thm_A_approximationProfile_unconditional",
     "Anthony2026.subthresholdLatticeTheta_of_tail",
-    "Anthony2026.thm_approximationProfile_lower_of_tail"
+    "Anthony2026.thm_approximationProfile_lower_of_tail",
+    "Anthony2026.card_signPatterns_le_coverBound",
+    "Anthony2026.card_threshDeg_le_coverBound",
+    "Anthony2026.prob_threshDeg_le_half_odd",
+    "Anthony2026.prob_threshDeg_lt_half_le",
+    "Anthony2026.tendsto_prob_threshDeg_ge_half_floor",
+    "Anthony2026.tendsto_prob_threshDeg_lower_tail",
+    "Anthony2026.cor_gap_lower_unconditional",
+    "Anthony2026.thresholdDegreeCentral_of_upperTail",
+    "Anthony2026.cor_gap_of_upperTail",
+    "Anthony2026.cor_gap_of_upperHalfCeil"
   ],
   "definition_names": [],
   "permitted_axioms": [

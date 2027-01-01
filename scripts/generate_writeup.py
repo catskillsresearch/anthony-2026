@@ -230,6 +230,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
     {∀}{{\color{symbolcolor}\ensuremath{\forall}}}1
     {∃}{{\color{symbolcolor}\ensuremath{\exists}}}1
     {–}{{--}}1
+    {ä}{{\"a}}1
     {—}{{---}}1
     {…}{{\ensuremath{\ldots}}}1
     {ö}{{"o}}1
@@ -281,7 +282,7 @@ Viewed through domain theory, the descending chain of degree-$d$ Chow equivalenc
 
 INTRO = r"""\section{Introduction}
 
-This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All ten library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Thirty-three core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, and ten on the approximation profile---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
+This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All twelve library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Fifty-eight core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, sixteen on the approximation profile, nine unconditional theorems discharging \texttt{ReverseMinkowskiHypothesis}, and ten threshold-degree lower-tail and upper-tail reduction theorems---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
 
 \subsection{Dependencies and explicit hypotheses}
 
@@ -295,7 +296,7 @@ Rather than declaring custom Lean \texttt{axiom} statements for deep external th
 \textbf{Hypothesis} & \textbf{Source} & \textbf{Role in the formalization} \\
 \midrule
 \texttt{ReverseMinkowskiHypothesis} & Regev--Stephens-Davidowitz~\cite{RegevStephensDavidowitz2017} & Finite-subsum form of Theorem~1.2 used in Lemma~3.1, Theorem~1, and Corollary~1.1. \\
-\texttt{ThresholdDegreeCentralHypothesis} & Anthony~\cite{Anthony1995,AnthonyCentral2026} & Concentration of threshold degree $\mathrm{td}(f)$ around $n/2$, used in Corollary~1.1. \\
+\texttt{ThresholdDegreeCentralHypothesis} & Anthony~\cite{Anthony1995,AnthonyCentral2026} & Lower-tail half ($\mathrm{td}(f) \ge \lfloor n/2 \rfloor$ w.h.p.) is now \textbf{proved outright} in \texttt{ThresholdDegree.lean} following Anthony~\cite{Anthony1995}, giving unconditional one-sided Corollary~1.1 (\texttt{cor\_gap\_lower\_unconditional}). Only the upper-tail half (\texttt{ThresholdDegreeUpperTailHypothesis}, implied by \texttt{ThresholdDegreeUpperHalfCeilHypothesis} from~\cite{AnthonyCentral2026}) remains as an explicit hypothesis for two-sided Corollary~1.1. \\
 \texttt{ZhaoXuDcpoHypothesis} & Zhao--Xu~\cite{ZhaoXu2026} & Dcpo structure of $B_S(X)$ for complete $X$ and admissible discrete $S$. \\
 \texttt{ZhaoXuQuasicontinuousHypothesis} & Zhao--Xu~\cite{ZhaoXu2026} & Quasicontinuity of $B_S(X)$ when admissible spheres are compact. \\
 \texttt{ZhaoXuScottLocallyCompactHypothesis} & Zhao--Xu~\cite{ZhaoXu2026} & Local compactness of $B_S(X)$ with Mathlib's Scott topology \texttt{Topology.WithScott}. \\
@@ -523,6 +524,23 @@ In \texttt{Anthony2026/ReverseMinkowskiBridge.lean}, we embed any rank-$r$ integ
 
 """)
     parts.append(render_listing("Anthony2026/ReverseMinkowskiBridge.lean"))
+
+    parts.append(r"""\section{Threshold-degree lower tail and upper-tail reduction}\label{sec:threshdeg}
+
+\emph{(AI-generated mathematical English translation of the Lean code.)}
+Before formalizing the threshold-degree bounds, we searched GitHub, Mathlib, and proof-assistant repositories for existing Lean formalizations of Cover's function-counting theorem, polynomial threshold function counting, or random Boolean threshold-degree concentration (Anthony~\cite{Anthony1995,AnthonyCentral2026}). Two related Lean repositories were located---\texttt{SamuelSchlesinger/complexitylib-v1} (Gotsman--Linial average sensitivity of polynomial threshold functions) and \texttt{Polarnova/FABL} (parity has threshold degree $n$)---neither of which formalizes Cover--Schl\"afli dichotomy counting or random threshold-degree concentration; accordingly, no third-party code was vendored for this stage.
+
+In \texttt{Anthony2026/ThresholdDegree.lean}, we follow the polynomial-separator counting path of Martin Anthony~\cite{Anthony1995}:
+\begin{itemize}
+  \item \textbf{Cover's function-counting theorem (Lemma~2 of~\cite{Anthony1995}):} \texttt{card\_signPatterns\_le\_coverBound} proves by induction on the point count $N \ge 1$ and ambient dimension $m$ (via deletion--contraction onto the $(m-1)$-dimensional hyperplane $u^\perp$) that any $N$ vectors in $\mathbb{R}^m$ admit at most $C(N, m) = 2 \sum_{i=0}^{m-1} \binom{N-1}{i}$ homogeneous linear dichotomies.
+  \item \textbf{Polynomial-separator count bound (Theorem~3 of~\cite{Anthony1995}):} \texttt{card\_threshDeg\_le\_coverBound} applies Lemma~2 to the $2^n$ Fourier character vectors in $\mathbb{R}^{m_{n,d}}$ to obtain $|\{f : \mathrm{td}(f) \le d\}| \le C(2^n, m_{n,d})$.
+  \item \textbf{Odd-$n$ half bound and lower-tail concentration (Theorem~4 of~\cite{Anthony1995}):} \texttt{prob\_threshDeg\_le\_half\_odd} shows $\Pr(\mathrm{td}(f) \le \lfloor n/2 \rfloor) \le 1/2$ for odd $n$. Combining the Hoeffding bound \texttt{sum\_choose\_le\_hoeffding} (reusing \texttt{half\_exp\_add\_exp\_neg\_le} from \texttt{ChowCounting.lean}) with binomial symmetry and $2^n \le (n+1)\binom{n}{\lfloor n/2 \rfloor}$ yields the quantitative bound \texttt{prob\_threshDeg\_lt\_half\_le}: $\Pr(\mathrm{td}(f) < \lfloor n/2 \rfloor) \le \exp(-2^{n-1}/(n+1)^2) \to 0$ (\texttt{tendsto\_prob\_threshDeg\_ge\_half\_floor}).
+  \item \textbf{Unconditional one-sided Corollary~1.1:} \texttt{tendsto\_prob\_threshDeg\_lower\_tail} discharges the lower-tail half of \texttt{ThresholdDegreeCentralHypothesis} outright. Combining it with \texttt{thm\_A\_unconditional} yields \texttt{cor\_gap\_lower\_unconditional} with zero external hypotheses: for every $\varepsilon > 0$, $\Pr((\mathrm{td}(f) - D_B(f))/\sqrt{n \ln n} > 1/2 - \varepsilon) \to 1$.
+  \item \textbf{Upper-tail reduction:} The remaining upper tail of \texttt{ThresholdDegreeCentralHypothesis} is isolated as \texttt{ThresholdDegreeUpperTailHypothesis} (implied via \texttt{upperTail\_of\_upperHalfCeil} by Anthony's sharp upper bound $\Pr(\mathrm{td}(f) \le \lceil n/2 \rceil) \to 1$ in~\cite{AnthonyCentral2026}, recorded as \texttt{ThresholdDegreeUpperHalfCeilHypothesis}). We prove \texttt{thresholdDegreeCentral\_of\_upperTail}, \texttt{cor\_gap\_of\_upperTail}, and \texttt{cor\_gap\_of\_upperHalfCeil} while keeping all earlier versions unchanged.
+\end{itemize}
+
+""")
+    parts.append(render_listing("Anthony2026/ThresholdDegree.lean"))
 
     parts.append(r"""\bibliographystyle{plainnat}
 \bibliography{references}

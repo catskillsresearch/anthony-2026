@@ -18,6 +18,8 @@ Lean 4 / Mathlib formalization of Martin Anthony, *How many Fourier levels deter
 
 - **Reverse Minkowski bridge and unconditional Theorem 1** (`Anthony2026/ReverseMinkowskiBridge.lean`): discharges `ReverseMinkowskiHypothesis` outright (`reverseMinkowskiHypothesis`) via the vendored proof of Regev–Stephens-Davidowitz Theorem 1.2 in `vendor/annals_reverse_minkowski`, yielding unconditional versions of Lemma 3.1, Eq. (3.2), Theorem 1 (`thm_A_unconditional`), formal-ball / profile-endpoint Theorem 1, and the H2b reduction from H3b alone (`thm_approximationProfile_lower_of_tail`). All earlier conditional theorem versions remain unchanged.
 
+- **Threshold-degree lower tail and upper-tail reduction** (`Anthony2026/ThresholdDegree.lean`): formalizes Cover's function-counting theorem (`card_signPatterns_le_coverBound`, Anthony 1995 Lemma 2), the polynomial-separator count bound (`card_threshDeg_le_coverBound`, Anthony 1995 Theorem 3), the odd-$n$ half bound (`prob_threshDeg_le_half_odd`) and Hoeffding lower-tail concentration (`prob_threshDeg_lt_half_le`, `tendsto_prob_threshDeg_ge_half_floor`, Anthony 1995 Theorem 4, *Discrete Applied Mathematics* 61, 91–103, doi:10.1016/0166-218X(94)00008-2). This discharges the lower-tail half of `ThresholdDegreeCentralHypothesis` (`tendsto_prob_threshDeg_lower_tail`), proves the **unconditional one-sided Corollary 1.1** (`cor_gap_lower_unconditional`, zero external hypotheses), and reduces full two-sided Corollary 1.1 to the remaining upper-tail hypothesis `ThresholdDegreeUpperTailHypothesis` (implied by Anthony 2026, arXiv:2610.15057v2's `ThresholdDegreeUpperHalfCeilHypothesis`).
+
 ## Vendored Code and Attribution
 
 `vendor/annals_reverse_minkowski/` is a complete frozen local path dependency (301 Lean files, 78,971 lines, all transitively imported by `Submission.lean`; Apache-2.0) providing a sorry-free Lean 4 proof of Theorem 1.2 of Oded Regev and Noah Stephens-Davidowitz, *A reverse Minkowski theorem* (*Annals of Mathematics* 199(1), 2024, DOI `10.4007/annals.2024.199.1.1`):
@@ -30,7 +32,7 @@ Lean 4 / Mathlib formalization of Martin Anthony, *How many Fourier levels deter
 
 ## Palomar Verification Package
 
-- `Challenge.lean` — standalone statement module for the 48 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + 16 on the approximation profile + 9 unconditional theorems discharging `ReverseMinkowskiHypothesis`).
+- `Challenge.lean` — standalone statement module for the 58 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + 16 on the approximation profile + 9 unconditional theorems discharging `ReverseMinkowskiHypothesis` + 10 threshold-degree lower-tail and upper-tail reduction theorems).
 - `Solution.lean` — imports `Anthony2026` with zero `sorry` and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `comparator.json` and `formalization.yaml` — validated against `bimt-palomar-validation`.
 

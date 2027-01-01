@@ -812,4 +812,85 @@ theorem thm_approximationProfile_lower_of_tail
         Real.logb 2 (approximationProfile (d n) f : ℝ)))
       atTop (nhds 1) := sorry
 
+
+-- Threshold-degree lower tail (Anthony 1995) and upper-tail reduction: 10 results
+
+def coverBound (N m : ℕ) : ℕ :=
+  2 * ∑ i ∈ Finset.range m, Nat.choose (N - 1) i
+
+noncomputable def signPatterns {N m : ℕ} (v : Fin N → (Fin m → ℝ)) : Finset (Fin N → Bool) :=
+  by classical
+  exact Finset.univ.filter (fun f : Fin N → Bool =>
+    ∃ w : Fin m → ℝ, ∀ i : Fin N, 0 < signReal (f i) * ∑ j : Fin m, w j * v i j)
+
+def ThresholdDegreeUpperTailHypothesis : Prop :=
+  ∀ ε : ℝ, 0 < ε →
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          ((threshDeg f : ℝ) - (n : ℝ) / 2) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1)
+
+def ThresholdDegreeUpperHalfCeilHypothesis : Prop :=
+  Tendsto (fun n : ℕ =>
+    ((Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ (n + 1) / 2)).card : ℝ) /
+      (Fintype.card (BoolFun n) : ℝ))
+    atTop (nhds 1)
+
+theorem card_signPatterns_le_coverBound :
+    ∀ (N : ℕ), 1 ≤ N → ∀ (m : ℕ) (v : Fin N → (Fin m → ℝ)),
+      (signPatterns v).card ≤ coverBound N m := sorry
+
+theorem card_threshDeg_le_coverBound (n d : ℕ) :
+    (Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ d)).card ≤
+      coverBound (2 ^ n) (m_nd n d) := sorry
+
+theorem prob_threshDeg_le_half_odd {n : ℕ} (hn : Odd n) :
+    ((Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ n / 2)).card : ℝ) /
+      (Fintype.card (BoolFun n) : ℝ) ≤ 1 / 2 := sorry
+
+theorem prob_threshDeg_lt_half_le {n : ℕ} (hn : 2 ≤ n) :
+    ((Finset.univ.filter (fun f : BoolFun n => threshDeg f < n / 2)).card : ℝ) /
+      (Fintype.card (BoolFun n) : ℝ) ≤
+        Real.exp (-((2 : ℝ) ^ (n - 1)) / ((n : ℝ) + 1) ^ 2) := sorry
+
+theorem tendsto_prob_threshDeg_ge_half_floor :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n => n / 2 ≤ threshDeg f)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem tendsto_prob_threshDeg_lower_tail {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          -ε < ((threshDeg f : ℝ) - (n : ℝ) / 2) /
+            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)))).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem cor_gap_lower_unconditional {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          1 / 2 - ε < ((threshDeg f : ℝ) - (detDeg f : ℝ)) /
+            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)))).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem thresholdDegreeCentral_of_upperTail (hU : ThresholdDegreeUpperTailHypothesis) :
+    ThresholdDegreeCentralHypothesis := sorry
+
+theorem cor_gap_of_upperTail (hU : ThresholdDegreeUpperTailHypothesis) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem cor_gap_of_upperHalfCeil (hU : ThresholdDegreeUpperHalfCeilHypothesis) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
 end Anthony2026

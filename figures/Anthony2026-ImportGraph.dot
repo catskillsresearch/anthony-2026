@@ -15,6 +15,7 @@ digraph Anthony2026 {
   AP [label="Approximation profile bounds\nand hypothesis tree", fillcolor="#e8f0fa", color="#1c4e80"];
   RSD [label="Vendored annals_reverse_minkowski\n(Regev--Stephens-Davidowitz Thm 1.2)", fillcolor="#fdf4e3", color="#8a5a00"];
   RMB [label="Reverse Minkowski bridge and\nunconditional Theorem 1", fillcolor="#e8f0fa", color="#1c4e80"];
+  TD [label="Threshold-degree lower tail (Anthony 1995)\nand upper-tail reduction", fillcolor="#e8f0fa", color="#1c4e80"];
 
   MC -> BC;
   BA -> BC;
@@ -29,4 +30,5 @@ digraph Anthony2026 {
   AP -> BR;
   RMB -> AP;
   RMB -> RSD;
+  TD -> RMB;
 }
