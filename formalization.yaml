@@ -17,9 +17,10 @@ project:
     identity, covering-number identity, Theorem 1 in formal-ball language, and
     conditional Zhao-Xu quasicontinuity transfer, and four results on the approximation profile: its identification as a local covering number, its endpoint, and Theorem 1 restated at that endpoint; plus deterministic upper bounds, the Cauchy-Schwarz reduction, the unconditional typical-class lower bound H1a, the conditional hard-direction lower bounds, and the recursive hypothesis tree reducing H0 to H1b and down to the open leaves SubthresholdLatticeThetaHypothesis and ChowCollisionHypothesis). All Solution proofs are
     sorry-free and use only standard axioms (propext, Classical.choice, Quot.sound).
-    External deep theorems (Regev-Stephens-Davidowitz reverse Minkowski theorem,
-    Anthony 1995/2026 threshold-degree centrality, and Zhao-Xu quasicontinuity)
-    are passed as explicit Prop hypotheses rather than Lean axioms. Neither Martin
+    The Regev-Stephens-Davidowitz reverse Minkowski theorem (vendored) and
+    Anthony's cited central threshold-degree theorem (arXiv:2610.15057v2, with
+    vendored Zaslavsky) are proved in full; the only external results taken as
+    explicit Prop hypotheses are the three Zhao-Xu domain-theoretic theorems. Neither Martin
     Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or
     endorsed this formalization, and none of them was contacted.
   authors:
@@ -79,7 +80,7 @@ sources:
     arxiv: "2610.15057v2"
     relationship: formalizes
     author_endorsement: other
-    note: "Lemma 2 (via vendored Zaslavsky's theorem in vendor/formal_papers_zaslavsky and Reed-Muller duality), Russo-Margulis and the EXIT Area Theorem (Lemma 4, PSZ eq. 10, Lemma 5, Section 5 assembly), the unconditional generalized Reed-Muller weight distribution (ReedMullerWeights.lean via colex Kruskal-Katona and Chernoff), and Lemma 3's GL(n, F_2) wreath-product reduction (BourgainKalaiReduction.lean) are all formalized outright, reducing ThresholdDegreeUpperHalfCeilHypothesis and two-sided Corollary 1.1 to the single group-free, monotonicity-free, derivative-free Bourgain-Kalai symmetry-amplification leaf LowDegreeShellDecayHypothesis (SymmetryAmplification.lean, via WreathBourgainKalaiHypothesis in BiasedHypercontractivity.lean); the formalization of arXiv:2610.15057v2 is complete apart from this Bourgain-Kalai symmetry-amplification step. Unconditional p-biased (2,4) hypercontractivity on [1/4, 3/4] and the p-biased Friedgut-Kalai/KKL sharp-threshold theorem are also proved outright in BiasedHypercontractivity.lean. Martin Anthony was not contacted."
+    note: "Lemma 2 (via vendored Zaslavsky's theorem in vendor/formal_papers_zaslavsky and Reed-Muller duality), Russo-Margulis and the EXIT Area Theorem (Lemma 4, PSZ eq. 10, Lemma 5, Section 5 assembly), the unconditional generalized Reed-Muller weight distribution (ReedMullerWeights.lean via colex Kruskal-Katona and Chernoff), and Lemma 3's GL(n, F_2) wreath-product reduction (BourgainKalaiReduction.lean) are all formalized outright, and the Bourgain-Kalai symmetry-amplification step (LowDegreeShellDecayHypothesis, proved unconditionally in BourgainKalaiProof.lean) is also formalized outright, so ThresholdDegreeUpperHalfCeilHypothesis and two-sided Corollary 1.1 (cor_gap_fully_unconditional) are proved with no external hypotheses. Unconditional p-biased (2,4) hypercontractivity on [1/4, 3/4] and the p-biased Friedgut-Kalai/KKL sharp-threshold theorem are also proved outright in BiasedHypercontractivity.lean. Martin Anthony was not contacted."
 
 status:
   scope: >-
@@ -216,3 +217,26 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - "grok-bot-default (Grok Bot automatic model selection)"
+      framework: "Grok Bot (Cursor)"
+      role: >-
+        Autonomous assistant directed by Lars Warren Ericson in chat. Wrote and
+        refined the Lean 4 / Mathlib proofs, vendored and ported third-party Lean
+        code with provenance, ran lake builds and CI, generated the writeup, and
+        prepared the Challenge / Solution / comparator.json packaging. Grok Bot
+        chooses its underlying models automatically.
+
+review:
+  status: self-assessed
+  reviewers:
+    - "Lars Warren Ericson"
+  notes: >-
+    Lars Warren Ericson directed and reviewed the Lean development. This is not
+    an independent external review. All listed theorems are checked by the Lean
+    kernel, and the compared theorems in comparator.json are checked against
+    the Challenge statements.
