@@ -22,3 +22,4 @@ public import Anthony2026.ReedMullerExit
 public import Anthony2026.ReedMullerWeights
 public import Anthony2026.BourgainKalaiReduction
 import Anthony2026.BiasedHypercontractivity
+import Anthony2026.SymmetryAmplification
