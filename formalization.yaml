@@ -1,0 +1,236 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Formalization of Fourier levels to determine a random Boolean function"
+  description: >-
+    A Lean 4 / Mathlib formalization of Martin Anthony, "How many Fourier levels
+    determine a random Boolean function?", arXiv:2612.47375v1 (2026), together with
+    a formal-ball bridge connecting Anthony's Fourier determination degree to
+    Chongyun Zhao and Xiaoquan Xu, "Finite approximation and quasicontinuity of
+    formal balls with discrete radii", arXiv:2612.40920v1 (2026). Compared results
+    (19): 13 core results from Anthony (2026) (generalized Chow theorem,
+    Proposition 2.1, lower bound of Theorem 1, Eq. 3.1, Lemma 3.1, Eq. 3.2,
+    Theorem 1, Corollary 1.1, Theorem 2 squaring/median-step/upper-tail/lower-tail
+    bounds, and Theorem A.1) plus 6 finite formal-ball bridge theorems
+    (ultrametric inequality, closed-ball/Chow-class identity, isolation-index
+    identity, covering-number identity, Theorem 1 in formal-ball language, and
+    conditional Zhao-Xu quasicontinuity transfer). All Solution proofs are
+    sorry-free and use only standard axioms (propext, Classical.choice, Quot.sound).
+    External deep theorems (Regev-Stephens-Davidowitz reverse Minkowski theorem,
+    Anthony 1995/2026 threshold-degree centrality, and Zhao-Xu quasicontinuity)
+    are passed as explicit Prop hypotheses rather than Lean axioms. Neither Martin
+    Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or
+    endorsed this formalization, and none of them was contacted.
+  authors:
+    - "Lars Warren Ericson"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Lars Warren Ericson"
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: [math.CO, cs.DM, math.LO]
+  msc2020: ["06E30", "42C10", "06B35", "11H06"]
+
+sources:
+  - title: "How many Fourier levels determine a random Boolean function?"
+    authors: ["Martin Anthony"]
+    type: preprint
+    year: 2026
+    arxiv: "2612.47375v1"
+    relationship: formalizes
+    author_endorsement: other
+    note: "Martin Anthony did not participate in, review, or endorse this formalization, and was not contacted."
+  - title: "Finite approximation and quasicontinuity of formal balls with discrete radii"
+    authors: ["Chongyun Zhao", "Xiaoquan Xu"]
+    type: preprint
+    year: 2026
+    arxiv: "2612.40920v1"
+    relationship: adapts
+    author_endorsement: other
+    note: >-
+      Zhao and Xu's main theorems are assumed as explicit Prop hypotheses
+      (ZhaoXuDcpoHypothesis, ZhaoXuQuasicontinuousHypothesis,
+      ZhaoXuScottLocallyCompactHypothesis) in Anthony2026/Bridge.lean; the finite-n
+      ultrametric and formal-ball dictionary is proved outright. The authors were
+      not contacted.
+  - title: "A Reverse Minkowski Theorem"
+    authors: ["Oded Regev", "Noah Stephens-Davidowitz"]
+    type: preprint
+    year: 2017
+    arxiv: "1611.05979"
+    relationship: background
+    note: "Theorem 1.2 is passed as the explicit hypothesis ReverseMinkowskiHypothesis in Lemma 3.1, Theorem 1, and Corollary 1.1."
+  - title: "Almost every Boolean function has central threshold degree"
+    authors: ["Martin Anthony"]
+    type: preprint
+    year: 2026
+    arxiv: "2610.15057v2"
+    relationship: background
+    note: "Threshold-degree centrality around n/2 is passed as the explicit hypothesis ThresholdDegreeCentralHypothesis in Corollary 1.1."
+
+status:
+  scope: >-
+    All main theorems of Anthony (2026) and the finite-n formal-ball bridge to
+    Zhao-Xu (2026) are formalized and compared across 19 declarations in
+    comparator.json. No errors or counterexamples were found in Anthony (2026).
+    An exploratory module (Anthony2026/CantorQuestion.lean, outside the compared
+    set) proves explicit Walsh-character counterexamples showing that the naive
+    infinite-dimensional Cantor-space Chow ultrametric fails both completeness
+    and admissible-sphere compactness. Neither Martin Anthony nor Chongyun Zhao
+    or Xiaoquan Xu participated in, reviewed, or endorsed this formalization,
+    and none of them was contacted.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Anthony2026.detDeg_le_threshDeg"
+      file: "Anthony2026/BooleanCube.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.proposition_many"
+      file: "Anthony2026/AsymptoticBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.tendsto_prob_detDeg_ge_lowerDeg"
+      file: "Anthony2026/AsymptoticBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.expectedRivals_eq"
+      file: "Anthony2026/RivalCounting.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.lemma_weighted"
+      file: "Anthony2026/RivalCounting.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.location_bounds"
+      file: "Anthony2026/RivalCounting.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_A"
+      file: "Anthony2026/RivalCounting.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.cor_gap"
+      file: "Anthony2026/RivalCounting.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_B_square"
+      file: "Anthony2026/MedianConcentration.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_B_median_step"
+      file: "Anthony2026/MedianConcentration.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_B_upper_tail"
+      file: "Anthony2026/MedianConcentration.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_B_lower_tail"
+      file: "Anthony2026/MedianConcentration.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_lattice"
+      file: "Anthony2026/LatticeTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.chowDist_ultrametric"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.closedBall_eq_chowClass"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.detDeg_eq_ballIsolationIndex"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.chowBallCount_eq_chowClassCount"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_A_formalBall"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.chowFormalBall_isQuasicontinuous"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - "Grok Bot"
+      framework: "Grok Bot"
+      role: >-
+        Lean 4 / Mathlib formalization, build verification, formal-ball bridge,
+        exploratory Cantor-space counterexamples, writeup generation, and
+        Palomar / Hexagon packaging under the direction of Lars Warren Ericson.
+    - method: manual
+      models: []
+      role: >-
+        Lars Warren Ericson directed, designed the domain-theoretic bridge, and
+        reviewed the work.
+  notes: >-
+    See model-cards.md. Only AI models actually used in this repository are listed.
+
+review:
+  status: self-assessed
+  reviewers:
+    - "Lars Warren Ericson"
+  notes: >-
+    Reviewed by Lars Warren Ericson; not an independent external review. Neither
+    Martin Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed,
+    or endorsed this formalization, and none of them was contacted.
+
+limitations:
+  - "Neither Martin Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or endorsed this formalization, and none of them was contacted."
+  - "The Regev-Stephens-Davidowitz reverse Minkowski theorem (arXiv:1611.05979, Theorem 1.2) is passed as the explicit Prop hypothesis ReverseMinkowskiHypothesis in Lemma 3.1, Theorem 1, and Corollary 1.1."
+  - "Threshold-degree centrality around n/2 (Anthony 1995 & Anthony 2026, arXiv:2610.15057v2) is passed as the explicit Prop hypothesis ThresholdDegreeCentralHypothesis in Corollary 1.1."
+  - "The main domain-theoretic theorems of Zhao and Xu (arXiv:2612.40920v1) are passed as explicit Prop hypotheses (ZhaoXuDcpoHypothesis, ZhaoXuQuasicontinuousHypothesis, ZhaoXuScottLocallyCompactHypothesis) in Anthony2026/Bridge.lean; the finite-n Chow ultrametric and formal-ball dictionary is proved outright."

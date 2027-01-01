@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Anthony2026.detDeg_le_threshDeg",
+    "Anthony2026.proposition_many",
+    "Anthony2026.tendsto_prob_detDeg_ge_lowerDeg",
+    "Anthony2026.expectedRivals_eq",
+    "Anthony2026.lemma_weighted",
+    "Anthony2026.location_bounds",
+    "Anthony2026.thm_A",
+    "Anthony2026.cor_gap",
+    "Anthony2026.thm_B_square",
+    "Anthony2026.thm_B_median_step",
+    "Anthony2026.thm_B_upper_tail",
+    "Anthony2026.thm_B_lower_tail",
+    "Anthony2026.thm_lattice",
+    "Anthony2026.chowDist_ultrametric",
+    "Anthony2026.closedBall_eq_chowClass",
+    "Anthony2026.detDeg_eq_ballIsolationIndex",
+    "Anthony2026.chowBallCount_eq_chowClassCount",
+    "Anthony2026.thm_A_formalBall",
+    "Anthony2026.chowFormalBall_isQuasicontinuous"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
