@@ -13,15 +13,19 @@ public import Mathlib.Topology.Order.ScottTopology
 /-!
 # Palomar Challenge: Formalization of Fourier levels to determine a random Boolean function
 
-Standalone statement module for the 33 compared theorems in `comparator.json`:
+Standalone statement module for the 71 compared theorems in `comparator.json`:
 - 13 core theorems from Martin Anthony, *"How many Fourier levels determine a random Boolean
   function?"*, arXiv:2612.47375v1 (2026);
 - 10 finite formal-ball bridge theorems and 10 approximation-profile results connecting Anthony's Fourier determination degree to
   Chongyun Zhao and Xiaoquan Xu, *"Finite approximation and quasicontinuity of formal balls
-  with discrete radii"*, arXiv:2612.40920v1 (2026).
+  with discrete radii"*, arXiv:2612.40920v1 (2026);
+- unconditional Reverse Minkowski, threshold-degree, torus Fourier and minor-arc results,
+  including the unconditional logarithmic-regime profile lower bound, and 11 hypothesis-audit
+  declarations. Theorems assuming a hypothesis refuted as stated stay in the library and are
+  not compared here.
 
 All definitions and instances below are verbatim copies of those in `Anthony2026/` and are
-completely sorry-free. The only `sorry` terms are the 33 theorem proofs.
+completely sorry-free. The only `sorry` terms are the 71 theorem proofs.
 -/
 
 @[expose] public section
@@ -580,39 +584,6 @@ theorem typicalClass_lower_bound {d : ℕ → ℕ} (hd : IsSubthresholdProfileSe
         ((chowClass (d n) f).card : ℝ)))
       atTop (nhds 1) := sorry
 
-theorem thm_approximationProfile_lower (hH0 : ConditionalAntiConcentrationHypothesis)
-    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-        Real.logb 2 (approximationProfile (d n) f : ℝ)))
-      atTop (nhds 1) := sorry
-
-theorem thm_normalizedProfile_lower_half (hH0 : ConditionalAntiConcentrationHypothesis)
-    {d : ℕ → ℕ} (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0))
-    {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      (1 - ε) * ((n : ℝ) / 2) ≤
-        Real.logb 2 (approximationProfile (d n) f : ℝ) / (Nat.choose n (d n + 1) : ℝ)))
-      atTop (nhds 1) := sorry
-
-theorem conditionalAntiConcentration_of_expectedRivals
-    (hH1b : SubthresholdExpectedRivalsHypothesis) :
-    ConditionalAntiConcentrationHypothesis := sorry
-
-theorem subthresholdExpectedRivals_of_latticeTheta
-    (hTheta : SubthresholdLatticeThetaHypothesis) :
-    SubthresholdExpectedRivalsHypothesis := sorry
-
-theorem thm_approximationProfile_lower_of_latticeTheta
-    (hTheta : SubthresholdLatticeThetaHypothesis)
-    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-        Real.logb 2 (approximationProfile (d n) f : ℝ)))
-      atTop (nhds 1) := sorry
-
-theorem subthresholdExpectedRivals_iff_chowCollision :
-    SubthresholdExpectedRivalsHypothesis ↔ ChowCollisionHypothesis := sorry
 
 
 noncomputable def rmDecayParam {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ) : ℝ :=
@@ -675,19 +646,6 @@ theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
         (rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)) -
           Real.log 2)) / (2 : ℝ) ^ n) atTop (nhds 0) := sorry
 
-theorem subthresholdLatticeTheta_of_reverseMinkowski_and_tail
-    (hRM : ReverseMinkowskiHypothesis)
-    (hTail : SubthresholdLargeWeightTailHypothesis) :
-    SubthresholdLatticeThetaHypothesis := sorry
-
-theorem thm_approximationProfile_lower_of_reverseMinkowski_and_tail
-    (hRM : ReverseMinkowskiHypothesis)
-    (hTail : SubthresholdLargeWeightTailHypothesis)
-    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-        Real.logb 2 (approximationProfile (d n) f : ℝ)))
-      atTop (nhds 1) := sorry
 
 
 -- Discharging ReverseMinkowskiHypothesis and unconditional theorems: 9 results
@@ -736,17 +694,6 @@ theorem thm_A_approximationProfile_unconditional {ε : ℝ} (hε : 0 < ε) :
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
 
-theorem subthresholdLatticeTheta_of_tail
-    (hTail : SubthresholdLargeWeightTailHypothesis) :
-    SubthresholdLatticeThetaHypothesis := sorry
-
-theorem thm_approximationProfile_lower_of_tail
-    (hTail : SubthresholdLargeWeightTailHypothesis)
-    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-        Real.logb 2 (approximationProfile (d n) f : ℝ)))
-      atTop (nhds 1) := sorry
 
 
 -- Threshold-degree lower tail (Anthony 1995) and upper-tail reduction: 10 results
@@ -866,14 +813,6 @@ theorem collisionProb_eq_majorArc_add_minorArc (n k : ℕ) :
       ((Fintype.card (BoolFun n) : ℝ) ^ 2) =
       (∫ η in majorArc n k, torusKernel η) + (∫ η in minorArc n k, torusKernel η) := sorry
 
-theorem chowCollision_of_minorArc (hMinor : MinorArcIntegralHypothesis) :
-    ChowCollisionHypothesis := sorry
-
-theorem thm_approximationProfile_lower_of_minorArc
-    (hMinor : MinorArcIntegralHypothesis)
-    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
-    whpU (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
 
 
 -- Minor-arc analysis and unconditional o(n / log n) approximation-profile lower bounds (Anthony2026/MinorArc.lean)
@@ -935,12 +874,48 @@ theorem thm_normalizedProfile_lower_half_unconditional {d : ℕ → ℕ}
     whpF (fun n f => (1 - ε) * ((n : ℝ) / 2) ≤
       Real.logb 2 (approximationProfile (d n) f : ℝ) / (Nat.choose n (d n + 1) : ℝ)) := sorry
 
-theorem minorArc_of_nearMinorArc (hNear : NearIntegerMinorArcHypothesis) :
-    MinorArcIntegralHypothesis := sorry
 
-theorem thm_approximationProfile_lower_of_nearMinorArc (hNear : NearIntegerMinorArcHypothesis)
-    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
-    whpU (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
+
+-- Hypothesis audit (Anthony2026/HypothesisAudit.lean)
+
+noncomputable def nearGap (n : ℕ) : ℝ :=
+  Real.sqrt (n : ℝ) * Real.log (Real.log (n : ℝ))
+
+noncomputable def nearThresholdSeq (n : ℕ) : ℕ :=
+  Nat.floor ((n : ℝ) / 2 - nearGap n) - 1
+
+def IsLogSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
+  Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0)
+
+def IsLinearSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
+  IsSubthresholdProfileSeq d ∧ Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)
+
+theorem not_subthresholdLatticeThetaHypothesis : ¬ SubthresholdLatticeThetaHypothesis := sorry
+
+theorem not_subthresholdLargeWeightTailHypothesis : ¬ SubthresholdLargeWeightTailHypothesis := sorry
+
+theorem isSubthresholdProfileSeq_nearThresholdSeq : IsSubthresholdProfileSeq nearThresholdSeq := sorry
+
+theorem tendsto_prob_profile_lower_nearThresholdSeq_zero :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - 1 / 2) * (A_nd n (nearThresholdSeq n + 1) - A_nd n (nearThresholdSeq n)) ≤
+        Real.logb 2 (approximationProfile (nearThresholdSeq n) f : ℝ)))
+      atTop (nhds 0) := sorry
+
+theorem not_conditionalAntiConcentrationHypothesis : ¬ ConditionalAntiConcentrationHypothesis := sorry
+
+theorem not_subthresholdExpectedRivalsHypothesis : ¬ SubthresholdExpectedRivalsHypothesis := sorry
+
+theorem not_chowCollisionHypothesis : ¬ ChowCollisionHypothesis := sorry
+
+theorem not_minorArcIntegralHypothesis : ¬ MinorArcIntegralHypothesis := sorry
+
+theorem not_nearIntegerMinorArcHypothesis : ¬ NearIntegerMinorArcHypothesis := sorry
+
+theorem isLinearSubthresholdProfileSeq_of_log {d : ℕ → ℕ} (hd : IsLogSubthresholdProfileSeq d) :
+    IsLinearSubthresholdProfileSeq d := sorry
+
+theorem not_isLinearSubthresholdProfileSeq_nearThresholdSeq :
+    ¬ IsLinearSubthresholdProfileSeq nearThresholdSeq := sorry
 
 end Anthony2026

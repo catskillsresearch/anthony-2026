@@ -4,6 +4,21 @@
 
 Lean 4 / Mathlib formalization of Martin Anthony, *How many Fourier levels determine a random Boolean function?*, arXiv:2612.47375v1 (2026), together with a formal-ball bridge to Chongyun Zhao and Xiaoquan Xu, *Finite approximation and quasicontinuity of formal balls with discrete radii*, arXiv:2612.40920v1 (2026).
 
+## Headline result
+
+**Unconditional approximation-profile lower bound in the logarithmic regime** (`thm_approximationProfile_lower_unconditional_of_log_regime`, `Anthony2026/MinorArc.lean`): for every sequence `d` with `(d(n) + 1) · log(n + 2) / n → 0` and every `ε > 0`, with probability tending to 1,
+`log₂ N_{d(n)}(f) ≥ (1 − ε) (A_{n, d(n)+1} − A_{n, d(n)})`.
+The proof uses no external hypothesis, and in particular does not use reverse Minkowski. The same holds for every fixed level `d` (`thm_approximationProfile_lower_const_unconditional`), and the normalized form `log₂ N_{d(n)}(f) / C(n, d(n)+1) ≥ (1 − ε) n/2` holds as well (`thm_normalizedProfile_lower_half_unconditional`).
+
+## Hypothesis audit
+
+`Anthony2026/HypothesisAudit.lean` records the following findings.
+
+- `SubthresholdLatticeThetaHypothesis` (H2b) and `SubthresholdLargeWeightTailHypothesis` (H3b) are **refuted as stated**: the general-lattice form is stronger than needed. The zero lattice `Λ = ⊥`, with `A_n = 2·2^n`, `m_n = 0`, `s_n = 1` and `F_n = ∅`, satisfies every clause, because the semistability clause is vacuous at rank 0, while the conclusion fails (`not_subthresholdLatticeThetaHypothesis`, `not_subthresholdLargeWeightTailHypothesis`).
+- The class `IsSubthresholdProfileSeq` admits near-threshold sequences. The sequence `nearThresholdSeq n = ⌊n/2 − √n · log log n⌋ − 1` is a subthreshold profile sequence (`isSubthresholdProfileSeq_nearThresholdSeq`), and it lies above Anthony's upper degree `u_n` for large `n`. On it the profile lower bound fails with probability tending to 1 (`tendsto_prob_profile_lower_nearThresholdSeq_zero`). Hence `ConditionalAntiConcentrationHypothesis` (H0), `SubthresholdExpectedRivalsHypothesis` (H1b), `ChowCollisionHypothesis` (H2c), `MinorArcIntegralHypothesis` (H3c) and `NearIntegerMinorArcHypothesis` (H4a) are refuted as stated (`not_conditionalAntiConcentrationHypothesis`, `not_subthresholdExpectedRivalsHypothesis`, `not_chowCollisionHypothesis`, `not_minorArcIntegralHypothesis`, `not_nearIntegerMinorArcHypothesis`).
+- Theorems that assume any of these hypotheses are vacuously true. They stay in the library as the record, and they are no longer compared in `Challenge.lean`.
+- Tightened classes: `IsLogSubthresholdProfileSeq` (`(d(n)+1) log(n+2)/n → 0`, the unconditionally proved regime) and `IsLinearSubthresholdProfileSeq` (`IsSubthresholdProfileSeq` together with `d(n)/n → 0`, which excludes the near-threshold sequence). The logarithmic class is contained in the linear class (`isLinearSubthresholdProfileSeq_of_log`), and `nearThresholdSeq` is not linear (`not_isLinearSubthresholdProfileSeq_nearThresholdSeq`). The reviewer's example `⌊n/2 − ¼√(n ln n)⌋ − 1` is of the same near-threshold kind. Whether the lower bound holds for linear subthreshold sequences outside the logarithmic regime, that is for `n/log n ≲ d(n) = o(n)`, remains open and is not refuted by this argument.
+
 ## Scope
 
 - **Fourier analysis on the Boolean cube** (`Anthony2026/BooleanCube.lean`): degree-$d$ Chow vectors, Fourier determination degree $D_B(f)$, threshold degree $\mathrm{td}(f)$, the generalized Chow theorem ($D_B(f) \le \mathrm{td}(f)$), and the opposite-vertices example ($D_B(f) = 2$ for $n \ge 2$).
@@ -24,6 +39,8 @@ Lean 4 / Mathlib formalization of Martin Anthony, *How many Fourier levels deter
 
 - **Minor-arc analysis and unconditional $d(n) = o(n / \log n)$ approximation-profile lower bounds** (`Anthony2026/MinorArc.lean`): splits the minor arc into `farMinorArc` ($\sum_x \mathrm{dist}(\psi_\eta(x), \mathbb{Z})^2 \ge (\log 2 / \pi^2) A_{n,k}$) and `nearMinorArc`, proves the **unconditional far minor-arc bound** (`farMinorArc_integral_le`, $\int_{\mathrm{farMinorArc}} \Phi \le 2^{-A_{n,k}}$ for all $n, k$), proves **discrete-derivative anti-concentration over $\mathbb{R}/\mathbb{Z}$** (`abs_eta_le_of_torusEnergy`, $|\eta_S| \le (3n+3)^{k-|S|} 2^{k-n/2} \sqrt{E(\eta)}$), shows that `nearMinorArc = ∅` whenever $((d(n)+1)\log(n+2))/n \to 0$ (`nearMinorArc_eq_empty_of_small`), and thereby proves the **100% unconditional approximation-profile lower bounds** (`collisionProb_le_two_mul_rpow_of_log_regime`, `thm_approximationProfile_lower_unconditional_of_log_regime`, `thm_approximationProfile_lower_const_unconditional` for every fixed $d$, and `thm_normalizedProfile_lower_half_unconditional`, with zero external hypotheses). For the remaining narrow regime $n / \log n \lesssim d(n) = o(n)$, reduces `MinorArcIntegralHypothesis` (H3c) to the strictly smaller open leaf `NearIntegerMinorArcHypothesis` (Node H4a, `minorArc_of_nearMinorArc`, `thm_approximationProfile_lower_of_nearMinorArc`).
 
+- **Hypothesis audit** (`Anthony2026/HypothesisAudit.lean`): refutations as stated of H2b, H3b, H0, H1b, H2c, H3c and H4a, the near-threshold sequence in the original profile class, and the tightened classes `IsLogSubthresholdProfileSeq` and `IsLinearSubthresholdProfileSeq` (see above).
+
 ## Vendored Code and Attribution
 
 `vendor/annals_reverse_minkowski/` is a complete frozen local path dependency (301 Lean files, 78,971 lines, all transitively imported by `Submission.lean`; Apache-2.0) providing a sorry-free Lean 4 proof of Theorem 1.2 of Oded Regev and Noah Stephens-Davidowitz, *A reverse Minkowski theorem* (*Annals of Mathematics* 199(1), 2024, DOI `10.4007/annals.2024.199.1.1`):
@@ -36,7 +53,7 @@ Lean 4 / Mathlib formalization of Martin Anthony, *How many Fourier levels deter
 
 ## Palomar Verification Package
 
-- `Challenge.lean` — standalone statement module for the 74 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + 16 on the approximation profile + 9 unconditional theorems discharging `ReverseMinkowskiHypothesis` + 10 threshold-degree lower-tail and upper-tail reduction theorems + 6 torus Fourier inversion and major-arc theorems + 10 minor-arc and unconditional $o(n/\log n)$ approximation-profile theorems).
+- `Challenge.lean` — standalone statement module for the 71 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + approximation-profile, unconditional Reverse Minkowski, threshold-degree, torus Fourier and minor-arc theorems, together with 11 hypothesis-audit declarations; 14 theorems that assume a hypothesis now refuted as stated were removed from the compared set and remain in the library).
 - `Solution.lean` — imports `Anthony2026` with zero `sorry` and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `comparator.json` and `formalization.yaml` — validated against `bimt-palomar-validation`.
 
