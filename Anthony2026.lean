@@ -16,3 +16,4 @@ public import Anthony2026.TorusFourier
 public import Anthony2026.MinorArc
 public import Anthony2026.HypothesisAudit
 public import Anthony2026.LinearRegime
+public import Anthony2026.ConstantFraction

@@ -846,33 +846,9 @@ theorem abs_eta_le_of_torusEnergy {n k : ℕ} {η : SubsetsLe n k → ℝ} (hη 
     |η S| ≤ (3 * (n : ℝ) + 3) ^ (k - S.1.card) *
       (2 : ℝ) ^ ((k : ℝ) - (n : ℝ) / 2) * Real.sqrt (torusEnergy η) := sorry
 
-theorem nearMinorArc_eq_empty_of_small {n k : ℕ}
-    (hsmall : (m_nd n k : ℝ) * (3 * (n : ℝ) + 3) ^ k *
-      (2 : ℝ) ^ ((k : ℝ) - (n : ℝ) / 2) *
-      Real.sqrt (max ((Real.log 2 / Real.pi ^ 2) * A_nd n k) 0) ≤ 1 / 2) :
-    nearMinorArc n k = ∅ := sorry
-
-theorem collisionProb_le_two_mul_rpow_of_log_regime {d : ℕ → ℕ}
-    (hd : Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0)) :
-    ∀ᶠ n : ℕ in atTop,
-      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n => SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) /
-        ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤ 2 * (2 : ℝ) ^ (-A_nd n (d n + 1)) := sorry
-
-theorem thm_approximationProfile_lower_unconditional_of_log_regime {d : ℕ → ℕ}
-    (hd : Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0))
-    {ε : ℝ} (hε : 0 < ε) :
-    whpF (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
-
 theorem thm_approximationProfile_lower_const_unconditional (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     whpF (fun n f => (1 - ε) * (A_nd n (d + 1) - A_nd n d) ≤
       Real.logb 2 (approximationProfile d f : ℝ)) := sorry
-
-theorem thm_normalizedProfile_lower_half_unconditional {d : ℕ → ℕ}
-    (hd : Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0))
-    {ε : ℝ} (hε : 0 < ε) :
-    whpF (fun n f => (1 - ε) * ((n : ℝ) / 2) ≤
-      Real.logb 2 (approximationProfile (d n) f : ℝ) / (Nat.choose n (d n + 1) : ℝ)) := sorry
 
 
 
@@ -919,30 +895,7 @@ theorem not_isLinearSubthresholdProfileSeq_nearThresholdSeq :
     ¬ IsLinearSubthresholdProfileSeq nearThresholdSeq := sorry
 
 
--- Unconditional linear-regime and constant-fraction profile lower bounds (Anthony2026/LinearRegime.lean)
-
-theorem nearMinorArc_eq_empty_of_energy_bound {n k : ℕ}
-    (hbound : 16 * (4 : ℝ) ^ k * (m_nd n k : ℝ) ^ 3 *
-      max ((Real.log 2 / Real.pi ^ 2) * A_nd n k) 0 < (2 : ℝ) ^ n) :
-    nearMinorArc n k = ∅ := sorry
-
-theorem isSubthresholdProfileSeq_of_linear_frac {d : ℕ → ℕ}
-    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 32) :
-    IsSubthresholdProfileSeq d := sorry
-
-theorem collisionProb_le_two_mul_rpow_of_linear_frac {d : ℕ → ℕ}
-    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 32) :
-    ∀ᶠ n : ℕ in atTop,
-      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n =>
-          SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) /
-        ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤
-        2 * (2 : ℝ) ^ (-A_nd n (d n + 1)) := sorry
-
-theorem thm_approximationProfile_lower_unconditional_of_linear_frac {d : ℕ → ℕ}
-    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 32)
-    {ε : ℝ} (hε : 0 < ε) :
-    whpF (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
+-- Unconditional linear-regime and constant-fraction bounds (LinearRegime.lean & ConstantFraction.lean)
 
 theorem thm_approximationProfile_lower_unconditional_of_linear_regime {d : ℕ → ℕ}
     (hd : IsLinearSubthresholdProfileSeq d)
@@ -955,5 +908,76 @@ theorem thm_normalizedProfile_lower_half_unconditional_of_linear_regime {d : ℕ
     {ε : ℝ} (hε : 0 < ε) :
     whpF (fun n f => (1 - ε) * ((n : ℝ) / 2) ≤
       Real.logb 2 (approximationProfile (d n) f : ℝ) / (Nat.choose n (d n + 1) : ℝ)) := sorry
+
+noncomputable def sumTwoPowCard (n k : ℕ) : ℝ :=
+  ∑ S : SubsetsLe n k, (2 : ℝ) ^ S.1.card
+
+def IsConstFracSubthresholdSeq (d : ℕ → ℕ) : Prop :=
+  ∃ c : ℝ, c < 1 / 2 ∧ ∀ᶠ n : ℕ in atTop, ((d n + 1 : ℕ) : ℝ) ≤ c * (n : ℝ)
+
+def initSubset (n k : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun i : Fin n => i.val < k + 1)
+
+noncomputable def nearMinorArcWitness (n k : ℕ) : SubsetsLe n k → ℝ :=
+  fun S => if S.1 ⊆ initSubset n k then
+    (-1 : ℝ) ^ (k - S.1.card) * (2 : ℝ) ^ ((S.1.card : ℤ) - (k + 1 : ℤ))
+  else 0
+
+def ConstFracNearMinorArcHypothesis : Prop :=
+  ∀ (d : ℕ → ℕ), IsConstFracSubthresholdSeq d → ∀ δ : ℝ, 0 < δ →
+    ∀ᶠ n : ℕ in atTop,
+      (∫ η in nearMinorArc n (d n + 1), torusKernel η) ≤
+        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
+
+theorem nearMinorArc_eq_empty_of_l2_bound {n k : ℕ}
+    (hbound : 4 * max ((sumTwoPowCard n k) ^ 2) ((4 : ℝ) ^ k * (m_nd n k : ℝ)) *
+      max ((Real.log 2 / Real.pi ^ 2) * A_nd n k) 0 < (2 : ℝ) ^ n) :
+    nearMinorArc n k = ∅ := sorry
+
+theorem collisionProb_le_two_mul_rpow_of_twentieth {d : ℕ → ℕ}
+    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 20) :
+    ∀ᶠ n : ℕ in atTop,
+      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n =>
+          SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) /
+        ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤
+        2 * (2 : ℝ) ^ (-A_nd n (d n + 1)) := sorry
+
+theorem thm_approximationProfile_lower_unconditional_of_twentieth {d : ℕ → ℕ}
+    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 20)
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) := sorry
+
+theorem torusEnergy_nearMinorArcWitness {n k : ℕ} (hk1 : 1 ≤ k) (hk : k + 1 ≤ n) :
+    torusEnergy (nearMinorArcWitness n k) = (2 : ℝ) ^ ((n : ℤ) - 2 * (k : ℤ) - 2) := sorry
+
+theorem nearMinorArc_nonempty_of_two_pow_lt {n k : ℕ} (hk1 : 1 ≤ k) (hk : k + 1 ≤ n)
+    (hlt : (2 : ℝ) ^ ((n : ℤ) - 2 * (k : ℤ) - 2) < (Real.log 2 / Real.pi ^ 2) * A_nd n k) :
+    (nearMinorArc n k).Nonempty := sorry
+
+theorem nearMinorArc_nonempty_of_fifth :
+    ∀ᶠ n : ℕ in atTop, (nearMinorArc n (n / 5)).Nonempty := sorry
+
+theorem isConstFracSubthresholdSeq_of_linear {d : ℕ → ℕ}
+    (hd : IsLinearSubthresholdProfileSeq d) :
+    IsConstFracSubthresholdSeq d := sorry
+
+theorem isSubthresholdProfileSeq_of_constFrac {d : ℕ → ℕ}
+    (hd : IsConstFracSubthresholdSeq d) :
+    IsSubthresholdProfileSeq d := sorry
+
+theorem not_isConstFracSubthresholdSeq_nearThresholdSeq :
+    ¬ IsConstFracSubthresholdSeq nearThresholdSeq := sorry
+
+theorem thm_approximationProfile_lower_of_constFracNearMinorArc
+    (hH : ConstFracNearMinorArcHypothesis)
+    {d : ℕ → ℕ} (hd : IsConstFracSubthresholdSeq d)
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) := sorry
 
 end Anthony2026

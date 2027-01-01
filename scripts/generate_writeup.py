@@ -245,7 +245,8 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
     {…}{{\ensuremath{\ldots}}}1
     {ö}{{"o}}1
     {⇒}{{$\Rightarrow$}}1
-    {↥}{{$\uparrow$}}1,
+    {↥}{{$\uparrow$}}1
+    {≈}{{\ensuremath{\approx}}}1,
   morecomment=[s][\color{commentcolor}]{/-}{-/},
   morecomment=[l][\itshape\color{commentcolor}]{--},
   showstringspaces=false,
@@ -278,7 +279,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 ABSTRACT = r"""\begin{abstract}
 We present a complete Lean~4 (v4.37.1) and Mathlib~\cite{Mathlib4} formalization of Martin Anthony's paper \emph{How many Fourier levels determine a random Boolean function?}~\cite{Anthony2026}, which establishes that a uniformly random Boolean function on $\{-1,1\}^n$ has Fourier determination degree $D_B(f) = \frac{n}{2} - (\frac{1}{2} + o(1))\sqrt{n \ln n}$ with probability tending to $1$ (Theorem~1), exhibits doubly exponential concentration about the lower median $q_n$ with $q_{n+1} - q_n \in \{0,1\}$ (Theorem~2), and proves the semistability determinant inequality for integer Boolean polynomial lattices $L_{n,k}$ (Theorem~A.1). Every theorem in the formalization is mechanically checked with zero \texttt{sorry} and uses only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); external deep results cited by Anthony---the Regev--Stephens-Davidowitz reverse Minkowski theorem~\cite{RegevStephensDavidowitz2017} and threshold-degree centrality~\cite{Anthony1995,AnthonyCentral2026}---are passed as explicit \texttt{Prop} hypotheses. No errors or counterexamples were found in Anthony's paper.
 
-Viewed through domain theory, the descending chain of degree-$d$ Chow equivalence classes $[f]_0 \supseteq [f]_1 \supseteq \cdots \supseteq [f]_n = \{f\}$ forms an information order whose maximal elements are singletons $\{f\}$ and whose stage of reaching maximality is precisely $D_B(f)$. Beyond the straight formalization of Anthony's results, this work contributes a formal-ball bridge connecting the Fourier determination degree to Chongyun Zhao and Xiaoquan Xu's theory of formal balls with discrete radii~\cite{ZhaoXu2026}, proved by establishing the finite-$n$ Chow ultrametric and formal-ball dictionary outright and transferring Zhao and Xu's dcpo, quasicontinuity, and Scott-topology results under explicit \texttt{Prop} hypotheses. We also identify the number of next-level Chow vectors within a Chow class with a local covering number, prove deterministic upper bounds for this approximation profile, and prove the subthreshold lower bound unconditionally, with no external hypothesis and independently of reverse Minkowski, whenever $d(n)+1 \le n/32$ eventually (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_linear\_frac})---and in particular for every linear-subthreshold sequence $d(n)/n \to 0$ (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_linear\_regime})---with probability tending to $1$, $\log_2 N_{d(n)}(f) \ge (1-\varepsilon)(A_{n,d(n)+1} - A_{n,d(n)})$. A subsequent audit shows that the lattice-theta hypotheses H2b and H3b, and the hypotheses H0, H1b, H2c, H3c and H4a stated over the original profile class, are refuted as stated; the original class admits near-threshold sequences on which the lower bound fails. Theorems assuming them are vacuously true and are kept as the record.
+Viewed through domain theory, the descending chain of degree-$d$ Chow equivalence classes $[f]_0 \supseteq [f]_1 \supseteq \cdots \supseteq [f]_n = \{f\}$ forms an information order whose maximal elements are singletons $\{f\}$ and whose stage of reaching maximality is precisely $D_B(f)$. Beyond the straight formalization of Anthony's results, this work contributes a formal-ball bridge connecting the Fourier determination degree to Chongyun Zhao and Xiaoquan Xu's theory of formal balls with discrete radii~\cite{ZhaoXu2026}, proved by establishing the finite-$n$ Chow ultrametric and formal-ball dictionary outright and transferring Zhao and Xu's dcpo, quasicontinuity, and Scott-topology results under explicit \texttt{Prop} hypotheses. We also identify the number of next-level Chow vectors within a Chow class with a local covering number, prove deterministic upper bounds for this approximation profile, and prove the subthreshold lower bound unconditionally, with no external hypothesis and independently of reverse Minkowski, whenever $d(n)+1 \le n/20$ eventually (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_twentieth})---and in particular for every linear-subthreshold sequence $d(n)/n \to 0$ (\texttt{thm\_approximationProfile\_lower\_unconditional\_of\_linear\_regime}), with the earlier logarithmic-regime bound as a corollary---with probability tending to $1$, $\log_2 N_{d(n)}(f) \ge (1-\varepsilon)(A_{n,d(n)+1} - A_{n,d(n)})$. We also construct an explicit witness showing that \texttt{nearMinorArc} is non-empty at $k = n/5$ (\texttt{nearMinorArc\_nonempty\_of\_fifth}), establishing a sharp barrier to emptiness arguments past $k/n \approx 0.17$, and formulate an audited leaf hypothesis \texttt{ConstFracNearMinorArcHypothesis} for the remaining constant-fraction range $n/20 < d(n)+1 < \ell_n$. A subsequent audit shows that the lattice-theta hypotheses H2b and H3b, and the hypotheses H0, H1b, H2c, H3c and H4a stated over the original profile class, are refuted as stated; the original class admits near-threshold sequences on which the lower bound fails. Theorems assuming them are vacuously true and are kept as the record.
 
 \medskip\noindent\textbf{Author contact notice.} Neither Martin Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or endorsed this formalization, and none of them was contacted.
 
@@ -292,7 +293,7 @@ Viewed through domain theory, the descending chain of degree-$d$ Chow equivalenc
 
 INTRO = r"""\section{Introduction}
 
-This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All sixteen library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Seventy-seven core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, approximation-profile, unconditional Reverse Minkowski, threshold-degree, torus Fourier, minor-arc and linear-regime theorems, and eleven hypothesis-audit declarations (with fourteen theorems assuming hypotheses refuted as stated retained in the library and omitted from comparison)---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
+This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All seventeen library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Seventy-nine core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, approximation-profile, unconditional Reverse Minkowski, threshold-degree, torus Fourier, minor-arc, linear-regime and constant-fraction theorems, and eleven hypothesis-audit declarations (with superseded log-regime/$n/32$ entries and fourteen theorems assuming hypotheses refuted as stated retained in the library and omitted from comparison)---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
 
 \subsection{Dependencies and explicit hypotheses}
 
@@ -585,7 +586,7 @@ To attack the minor-arc leaf \texttt{MinorArcIntegralHypothesis} (Node~H3c), \te
     parts.append(r"""
 \section{Hypothesis Audit and Tightened Profile Classes}
 
-\textbf{Headline.} For every sequence $d$ with $(d(n)+1)\log(n+2)/n \to 0$ and every $\varepsilon > 0$, with probability tending to $1$,
+\textbf{Logarithmic-regime corollary.} As a corollary of the stronger linear-regime and $n/20$ bounds below, for every sequence $d$ with $(d(n)+1)\log(n+2)/n \to 0$ and every $\varepsilon > 0$, with probability tending to $1$,
 \[
   \log_2 N_{d(n)}(f) \;\ge\; (1-\varepsilon)\bigl(A_{n,d(n)+1} - A_{n,d(n)}\bigr)
 \]
@@ -632,6 +633,29 @@ Only constant-fraction levels $n/32 < d(n)+1 < \ell_n$ below Anthony's threshold
 For $k/n \ge 0.18$, the degree-$(k+1)$ indicator $m(x) = \mathbf{1}_{x_1 = \cdots = x_{k+1} = 1}$ has degree-$\le k$ projection in \texttt{torusCube} with energy $2^{n-2k-2} < A_{n,k}$, so \texttt{nearMinorArc} is non-empty there; extending past that point requires an integral bound on \texttt{nearMinorArc} rather than emptiness.
 """)
     parts.append(render_listing("Anthony2026/LinearRegime.lean"))
+
+    parts.append(r"""\section{Constant-fraction regime, emptiness barrier, and audited leaf}
+\label{sec:constant-fraction}
+
+\texttt{Anthony2026/ConstantFraction.lean} pushes the unconditional constant-fraction bound from $n/32$ to $n/20$, formalizes a constructive barrier showing that emptiness of \texttt{nearMinorArc} fails past $k/n \approx 0.17$, and isolates an audited leaf hypothesis for the remaining constant-fraction range $n/20 < d(n)+1 < \ell_n$.
+
+\textbf{Direct $L^2$ clean-ball averaging ($n/20$).}
+Rather than passing through a Markov bad-set bound, averaging $\sum_{|S|\le k} b_S(x_0)^2 / 2^{|S|}$ directly over $x_0 \in \{-1,1\}^n$ and applying weighted Cauchy--Schwarz yields \texttt{nearMinorArc\_eq\_empty\_of\_l2\_bound}: \texttt{nearMinorArc n k} $= \emptyset$ whenever
+$4 \max((\sum_{|S|\le k} 2^{|S|})^2,\, 4^k m_{n,k}) \cdot \max((\log 2 / \pi^2) A_{n,k},\, 0) < 2^n$,
+saving a full factor of $m_{n,k}$. Combining this with exact binary-entropy binomial bounds ($m_{n,k} \le (n/k)^k (n/(n-k))^{n-k}$) yields:
+\begin{enumerate}
+  \item \texttt{collisionProb\_le\_two\_mul\_rpow\_of\_twentieth}: unconditionally $\Pr(C_{d(n)+1}(f) = C_{d(n)+1}(g)) \le 2 \cdot 2^{-A_{n,d(n)+1}}$ for every sequence with $d(n)+1 \le n/20$ eventually.
+  \item \texttt{thm\_approximationProfile\_lower\_unconditional\_of\_twentieth}: w.h.p.\ $\log_2 N_{d(n)}(f) \ge (1-\varepsilon)(A_{n,d(n)+1} - A_{n,d(n)})$ for every sequence with $d(n)+1 \le n/20$ eventually.
+\end{enumerate}
+
+\textbf{Constructive emptiness barrier ($n/5$).}
+The degree-$\le k$ projection \texttt{nearMinorArcWitness n k} of the degree-$(k+1)$ indicator $\mathbf{1}_{\{0,\dots,k\} \subseteq \mathrm{pos}(x)}$ lies in \texttt{minorArc n k} with exact energy $2^{n-2k-2}$ (\texttt{torusEnergy\_nearMinorArcWitness}). Whenever $2^{n-2k-2} < (\log 2 / \pi^2) A_{n,k}$, \texttt{nearMinorArc n k} is non-empty (\texttt{nearMinorArc\_nonempty\_of\_two\_pow\_lt}); using the maximum-term binomial lower bound \texttt{choose\_ge\_binaryEntropy\_pow}, this holds eventually at $k = n/5$ (\texttt{nearMinorArc\_nonempty\_of\_fifth}). Extending past $k/n \approx 0.17$ therefore requires an integral estimate on \texttt{nearMinorArc} rather than emptiness.
+
+\textbf{Audited constant-fraction leaf.}
+We define \texttt{IsConstFracSubthresholdSeq d} ($\exists c < 1/2$, eventually $d(n)+1 \le c\,n$), prove that it contains \texttt{IsLinearSubthresholdProfileSeq} (\texttt{isConstFracSubthresholdSeq\_of\_linear}), is contained in \texttt{IsSubthresholdProfileSeq} (\texttt{isSubthresholdProfileSeq\_of\_constFrac}), and excludes \texttt{nearThresholdSeq} (\texttt{not\_isConstFracSubthresholdSeq\_nearThresholdSeq}). The scoped leaf \texttt{ConstFracNearMinorArcHypothesis} posits $\int_{\mathrm{nearMinorArc}} \mathrm{torusKernel} \le 2^{-A_{n,d(n)+1} + \delta(A_{n,d(n)+1}-A_{n,d(n)})}$ for every \texttt{IsConstFracSubthresholdSeq} $d$ and $\delta > 0$, and implies the full approximation-profile lower bound (\texttt{thm\_approximationProfile\_lower\_of\_constFracNearMinorArc}).
+""")
+    parts.append(render_listing("Anthony2026/ConstantFraction.lean"))
+
 
 
 
