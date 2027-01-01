@@ -7,3 +7,4 @@ public import Anthony2026.ChowCounting
 public import Anthony2026.AsymptoticBounds
 public import Anthony2026.LatticeDeterminant
 public import Anthony2026.LatticeTheorem
+public import Anthony2026.RivalCounting

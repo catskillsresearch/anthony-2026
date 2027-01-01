@@ -18,7 +18,7 @@ This file completes Appendix A of Martin Anthony's paper
   `vanishChowLattice n d` (`thm_lattice_vanishChow`).
 -/
 
-public section
+@[expose] public section
 
 namespace Anthony2026
 
