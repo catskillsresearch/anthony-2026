@@ -1863,6 +1863,7 @@ def Lemma3BourgainKalaiHypothesis : Prop :=
     `1 ≤ j < 2^{n - 6 √(n log₂ n)}`. -/
 def PSZGenHammingWeightHypothesis : Prop :=
   ∀ᶠ n : ℕ in atTop, ∀ k ≤ n / 2, ∀ j : ℕ, 1 ≤ j →
+    j ≤ Module.finrank (ZMod 2) (rmCode n k) →
     (j : ℝ) < (2 : ℝ) ^ ((n : ℝ) - 6 * Real.sqrt ((n : ℝ) * Real.logb 2 (n : ℝ))) →
     (j : ℝ) * (n : ℝ) ^ ((18 : ℝ) / 5) ≤ (genHammingWeight (rmCode n k) j : ℝ)
 
@@ -2100,7 +2101,33 @@ theorem upperHalfCeil_of_lemma3_and_psz
             intro j hj
             obtain ⟨hj1, hjK⟩ := Finset.mem_Ico.mp hj
             have hjR : (j : ℝ) < R := lt_of_lt_of_le (by exact_mod_cast hjK) (Nat.floor_le (by positivity))
-            have hpsz := hPSZn k (by omega) j hj1 hjR
+            have hj_dim : j ≤ Module.finrank (ZMod 2) C := by
+              have hdimR : (2 : ℝ) ^ n / 3 ≤ (Module.finrank (ZMod 2) C : ℝ) := by
+                have : (Module.finrank (ZMod 2) C : ℝ) / (2 : ℝ) ^ n = 1 / 2 - g := by dsimp [g]; ring
+                have h1 : (1 / 3 : ℝ) ≤ (Module.finrank (ZMod 2) C : ℝ) / (2 : ℝ) ^ n := by linarith
+                rw [le_div_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ n)] at h1
+                linarith
+              have hR_le : R ≤ (2 : ℝ) ^ n / 3 := by
+                have hsq2 : (2 : ℝ) ≤ 6 * Real.sqrt ((n : ℝ) * Real.logb 2 (n : ℝ)) := by
+                  have h40 : (40 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn40
+                  have hlog2 : (1 : ℝ) ≤ Real.logb 2 (n : ℝ) := by
+                    rw [Real.le_logb_iff_rpow_le (by norm_num) (by positivity), Real.rpow_one]
+                    linarith
+                  have h40' : (4 : ℝ) ≤ (n : ℝ) * Real.logb 2 (n : ℝ) := by nlinarith
+                  have : (2 : ℝ) ≤ Real.sqrt ((n : ℝ) * Real.logb 2 (n : ℝ)) := by
+                    rw [Real.le_sqrt (by norm_num) (by positivity)]; linarith
+                  linarith
+                have h22 : (2 : ℝ) ^ ((n : ℝ) - 6 * Real.sqrt ((n : ℝ) * Real.logb 2 (n : ℝ))) ≤
+                    (2 : ℝ) ^ ((n : ℝ) - 2) :=
+                  Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+                have h2n2 : (2 : ℝ) ^ ((n : ℝ) - 2) = (2 : ℝ) ^ n / 4 := by
+                  rw [Real.rpow_sub (by norm_num : (0 : ℝ) < 2), Real.rpow_natCast]
+                  norm_num
+                linarith
+              have hj_lt_dim : (j : ℝ) < (Module.finrank (ZMod 2) C : ℝ) :=
+                lt_of_lt_of_le hjR (hR_le.trans hdimR)
+              exact_mod_cast hj_lt_dim.le
+            have hpsz := hPSZn k (by omega) j hj1 hj_dim hjR
             have hjpos : (0 : ℝ) < (j : ℝ) := by positivity
             have hn18 : (0 : ℝ) < (n : ℝ) ^ ((18 : ℝ) / 5) := by positivity
             rw [div_div]
