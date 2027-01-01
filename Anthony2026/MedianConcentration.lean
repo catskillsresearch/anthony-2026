@@ -330,7 +330,7 @@ lemma probLt_succ (n d : ℕ) : probLt n (d + 1) = probDet n d := by
   congr 2
   congr 1
   ext f
-  simp [Nat.lt_succ_iff, detDeg_le_iff]
+  simp [detDeg_le_iff]
 
 /-- Counting product formula for predicates on the two faces of `BoolFun (n + 1)`. -/
 lemma card_filter_faces {n : ℕ} (P : BoolFun n → BoolFun n → Prop) [∀ a b, Decidable (P a b)] :

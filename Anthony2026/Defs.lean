@@ -57,20 +57,20 @@ lemma sum_chi_dual_defs {n : ℕ} (x y : Cube n) :
     rw [Finset.prod_const_one, mul_one, chi, chi, ← Finset.prod_mul_distrib]
   rw [hprod]
   by_cases hxy : x = y
-  · rw [if_pos hxy, hxy]
+  · rw [ite_eq_left hxy, hxy]
     have h2 : ∀ i : Fin n, signReal (y i) * signReal (y i) + (1 : ℝ) = 2 := fun i => by
       cases y i
-      · rw [signReal, if_neg Bool.false_ne_true, neg_mul_neg, one_mul, one_add_one_eq_two]
-      · rw [signReal, if_pos rfl, one_mul, one_add_one_eq_two]
+      · rw [signReal, ite_eq_right Bool.false_ne_true, neg_mul_neg, one_mul, one_add_one_eq_two]
+      · rw [signReal, ite_eq_left rfl, one_mul, one_add_one_eq_two]
     rw [Finset.prod_congr rfl fun i _ => h2 i, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  · rw [if_neg hxy]
+  · rw [ite_eq_right hxy]
     obtain ⟨i, hi⟩ : ∃ i, x i ≠ y i := by
       by_contra h; exact hxy (funext fun i => by_contra fun hne => h ⟨i, hne⟩)
     refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
     cases hxi : x i <;> cases hyi : y i
     · exact absurd (hxi.trans hyi.symm) hi
-    · rw [signReal, signReal, if_neg Bool.false_ne_true, if_pos rfl, neg_one_mul, neg_add_cancel]
-    · rw [signReal, signReal, if_pos rfl, if_neg Bool.false_ne_true, one_mul, neg_add_cancel]
+    · rw [signReal, signReal, ite_eq_right Bool.false_ne_true, ite_eq_left rfl, neg_one_mul, neg_add_cancel]
+    · rw [signReal, signReal, ite_eq_left rfl, ite_eq_right Bool.false_ne_true, one_mul, neg_add_cancel]
     · exact absurd (hxi.trans hyi.symm) hi
 
 lemma fourier_inversion_defs {n : ℕ} (f : Cube n → ℝ) (x : Cube n) :
@@ -90,7 +90,7 @@ lemma fourier_inversion_defs {n : ℕ} (f : Cube n → ℝ) (x : Cube n) :
     calc ∑ y : Cube n, f y * ∑ S : Finset (Fin n), chi S y * chi S x
         = ∑ y : Cube n, if y = x then f y * (2 : ℝ) ^ n else 0 :=
           Finset.sum_congr rfl fun y _ => by rw [sum_chi_dual_defs, mul_ite, mul_zero]
-      _ = f x * (2 : ℝ) ^ n := by rw [Finset.sum_ite_eq' Finset.univ x (fun y => f y * (2 : ℝ) ^ n), if_pos (Finset.mem_univ x)]
+      _ = f x * (2 : ℝ) ^ n := by rw [Finset.sum_ite_eq' Finset.univ x (fun y => f y * (2 : ℝ) ^ n), ite_eq_left (Finset.mem_univ x)]
   rw [h2, ← mul_assoc, mul_comm ((2 : ℝ) ^ n)⁻¹, mul_assoc, inv_mul_cancel₀ (pow_ne_zero n two_ne_zero), mul_one]
 
 def chowCoeff {n : ℕ} (f : BoolFun n) (S : Finset (Fin n)) : ℤ :=
@@ -137,8 +137,8 @@ lemma exists_signRepresents_n {n : ℕ} (f : BoolFun n) :
     exact absurd ((Finset.card_le_univ S).trans_eq (Fintype.card_fin n)) (not_le_of_gt hS)
   · intro x; rw [boolVal, signReal]
     cases f x
-    · rw [if_neg Bool.false_ne_true, neg_mul_neg, one_mul]; exact zero_lt_one
-    · rw [if_pos rfl, one_mul]; exact zero_lt_one
+    · rw [ite_eq_right Bool.false_ne_true, neg_mul_neg, one_mul]; exact zero_lt_one
+    · rw [ite_eq_left rfl, one_mul]; exact zero_lt_one
 
 noncomputable def threshDeg {n : ℕ} (f : BoolFun n) : ℕ :=
   by classical exact Nat.find (⟨n, exists_signRepresents_n f⟩ : ∃ d, ∃ p, SignRepresents d p f)
@@ -302,8 +302,8 @@ lemma chowDist_symm {n : ℕ} (f g : BoolFun n) : chowDist f g = chowDist g f :=
     exact ⟨fun h => ⟨h.1, fun S hS => (h.2 S hS).symm⟩, fun h => ⟨h.1, fun S hS => (h.2 S hS).symm⟩⟩
   rw [chowDist, chowDist]
   by_cases h : f = g
-  · rw [if_pos h, if_pos h.symm]
-  · rw [if_neg h, if_neg (Ne.symm h), chowAgree, chowAgree, heq]
+  · rw [ite_eq_left h, ite_eq_left h.symm]
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), chowAgree, chowAgree, heq]
 
 lemma chowDist_triangle {n : ℕ} (f g h : BoolFun n) :
     chowDist f h ≤ chowDist f g + chowDist g h := by
@@ -311,7 +311,7 @@ lemma chowDist_triangle {n : ℕ} (f g h : BoolFun n) :
     rw [chowDist]; split_ifs
     · exact le_refl 0
     · exact zpow_nonneg zero_le_two _
-  have hself : ∀ u : BoolFun n, chowDist u u = 0 := fun u => by rw [chowDist, if_pos rfl]
+  have hself : ∀ u : BoolFun n, chowDist u u = 0 := fun u => by rw [chowDist, ite_eq_left rfl]
   by_cases hfh : f = h
   · rw [hfh, hself]; exact add_nonneg (hnn h g) (hnn g h)
   by_cases hfg : f = g
@@ -341,10 +341,10 @@ lemma chowDist_triangle {n : ℕ} (f g h : BoolFun n) :
     have hm_mem : m ∈ agreeLevels f h :=
       Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hmn),
         fun S hS => (hfg' S hS).trans (hgh' S hS)⟩
-    rw [← hmeq, chowAgree, dif_pos ⟨m, hm_mem⟩]
+    rw [← hmeq, chowAgree, dite_eq_left ⟨m, hm_mem⟩]
     exact Nat.cast_le.mpr (Finset.le_max' (agreeLevels f h) m hm_mem)
   have hmax : chowDist f h ≤ max (chowDist f g) (chowDist g h) := by
-    rw [chowDist, chowDist, chowDist, if_neg hfh, if_neg hfg, if_neg hgh]
+    rw [chowDist, chowDist, chowDist, ite_eq_right hfh, ite_eq_right hfg, ite_eq_right hgh]
     rcases le_total (chowAgree f g) (chowAgree g h) with hle | hle
     · rw [min_eq_left hle] at hmin
       exact (zpow_le_zpow_right₀ one_le_two (neg_le_neg hmin)).trans (le_max_left _ _)
