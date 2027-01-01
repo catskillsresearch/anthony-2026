@@ -217,6 +217,8 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
     {₁}{{\ensuremath{_{1}}}}1
     {₂}{{\ensuremath{_{2}}}}1
     {₃}{{\ensuremath{_{3}}}}1
+    {η}{{\ensuremath{\eta}}}1
+    {𝕜}{{\ensuremath{\mathbb{K}}}}1
     {⋃}{{\ensuremath{\bigcup}}}1
     {∀}{{\color{symbolcolor}\ensuremath{\forall}}}1
     {∃}{{\color{symbolcolor}\ensuremath{\exists}}}1
@@ -258,7 +260,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 ABSTRACT = r"""\begin{abstract}
 We present a complete Lean~4 (v4.37.1) and Mathlib~\cite{Mathlib4} formalization of Martin Anthony's paper \emph{How many Fourier levels determine a random Boolean function?}~\cite{Anthony2026}, which establishes that a uniformly random Boolean function on $\{-1,1\}^n$ has Fourier determination degree $D_B(f) = \frac{n}{2} - (\frac{1}{2} + o(1))\sqrt{n \ln n}$ with probability tending to $1$ (Theorem~1), exhibits doubly exponential concentration about the lower median $q_n$ with $q_{n+1} - q_n \in \{0,1\}$ (Theorem~2), and proves the semistability determinant inequality for integer Boolean polynomial lattices $L_{n,k}$ (Theorem~A.1). Every theorem in the formalization is mechanically checked with zero \texttt{sorry} and uses only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); external deep results cited by Anthony---the Regev--Stephens-Davidowitz reverse Minkowski theorem~\cite{RegevStephensDavidowitz2017} and threshold-degree centrality~\cite{Anthony1995,AnthonyCentral2026}---are passed as explicit \texttt{Prop} hypotheses. No errors or counterexamples were found in Anthony's paper.
 
-Viewed through domain theory, the descending chain of degree-$d$ Chow equivalence classes $[f]_0 \supseteq [f]_1 \supseteq \cdots \supseteq [f]_n = \{f\}$ forms an information order whose maximal elements are singletons $\{f\}$ and whose stage of reaching maximality is precisely $D_B(f)$. Beyond the straight formalization of Anthony's results, this work contributes a formal-ball bridge connecting the Fourier determination degree to Chongyun Zhao and Xiaoquan Xu's theory of formal balls with discrete radii~\cite{ZhaoXu2026}, proved by establishing the finite-$n$ Chow ultrametric and formal-ball dictionary outright and transferring Zhao and Xu's dcpo, quasicontinuity, and Scott-topology results under explicit \texttt{Prop} hypotheses. We also identify the number of next-level Chow vectors within a Chow class with a local covering number and pose, as a joint open question, how this approximation profile behaves for random Boolean functions.
+Viewed through domain theory, the descending chain of degree-$d$ Chow equivalence classes $[f]_0 \supseteq [f]_1 \supseteq \cdots \supseteq [f]_n = \{f\}$ forms an information order whose maximal elements are singletons $\{f\}$ and whose stage of reaching maximality is precisely $D_B(f)$. Beyond the straight formalization of Anthony's results, this work contributes a formal-ball bridge connecting the Fourier determination degree to Chongyun Zhao and Xiaoquan Xu's theory of formal balls with discrete radii~\cite{ZhaoXu2026}, proved by establishing the finite-$n$ Chow ultrametric and formal-ball dictionary outright and transferring Zhao and Xu's dcpo, quasicontinuity, and Scott-topology results under explicit \texttt{Prop} hypotheses. We also identify the number of next-level Chow vectors within a Chow class with a local covering number, prove deterministic upper bounds for this approximation profile, and reduce its subthreshold lower bound through a mechanically verified hypothesis tree to a single open lattice-theta / Chow-collision leaf.
 
 \medskip\noindent\textbf{Author contact notice.} Neither Martin Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or endorsed this formalization, and none of them was contacted.
 
@@ -272,7 +274,7 @@ Viewed through domain theory, the descending chain of degree-$d$ Chow equivalenc
 
 INTRO = r"""\section{Introduction}
 
-This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All nine library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Twenty-three core declarations---thirteen from Anthony~\cite{Anthony2026} and ten from the Zhao--Xu bridge---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
+This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All ten library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Thirty-three core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, and ten on the approximation profile---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
 
 \subsection{Dependencies and explicit hypotheses}
 
@@ -438,8 +440,59 @@ Both papers contribute essential ingredients to this question. Anthony~\cite{Ant
 
 This question is recorded in \texttt{Anthony2026/Bridge.lean} as the named proposition \texttt{ApproximationProfileQuestion}. Its three parts use the uniform probability \texttt{uniformBoolProb}. For every sequence of levels $0\leq d(n)\leq n$, the first asks whether $\log_2 N_{d(n)}(f)$ approaches a deterministic sequence, and the second whether it concentrates about its expectation; both use an error measured relative to $\binom n{d+1}(n+1)$. The third asks, for levels satisfying $d(n)/n\to\alpha$ with $0\leq\alpha<1$, whether the displayed normalization converges in probability to a constant depending only on $\alpha$, or whether the further normalization by $n+1$ does so. The extra factor is natural because Anthony's counts allow on the order of $2^{n/2}$ typical values for each Fourier coefficient. This proposition is stated only as a definition; neither it nor its negation is proved or assumed here.
 
+\medskip\noindent\textbf{Proved easy direction (deterministic upper bounds).}
+In \texttt{Anthony2026/ApproximationProfile.lean}, we prove outright that for every $n$, $d$, and $f \in \mathcal{B}_n$,
+\[
+  N_d(f) \;\le\; \min\bigl((2^n + 1)^{\binom{n}{d+1}},\, |[f]_d|\bigr)
+\]
+(\texttt{approximationProfile\_le\_min}, combining \texttt{approximationProfile\_le\_card\_chowClass} and \texttt{approximationProfile\_le\_range}). The range bound uses that each unnormalized level-$(d+1)$ Chow coefficient $c_S(g)$ lies in $[-2^n, 2^n]$ and satisfies the parity constraint $2 \mid (c_S(g) + 2^n)$. Using Anthony's congruence~(2.1) (\texttt{chow\_congruence}), we further prove for $d + 1 \le n$ the congruence refinement
+\[
+  N_d(f) \;\le\; \bigl(2^{n - d - 1} + 1\bigr)^{\binom{n}{d+1}}
+\]
+(\texttt{approximationProfile\_le\_congruence}), since fixing the degree-$\le d$ Chow vector fixes every level-$(d+1)$ coefficient modulo $2^{d+2}$.
+
+\medskip\noindent\textbf{Conditional hard direction and recursive hypothesis tree.}
+For the lower bound, we define the conditional collision probability inside $[f]_d$,
+\[
+  \mathrm{condCollisionProb}_d(f) \;=\; \frac{\sum_{g \in [f]_d} |[g]_{d+1}|}{|[f]_d|^2},
+\]
+and prove unconditionally the exact harmonic identity $N_d(f) = \sum_{g \in [f]_d} |[g]_{d+1}|^{-1}$ (\texttt{approximationProfile\_eq\_sum\_inv\_card}) and the Cauchy--Schwarz lower bound $N_d(f) \ge \mathrm{condCollisionProb}_d(f)^{-1}$ (\texttt{approximationProfile\_ge\_inv\_condCollisionProb}). Calling a sequence $d(n)$ a \emph{subthreshold profile sequence} (\texttt{IsSubthresholdProfileSeq}, proved to include every $d(n) = o(n)$ by \texttt{isSubthresholdProfileSeq\_of\_tendsto\_zero}) when $2(d(n)+1) < n$, $n/2 - (d(n)+1) \to \infty$, and $m_{n,d(n)} / (A_{n,d(n)+1} - A_{n,d(n)}) \to 0$, we apply recursive refinement to decompose the lower bound into a verified hypothesis tree (Table~\ref{tab:hyptree}):
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Node} & \textbf{Status} & \textbf{Lean declaration and role in the reduction} \\
+\midrule
+Target & Proved from H0 & \texttt{thm\_approximationProfile\_lower}: w.h.p.\ $\log_2 N_d(f) \ge (1-\varepsilon)(A_{n,d+1} - A_{n,d})$; implies \texttt{thm\_normalizedProfile\_lower} and \texttt{thm\_normalizedProfile\_lower\_half} ($\ge (1-\varepsilon)\frac{n}{2}$ for $d = o(n)$). \\
+H0 & Proved from H1a + H1b & \texttt{ConditionalAntiConcentrationHypothesis}: w.h.p.\ $\mathrm{condCollisionProb}_d(f) \le 2^{-(1-\varepsilon)(A_{n,d+1} - A_{n,d})}$, proved via \texttt{conditionalAntiConcentration\_of\_expectedRivals}. \\
+H1a & \textbf{Proved outright} & \texttt{typicalClass\_lower\_bound}: w.h.p.\ $|[f]_d| \ge 2^{2^n - A_{n,d} - \eta(A_{n,d+1} - A_{n,d})}$, proved directly from \texttt{prob\_small\_chowClass\_le} in Section~4. \\
+Markov & \textbf{Proved outright} & \texttt{prob\_condNextClassAvg\_gt\_le}: exact Law of Total Expectation (\texttt{avg\_condNextClassAvg\_eq}) plus Markov bound on $\mathrm{condNextClassAvg}_d(f)$. \\
+H1b & Proved from H2a + H2b & \texttt{SubthresholdExpectedRivalsHypothesis}: $1 + \mathbb{E}[|[f]_{d+1}| - 1] \le 2^{2^n - A_{n,d+1} + \delta(A_{n,d+1} - A_{n,d})}$, proved via \texttt{subthresholdExpectedRivals\_of\_latticeTheta}. \\
+H2a & \textbf{Proved outright} & \texttt{vanishChow\_semistable}: semistability of $\Lambda_{d+1}$ at scale $\Delta = 2^{A_{n,d+1}/(2^n - m_{n,d+1})}$, proved from Appendix~A (\texttt{thm\_lattice\_vanishChow}). \\
+H2b & \textbf{Open leaf} & \texttt{SubthresholdLatticeThetaHypothesis}: subthreshold counterpart to \texttt{ReverseMinkowskiHypothesis}, bounding $1 + \sum_{\phi \in F} 2^{-\|\phi\|_2^2} \le 2^{2^n - A + \delta s}$ for semistable $\Lambda$. \\
+H2c & \textbf{Open leaf ($\Leftrightarrow$ H1b)} & \texttt{ChowCollisionHypothesis}: equivalent probabilistic leaf (\texttt{subthresholdExpectedRivals\_iff\_chowCollision}), bounding $\Pr_{f,g}(\mathcal{C}_{d+1}(f) = \mathcal{C}_{d+1}(g)) \le 2^{-A_{n,d+1} + \delta \Delta A}$. \\
+\bottomrule
+\end{tabularx}
+\caption{Mechanically verified hypothesis tree for the approximation-profile lower bound.}
+\label{tab:hyptree}
+\end{table}
+
+\medskip\noindent\textbf{Honest remark on the $n/2$ scale.}
+When $d(n) = o(n)$, the increment $(A_{n,d+1} - A_{n,d}) / \binom{n}{d+1} = \frac{n}{2} - (d+1)$ is asymptotically $\frac{n}{2}$. This $\frac{n}{2}$ limit reflects the Gaussian $\sqrt{N} = 2^{n/2}$ fluctuation scale of individual Fourier coefficients of a random Boolean function rather than an intrinsic metric dimension in the sense of Zhao and Xu's Banach-space dimension recovery. Moreover, because $N_d(f)$ counts \emph{all} functions in $[f]_d$ rather than only typical ones, the deterministic upper bound $\log_2 N_d(f) / \binom{n}{d+1} \le n - d$ can strictly exceed $\frac{n}{2}$: for example, at $d = 0$, linear threshold functions have pairwise distinct degree-$1$ Chow vectors and already number $2^{(1-o(1))n^2}$, so $\log_2 N_0(f)/n$ reaches $(1-o(1))n$ rather than $n/2$.
+
 """)
     parts.append(render_listing("Anthony2026/Bridge.lean"))
+
+    parts.append(r"""\section{Upper bounds, conditional lower bounds, and hypothesis tree for the approximation profile}\label{sec:approxprofile}
+
+\emph{(AI-generated mathematical English translation of the Lean code.)}
+This module formalizes the deterministic upper bounds for $N_d(f)$ (the class-size cap, the range-and-parity bound $(2^n + 1)^{\binom{n}{d+1}}$, and the congruence refinement $(2^{n-d-1} + 1)^{\binom{n}{d+1}}$ from Anthony's Equation~(2.1)), the exact harmonic identity $N_d(f) = \sum_{g \in [f]_d} |[g]_{d+1}|^{-1}$, the Cauchy--Schwarz lower bound $N_d(f) \ge \mathrm{condCollisionProb}_d(f)^{-1}$, the exact Law of Total Expectation and Markov bound for the conditional next-level class size, the unconditional typical-class lower bound (Node~H1a, from \texttt{prob\_small\_chowClass\_le}), the semistability of $\Lambda_{d+1}$ (Node~H2a, from \texttt{thm\_lattice\_vanishChow}), and the complete recursive reduction from the target lower bounds down to the open lattice-theta leaf \texttt{SubthresholdLatticeThetaHypothesis} (Node~H2b) and its equivalent probabilistic collision-probability leaf \texttt{ChowCollisionHypothesis} (Node~H2c).
+
+""")
+    parts.append(render_listing("Anthony2026/ApproximationProfile.lean"))
 
     parts.append(r"""\bibliographystyle{plainnat}
 \bibliography{references}

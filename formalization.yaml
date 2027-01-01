@@ -9,13 +9,13 @@ project:
     a formal-ball bridge connecting Anthony's Fourier determination degree to
     Chongyun Zhao and Xiaoquan Xu, "Finite approximation and quasicontinuity of
     formal balls with discrete radii", arXiv:2612.40920v1 (2026). Compared results
-    (23): 13 core results from Anthony (2026) (generalized Chow theorem,
+    (33): 13 core results from Anthony (2026) (generalized Chow theorem,
     Proposition 2.1, lower bound of Theorem 1, Eq. 3.1, Lemma 3.1, Eq. 3.2,
     Theorem 1, Corollary 1.1, Theorem 2 squaring/median-step/upper-tail/lower-tail
-    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems
+    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems and 10 approximation-profile theorems
     (ultrametric inequality, closed-ball/Chow-class identity, isolation-index
     identity, covering-number identity, Theorem 1 in formal-ball language, and
-    conditional Zhao-Xu quasicontinuity transfer, and four results on the approximation profile: its identification as a local covering number, its endpoint, and Theorem 1 restated at that endpoint). All Solution proofs are
+    conditional Zhao-Xu quasicontinuity transfer, and four results on the approximation profile: its identification as a local covering number, its endpoint, and Theorem 1 restated at that endpoint; plus deterministic upper bounds, the Cauchy-Schwarz reduction, the unconditional typical-class lower bound H1a, the conditional hard-direction lower bounds, and the recursive hypothesis tree reducing H0 to H1b and down to the open leaves SubthresholdLatticeThetaHypothesis and ChowCollisionHypothesis). All Solution proofs are
     sorry-free and use only standard axioms (propext, Classical.choice, Quot.sound).
     External deep theorems (Regev-Stephens-Davidowitz reverse Minkowski theorem,
     Anthony 1995/2026 threshold-degree centrality, and Zhao-Xu quasicontinuity)
@@ -75,7 +75,7 @@ sources:
 status:
   scope: >-
     All main theorems of Anthony (2026) and the finite-n formal-ball bridge to
-    Zhao-Xu (2026) are formalized and compared across 23 declarations in
+    Zhao-Xu (2026) are formalized and compared across 33 declarations in
     comparator.json. No errors or counterexamples were found in Anthony (2026).
     Anthony2026/Bridge.lean also states ApproximationProfileQuestion, an open question
     about the approximation profile of a random Boolean function, as a named proposition
@@ -220,6 +220,66 @@ status:
       literature_dependencies: []
     - declaration: "Anthony2026.thm_A_approximationProfile"
       file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.approximationProfile_le_min"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.approximationProfile_le_congruence"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.approximationProfile_ge_inv_condCollisionProb"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.typicalClass_lower_bound"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_approximationProfile_lower"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_normalizedProfile_lower_half"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.conditionalAntiConcentration_of_expectedRivals"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.subthresholdExpectedRivals_of_latticeTheta"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_approximationProfile_lower_of_latticeTheta"
+      file: "Anthony2026/ApproximationProfile.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.subthresholdExpectedRivals_iff_chowCollision"
+      file: "Anthony2026/ApproximationProfile.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"

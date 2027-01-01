@@ -11,15 +11,15 @@ public import Mathlib.Topology.Order.ScottTopology
 /-!
 # Palomar Challenge: Formalization of Fourier levels to determine a random Boolean function
 
-Standalone statement module for the 23 compared theorems in `comparator.json`:
+Standalone statement module for the 33 compared theorems in `comparator.json`:
 - 13 core theorems from Martin Anthony, *"How many Fourier levels determine a random Boolean
   function?"*, arXiv:2612.47375v1 (2026);
-- 10 finite formal-ball bridge theorems connecting Anthony's Fourier determination degree to
+- 10 finite formal-ball bridge theorems and 10 approximation-profile results connecting Anthony's Fourier determination degree to
   Chongyun Zhao and Xiaoquan Xu, *"Finite approximation and quasicontinuity of formal balls
   with discrete radii"*, arXiv:2612.40920v1 (2026).
 
 All definitions and instances below are verbatim copies of those in `Anthony2026/` and are
-completely sorry-free. The only `sorry` terms are the 23 theorem proofs.
+completely sorry-free. The only `sorry` terms are the 33 theorem proofs.
 -/
 
 @[expose] public section
@@ -459,7 +459,56 @@ def approximationProfile {n : ℕ} (d : ℕ) (f : BoolFun n) : ℕ :=
     at every subsequent level `k`. -/
 noncomputable def profileEndpoint {n : ℕ} (f : BoolFun n) : ℕ :=
   sInf {d : ℕ | ∀ k : ℕ, d ≤ k → approximationProfile k f = 1}
-/-! ## 5. The 23 Compared Theorem Statements -/
+
+def isChangeFun {n : ℕ} (φ : IntFun n) : Prop :=
+  ∀ x : Cube n, φ x = -1 ∨ φ x = 0 ∨ φ x = 1
+
+noncomputable def uniformBoolProb (n : ℕ) (P : BoolFun n → Prop) : ℝ := by
+  classical
+  exact ((Finset.univ.filter P).card : ℝ) / (Fintype.card (BoolFun n) : ℝ)
+
+noncomputable def condCollisionProb {n : ℕ} (d : ℕ) (f : BoolFun n) : ℝ :=
+  (∑ g ∈ chowClass d f, ((chowClass (d + 1) g).card : ℝ)) / (((chowClass d f).card : ℝ) ^ 2)
+
+def IsSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
+  (∀ᶠ n in atTop, 2 * (d n + 1) < n) ∧
+  Tendsto (fun n : ℕ => (n : ℝ) / 2 - ((d n + 1 : ℕ) : ℝ)) atTop atTop ∧
+  Tendsto (fun n : ℕ => (m_nd n (d n) : ℝ) / (A_nd n (d n + 1) - A_nd n (d n))) atTop (nhds 0)
+
+def ConditionalAntiConcentrationHypothesis : Prop :=
+  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ ε : ℝ, 0 < ε →
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      condCollisionProb (d n) f ≤
+        (2 : ℝ) ^ (-(1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)))))
+      atTop (nhds 1)
+
+def SubthresholdExpectedRivalsHypothesis : Prop :=
+  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
+    ∀ᶠ n : ℕ in atTop,
+      1 + expectedRivals n (d n + 1) ≤
+        (2 : ℝ) ^ ((2 : ℝ) ^ n - A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
+
+def SubthresholdLatticeThetaHypothesis : Prop :=
+  ∀ (Λ : ∀ n : ℕ, Submodule ℤ (IntFun n)) (A s : ℕ → ℝ) (m : ℕ → ℕ)
+    (F : ∀ n : ℕ, Finset (IntFun n)),
+    (∀ᶠ n in atTop, m n < 2 ^ n ∧ 0 < s n) →
+    Tendsto (fun n : ℕ => (m n : ℝ) / s n) atTop (nhds 0) →
+    (∀ᶠ n in atTop, ∀ P : Submodule ℤ (IntFun n), P ≤ Λ n → 0 < latticeRank P →
+      ((2 : ℝ) ^ (A n / ((2 ^ n - m n : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P) →
+    (∀ᶠ n in atTop, ∀ φ ∈ F n, isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ Λ n) →
+    ∀ δ : ℝ, 0 < δ →
+      ∀ᶠ n : ℕ in atTop,
+        1 + ∑ φ ∈ F n, (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
+          (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
+
+def ChowCollisionHypothesis : Prop :=
+  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
+    ∀ᶠ n : ℕ in atTop,
+      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n =>
+          SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) / ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤
+        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
+
+/-! ## 5. The 33 Compared Theorem Statements -/
 
 -- Anthony (2026): 13 core results
 
@@ -576,5 +625,57 @@ theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ}
             Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
+
+-- Approximation profile upper/lower bounds and hypothesis tree: 10 results
+
+theorem approximationProfile_le_min {n : ℕ} (d : ℕ) (f : BoolFun n) :
+    approximationProfile d f ≤ min ((2 ^ n + 1) ^ (Nat.choose n (d + 1))) (chowClass d f).card := sorry
+
+theorem approximationProfile_le_congruence {n d : ℕ} (hd : d + 1 ≤ n) (f : BoolFun n) :
+    approximationProfile d f ≤ (2 ^ (n - d - 1) + 1) ^ (Nat.choose n (d + 1)) := sorry
+
+theorem approximationProfile_ge_inv_condCollisionProb {n : ℕ} (d : ℕ) (f : BoolFun n) :
+    (condCollisionProb d f)⁻¹ ≤ (approximationProfile d f : ℝ) := sorry
+
+theorem typicalClass_lower_bound {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d)
+    {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (2 : ℝ) ^ ((2 : ℝ) ^ n - A_nd n (d n) - η * (A_nd n (d n + 1) - A_nd n (d n))) ≤
+        ((chowClass (d n) f).card : ℝ)))
+      atTop (nhds 1) := sorry
+
+theorem thm_approximationProfile_lower (hH0 : ConditionalAntiConcentrationHypothesis)
+    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) := sorry
+
+theorem thm_normalizedProfile_lower_half (hH0 : ConditionalAntiConcentrationHypothesis)
+    {d : ℕ → ℕ} (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0))
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * ((n : ℝ) / 2) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ) / (Nat.choose n (d n + 1) : ℝ)))
+      atTop (nhds 1) := sorry
+
+theorem conditionalAntiConcentration_of_expectedRivals
+    (hH1b : SubthresholdExpectedRivalsHypothesis) :
+    ConditionalAntiConcentrationHypothesis := sorry
+
+theorem subthresholdExpectedRivals_of_latticeTheta
+    (hTheta : SubthresholdLatticeThetaHypothesis) :
+    SubthresholdExpectedRivalsHypothesis := sorry
+
+theorem thm_approximationProfile_lower_of_latticeTheta
+    (hTheta : SubthresholdLatticeThetaHypothesis)
+    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) := sorry
+
+theorem subthresholdExpectedRivals_iff_chowCollision :
+    SubthresholdExpectedRivalsHypothesis ↔ ChowCollisionHypothesis := sorry
 
 end Anthony2026

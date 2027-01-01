@@ -24,7 +24,17 @@
     "Anthony2026.approximationProfile_covering",
     "Anthony2026.approximationProfile_endpoint",
     "Anthony2026.profile_eventually_one_iff",
-    "Anthony2026.thm_A_approximationProfile"
+    "Anthony2026.thm_A_approximationProfile",
+    "Anthony2026.approximationProfile_le_min",
+    "Anthony2026.approximationProfile_le_congruence",
+    "Anthony2026.approximationProfile_ge_inv_condCollisionProb",
+    "Anthony2026.typicalClass_lower_bound",
+    "Anthony2026.thm_approximationProfile_lower",
+    "Anthony2026.thm_normalizedProfile_lower_half",
+    "Anthony2026.conditionalAntiConcentration_of_expectedRivals",
+    "Anthony2026.subthresholdExpectedRivals_of_latticeTheta",
+    "Anthony2026.thm_approximationProfile_lower_of_latticeTheta",
+    "Anthony2026.subthresholdExpectedRivals_iff_chowCollision"
   ],
   "definition_names": [],
   "permitted_axioms": [
