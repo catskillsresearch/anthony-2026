@@ -967,4 +967,18 @@ theorem cor_gap_of_lowDegreeShellDecay (hL : LowDegreeShellDecayHypothesis)
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
 
+
+theorem lowDegreeShellDecay_unconditional : LowDegreeShellDecayHypothesis := sorry
+
+theorem thresholdDegreeUpperHalfCeil_unconditional : ThresholdDegreeUpperHalfCeilHypothesis := sorry
+
+theorem thresholdDegreeCentral_unconditional : ThresholdDegreeCentralHypothesis := sorry
+
+theorem cor_gap_fully_unconditional {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
 end Anthony2026

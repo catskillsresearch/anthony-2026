@@ -75,7 +75,11 @@
     "Anthony2026.friedgut_kalai_biased",
     "Anthony2026.orbit_generalized_influence_le",
     "Anthony2026.upperHalfCeil_of_lowDegreeShellDecay",
-    "Anthony2026.cor_gap_of_lowDegreeShellDecay"
+    "Anthony2026.cor_gap_of_lowDegreeShellDecay",
+    "Anthony2026.lowDegreeShellDecay_unconditional",
+    "Anthony2026.thresholdDegreeUpperHalfCeil_unconditional",
+    "Anthony2026.thresholdDegreeCentral_unconditional",
+    "Anthony2026.cor_gap_fully_unconditional"
   ],
   "definition_names": [],
   "permitted_axioms": [
