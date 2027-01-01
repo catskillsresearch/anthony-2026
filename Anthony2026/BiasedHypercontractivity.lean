@@ -308,31 +308,10 @@ theorem cor_gap_of_wreathBourgainKalai (hW : WreathBourgainKalaiHypothesis) {ε 
 
 /-! ## Section 2: `u`-Biased Fourier Analysis and `(2, 4)` Bonami–Beckner Hypercontractivity -/
 
-/-- The `u`-biased product weight on `Finset Λ`. -/
-def biasedWeight {Λ : Type*} [Fintype Λ] (u : ℝ) (U : Finset Λ) : ℝ :=
-  u ^ U.card * (1 - u) ^ (Fintype.card Λ - U.card)
 
 lemma biasedWeight_nonneg {Λ : Type*} [Fintype Λ] {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1)
     (U : Finset Λ) : 0 ≤ biasedWeight u U := by
   unfold biasedWeight; exact mul_nonneg (pow_nonneg hu0 _) (pow_nonneg (by linarith) _)
-
-/-- The `u`-biased expectation `E_u[f]` on `Finset Λ`. -/
-def biasedExpect (Λ : Type*) [Fintype Λ] (u : ℝ) (f : Finset Λ → ℝ) : ℝ :=
-  ∑ U : Finset Λ, biasedWeight u U * f U
-
-/-- Single-coordinate `u`-biased orthonormal character `φ_u`:
-    `√((1 - u) / u)` if `i ∈ U`, `-√(u / (1 - u))` if `i ∉ U`. -/
-def biasedCoordChar (u : ℝ) (b : Bool) : ℝ :=
-  if b then Real.sqrt ((1 - u) / u) else -Real.sqrt (u / (1 - u))
-
-/-- `u`-biased Walsh character `χ_S^{(u)}(U) = ∏_{i ∈ S} φ_u(i ∈ U)`. -/
-def biasedChar {Λ : Type*} [DecidableEq Λ] (u : ℝ) (S U : Finset Λ) : ℝ :=
-  ∏ i ∈ S, biasedCoordChar u (decide (i ∈ U))
-
-/-- `u`-biased Fourier coefficient `f̂^{(u)}(S) = E_u[f · χ_S^{(u)}]`. -/
-def biasedFourier (Λ : Type*) [Fintype Λ] [DecidableEq Λ] (u : ℝ) (f : Finset Λ → ℝ)
-    (S : Finset Λ) : ℝ :=
-  biasedExpect Λ u (fun U => f U * biasedChar u S U)
 
 /-- `u`-biased noise operator `(T_ρ^{(u)} f)(U) = ∑_S ρ^{|S|} f̂^{(u)}(S) χ_S^{(u)}(U)`. -/
 def biasedNoiseOp (Λ : Type*) [Fintype Λ] [DecidableEq Λ] (u ρ : ℝ) (f : Finset Λ → ℝ)

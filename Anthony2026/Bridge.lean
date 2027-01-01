@@ -52,15 +52,6 @@ open Finset BigOperators Real Filter
 
 /-! ## 1. The finite-n Chow ultrametric -/
 
-/-- The set of degrees `d ≤ n` at which `f` and `g` have identical degree-`≤ d` Chow vectors. -/
-def agreeLevels {n : ℕ} (f g : BoolFun n) : Finset ℕ :=
-  (Finset.range (n + 1)).filter (fun d => ∀ S : Finset (Fin n), S.card ≤ d → chowCoeff f S = chowCoeff g S)
-
-/-- The Chow agreement index `a(f, g) ∈ {-1, 0, …, n}`: the largest `d ≤ n` such that
-    `f` and `g` agree on all Chow coefficients of degree `≤ d`, or `-1` if they differ at degree 0. -/
-def chowAgree {n : ℕ} (f g : BoolFun n) : ℤ :=
-  if h : (agreeLevels f g).Nonempty then ((agreeLevels f g).max' h : ℤ) else -1
-
 lemma chowAgree_ge_neg_one {n : ℕ} (f g : BoolFun n) : -1 ≤ chowAgree f g := by
   unfold chowAgree
   split_ifs with h
@@ -158,9 +149,6 @@ lemma chowAgree_ultrametric {n : ℕ} (f g h : BoolFun n) :
       (chowAgree_ge_iff hm_le_n).mp (hm_eq ▸ min_le_right _ _)
     exact ((Finset.mem_filter.mp hfg).2 S hS).trans ((Finset.mem_filter.mp hgh).2 S hS)
 
-/-- The Chow ultrametric on `BoolFun n`: `δ(f, g) = 0` if `f = g`, else `2^(-a(f, g))`. -/
-noncomputable def chowDist {n : ℕ} (f g : BoolFun n) : ℝ :=
-  if f = g then 0 else (2 : ℝ) ^ (-chowAgree f g)
 
 lemma chowDist_self {n : ℕ} (f : BoolFun n) : chowDist f f = 0 := by
   simp [chowDist]
@@ -181,12 +169,6 @@ lemma chowDist_eq_zero {n : ℕ} (f g : BoolFun n) : chowDist f g = 0 ↔ f = g 
       linarith
     · intro heq; exact absurd heq h
 
-lemma chowDist_symm {n : ℕ} (f g : BoolFun n) : chowDist f g = chowDist g f := by
-  unfold chowDist
-  by_cases h : f = g
-  · subst h; simp
-  · have h' : g ≠ f := Ne.symm h
-    simp [h, h', chowAgree_symm]
 
 /-- **Ultrametric inequality** for `chowDist`: `δ(f, h) ≤ max (δ(f, g)) (δ(g, h))`. -/
 theorem chowDist_ultrametric {n : ℕ} (f g h : BoolFun n) :
@@ -209,12 +191,6 @@ theorem chowDist_ultrametric {n : ℕ} (f g h : BoolFun n) :
     apply le_trans _ (le_max_right _ _)
     exact zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega)
 
-lemma chowDist_triangle {n : ℕ} (f g h : BoolFun n) :
-    chowDist f h ≤ chowDist f g + chowDist g h := by
-  calc chowDist f h ≤ max (chowDist f g) (chowDist g h) := chowDist_ultrametric f g h
-    _ ≤ chowDist f g + chowDist g h :=
-      max_le (le_add_of_nonneg_right (chowDist_nonneg g h))
-        (le_add_of_nonneg_left (chowDist_nonneg f g))
 
 /-- **Dictionary item (3)**: Closed balls of radius `2^(-d)` under `chowDist` are precisely
     the degree-`d` Chow equivalence classes `chowClass d f`. -/
@@ -237,26 +213,6 @@ theorem closedBall_eq_chowClass {n : ℕ} (f : BoolFun n) {d : ℕ} (hd : d ≤ 
       have := (chowAgree_ge_iff hd).mpr hg
       omega
 
-/-- Wrapper type equipping `BoolFun n` with the Chow ultrametric `MetricSpace` structure. -/
-@[ext]
-structure ChowSpace (n : ℕ) where
-  val : BoolFun n
-deriving DecidableEq
-
-instance (n : ℕ) : Fintype (ChowSpace n) :=
-  Fintype.ofEquiv (BoolFun n)
-    { toFun := ChowSpace.mk
-      invFun := ChowSpace.val
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
-noncomputable instance (n : ℕ) : MetricSpace (ChowSpace n) where
-  dist x y := chowDist x.val y.val
-  dist_self x := chowDist_self x.val
-  dist_comm x y := chowDist_symm x.val y.val
-  dist_triangle x y z := chowDist_triangle x.val y.val z.val
-  eq_of_dist_eq_zero {x y} h := ChowSpace.ext ((chowDist_eq_zero x.val y.val).mp h)
-
 /-- `ChowSpace n` is finite, hence complete as a metric space. -/
 instance (n : ℕ) : CompleteSpace (ChowSpace n) :=
   Metric.complete_of_cauchySeq_tendsto fun u hu => by
@@ -274,28 +230,6 @@ instance (n : ℕ) : CompleteSpace (ChowSpace n) :=
     linarith
 
 /-! ## 2. Formal-ball poset B_S(X) with discrete radii (Zhao–Xu) -/
-
-/-- The formal-ball poset `B_S(X) = X × S` over a metric space `X` with radius set `S ⊆ ℝ`,
-    ordered by `(x, r) ≤ (y, s) ↔ dist x y ≤ r - s`. -/
-@[ext]
-structure FormalBall (X : Type*) (S : Set ℝ) where
-  center : X
-  radius : S
-
-instance {X : Type*} [MetricSpace X] {S : Set ℝ} : PartialOrder (FormalBall X S) where
-  le a b := dist a.center b.center ≤ (a.radius : ℝ) - (b.radius : ℝ)
-  le_refl a := by simp
-  le_trans a b c hab hbc := by
-    calc dist a.center c.center
-        ≤ dist a.center b.center + dist b.center c.center := dist_triangle _ _ _
-      _ ≤ ((a.radius : ℝ) - (b.radius : ℝ)) + ((b.radius : ℝ) - (c.radius : ℝ)) := add_le_add hab hbc
-      _ = (a.radius : ℝ) - (c.radius : ℝ) := by ring
-  le_antisymm a b hab hba := by
-    have hnn : 0 ≤ dist a.center b.center := dist_nonneg
-    have hsym : dist b.center a.center = dist a.center b.center := dist_comm _ _
-    have hr : (a.radius : ℝ) = (b.radius : ℝ) := by linarith
-    have hd : dist a.center b.center = 0 := by linarith
-    exact FormalBall.ext (eq_of_dist_eq_zero hd) (Subtype.ext hr)
 
 /-- Maximal elements of `B_S(X)` are precisely the zero-radius formal balls `(x, 0)`. -/
 theorem isMax_iff_radius_eq_zero {X : Type*} [MetricSpace X] {S : Set ℝ}
@@ -320,10 +254,6 @@ theorem isMax_iff_radius_eq_zero {X : Type*} [MetricSpace X] {S : Set ℝ}
     have hEq : b = c := FormalBall.ext (eq_of_dist_eq_zero hd0) (Subtype.ext (by linarith))
     rw [hEq]
 
-/-- The shadow of a formal ball `b` on the maximal elements `{(y, 0) | y ∈ X}`. -/
-def maxShadow {X : Type*} [MetricSpace X] {S : Set ℝ} (h0 : (0 : ℝ) ∈ S)
-    (b : FormalBall X S) : Set X :=
-  {y : X | b ≤ ⟨y, ⟨0, h0⟩⟩}
 
 /-- The maximal-element shadow of `(x, r)` is the closed metric ball `Metric.closedBall x r`. -/
 theorem maxShadow_eq_closedBall {X : Type*} [MetricSpace X] {S : Set ℝ}
@@ -336,26 +266,11 @@ theorem maxShadow_eq_closedBall {X : Type*} [MetricSpace X] {S : Set ℝ}
 
 /-! ## 3. Finite-n Chow formal-ball dictionary -/
 
-/-- The discrete radius set `S_n = {0} ∪ {2^(-d) | 0 ≤ d ≤ n}` for `ChowSpace n`. -/
-noncomputable def chowRadii (n : ℕ) : Set ℝ :=
-  {0} ∪ Set.range (fun d : Fin (n + 1) => (2 : ℝ) ^ (-(d.1 : ℤ)))
-
-lemma zero_mem_chowRadii (n : ℕ) : (0 : ℝ) ∈ chowRadii n :=
-  Or.inl rfl
-
-lemma pow_neg_mem_chowRadii {n d : ℕ} (hd : d ≤ n) :
-    (2 : ℝ) ^ (-(d : ℤ)) ∈ chowRadii n :=
-  Or.inr ⟨⟨d, Nat.lt_succ_of_le hd⟩, rfl⟩
-
 lemma chowRadii_nonneg (n : ℕ) : ∀ r ∈ chowRadii n, (0 : ℝ) ≤ r := by
   rintro r (rfl | ⟨d, rfl⟩)
   · exact le_refl _
   · positivity
 
-/-- The formal ball `(f, 2^(-d))` in `B_{S_n}(ChowSpace n)`. -/
-noncomputable def chowBall {n : ℕ} (f : BoolFun n) (d : ℕ) (hd : d ≤ n) :
-    FormalBall (ChowSpace n) (chowRadii n) :=
-  ⟨⟨f⟩, ⟨(2 : ℝ) ^ (-(d : ℤ)), pow_neg_mem_chowRadii hd⟩⟩
 
 /-- **Dictionary item (4)**: The maximal-element shadow of `(f, 2^(-d))` is the Chow class `[f]_d`. -/
 theorem maxShadow_chowBall {n : ℕ} (f : BoolFun n) {d : ℕ} (hd : d ≤ n) :
@@ -389,10 +304,6 @@ theorem isDeterminedAt_iff_maxShadow_singleton {n : ℕ} (f : BoolFun n) {d : �
       simpa [ChowSpace.ext_iff] using this
     rw [heq, Finset.card_singleton]
 
-/-- The formal-ball isolation index of `f`: the least `d ≤ n` such that `(f, 2^(-d))`
-    has singleton maximal-element shadow `{f}`. -/
-noncomputable def ballIsolationIndex {n : ℕ} (f : BoolFun n) : ℕ :=
-  sInf {d : ℕ | ∃ hd : d ≤ n, maxShadow (zero_mem_chowRadii n) (chowBall f d hd) = {⟨f⟩}}
 
 /-- **Dictionary item (5b)**: `detDeg f = ballIsolationIndex f`. -/
 theorem detDeg_eq_ballIsolationIndex {n : ℕ} (f : BoolFun n) :
@@ -410,18 +321,6 @@ theorem detDeg_eq_ballIsolationIndex {n : ℕ} (f : BoolFun n) :
     exact detDeg_le_iff.mpr ((isDeterminedAt_iff_maxShadow_singleton f hd).mpr hsh)
   · exact Nat.sInf_le ⟨detDeg_le_n f,
       (isDeterminedAt_iff_maxShadow_singleton f (detDeg_le_n f)).mp (detDeg_spec f)⟩
-
-/-- **Dictionary item (6)**: The number of distinct degree-`d` Chow equivalence classes equals
-    the number of distinct closed balls of radius `2^(-d)` in `ChowSpace n`, and equals the
-    minimal cardinality of a cover of `ChowSpace n` by closed balls of radius `2^(-d)`. -/
-noncomputable def chowBallCount (n d : ℕ) : ℕ := by
-  classical
-  exact ((Finset.univ : Finset (ChowSpace n)).image
-    (fun x => Metric.closedBall x ((2 : ℝ) ^ (-(d : ℤ))))).card
-
-noncomputable def chowClassCount (n d : ℕ) : ℕ := by
-  classical
-  exact ((Finset.univ : Finset (BoolFun n)).image (fun f => chowClass d f)).card
 
 theorem chowBallCount_eq_chowClassCount {n d : ℕ} (hd : d ≤ n) :
     chowBallCount n d = chowClassCount n d := by
@@ -492,38 +391,6 @@ theorem thm_A_formalBall (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 
 
 /-! ## 4. Zhao–Xu domain-theoretic setup and conditional transfer theorems -/
 
-/-- A poset is a *dcpo* (directed-complete partial order) if every nonempty directed subset
-    has a least upper bound. -/
-def IsDcpo (P : Type*) [PartialOrder P] : Prop :=
-  ∀ D : Set P, D.Nonempty → DirectedOn (· ≤ ·) D → ∃ s : P, IsLUB D s
-
-/-- Finite-set way-below relation `F ≪ x` in a poset `P`: every nonempty directed set whose
-    supremum dominates `x` meets the upper set `↑F`. -/
-def FinWayBelow {P : Type*} [PartialOrder P] (F : Finset P) (x : P) : Prop :=
-  ∀ (D : Set P) (s : P), D.Nonempty → DirectedOn (· ≤ ·) D → IsLUB D s → x ≤ s →
-    ∃ d ∈ D, ∃ y ∈ F, y ≤ d
-
-/-- A dcpo is *quasicontinuous* (Gierz–Hofmann–Keimel–Lawson–Mislove–Scott; Zhao–Xu) if for
-    every `x`, the family of nonempty finite sets `F ≪ x` is directed in the Smyth order
-    and separates `x` from every `y` with `¬ x ≤ y`. -/
-def IsQuasicontinuousDcpo (P : Type*) [PartialOrder P] : Prop :=
-  IsDcpo P ∧
-  ∀ x : P,
-    (∃ F : Finset P, F.Nonempty ∧ FinWayBelow F x) ∧
-    (∀ F₁ F₂ : Finset P, F₁.Nonempty → F₂.Nonempty → FinWayBelow F₁ x → FinWayBelow F₂ x →
-      ∃ F₃ : Finset P, F₃.Nonempty ∧ FinWayBelow F₃ x ∧
-        ∀ z ∈ F₃, (∃ a ∈ F₁, a ≤ z) ∧ (∃ b ∈ F₂, b ≤ z)) ∧
-    (∀ y : P, ¬ x ≤ y → ∃ F : Finset P, F.Nonempty ∧ FinWayBelow F x ∧ ∀ z ∈ F, ¬ z ≤ y)
-
-/-- A discrete radius set `S ⊆ [0, ∞)` containing `0`, where every positive radius is isolated in `S`. -/
-def IsAdmissibleRadiusSet (S : Set ℝ) : Prop :=
-  (0 : ℝ) ∈ S ∧ (∀ r ∈ S, (0 : ℝ) ≤ r) ∧
-  ∀ r ∈ S, r ≠ 0 → ∃ ε > 0, ∀ s ∈ S, s ≠ r → ε ≤ |s - r|
-
-/-- Compactness of admissible spheres `{y ∈ X | dist x y = r}` for positive `r ∈ S` (Zhao–Xu). -/
-def AdmissibleSpheresCompact (X : Type*) [MetricSpace X] (S : Set ℝ) : Prop :=
-  ∀ (x : X) (r : ℝ), r ∈ S → 0 < r → IsCompact {y : X | dist x y = r}
-
 /-- Explicit hypothesis for Zhao–Xu's dcpo characterization of `B_S(X)` (arXiv:2612.40920v1):
     if `X` is a complete metric space and `S` is an admissible discrete radius set,
     then `FormalBall X S` is a dcpo. -/
@@ -531,13 +398,6 @@ def ZhaoXuDcpoHypothesis : Prop :=
   ∀ (X : Type) [MetricSpace X] [CompleteSpace X] (S : Set ℝ),
     IsAdmissibleRadiusSet S → IsDcpo (FormalBall X S)
 
-/-- Explicit hypothesis for Zhao–Xu's quasicontinuity theorem (arXiv:2612.40920v1):
-    if `X` is a complete metric space, `S` is an admissible discrete radius set, and every
-    admissible sphere is compact, then `FormalBall X S` is a quasicontinuous dcpo. -/
-def ZhaoXuQuasicontinuousHypothesis : Prop :=
-  ∀ (X : Type) [MetricSpace X] [CompleteSpace X] (S : Set ℝ),
-    IsAdmissibleRadiusSet S → AdmissibleSpheresCompact X S →
-    IsQuasicontinuousDcpo (FormalBall X S)
 
 /-- Explicit hypothesis for Zhao–Xu's Scott-topology consequence (arXiv:2612.40920v1):
     under the same hypotheses, `FormalBall X S` equipped with Mathlib's Scott topology
@@ -629,20 +489,6 @@ theorem chowFormalBall_isDcpo_direct (n : ℕ) :
     fun u hu => hu hmD⟩⟩
 
 /-! ## 4. The approximation profile and a joint open question -/
-
-/-- The degree-`d` Chow vector of `f`: its Chow coefficients on subsets of size at most `d`. -/
-def chowVector {n : ℕ} (d : ℕ) (f : BoolFun n) : {S : Finset (Fin n) // S.card ≤ d} → ℤ :=
-  fun S => chowCoeff f S.1
-
-/-- The approximation profile `N_d(f)`: the number of distinct degree-`(d+1)` Chow vectors
-    among the functions `g ∈ [f]_d`. -/
-def approximationProfile {n : ℕ} (d : ℕ) (f : BoolFun n) : ℕ :=
-  ((chowClass d f).image (chowVector (d + 1))).card
-
-/-- The endpoint of the approximation profile: the least level from which `N_k(f) = 1`
-    at every subsequent level `k`. -/
-noncomputable def profileEndpoint {n : ℕ} (f : BoolFun n) : ℕ :=
-  sInf {d : ℕ | ∀ k : ℕ, d ≤ k → approximationProfile k f = 1}
 
 lemma chowVector_eq_iff {n d : ℕ} {f g : BoolFun n} :
     chowVector d f = chowVector d g ↔ SameChowUpTo d f g := by
@@ -827,10 +673,6 @@ theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ}
       atTop (nhds 1) := by
   simpa only [profileEndpoint_eq_detDeg] using thm_A hRM hε
 
-/-- The uniform probability of an event for a Boolean function on `n` variables. -/
-noncomputable def uniformBoolProb (n : ℕ) (P : BoolFun n → Prop) : ℝ := by
-  classical
-  exact ((Finset.univ.filter P).card : ℝ) / (Fintype.card (BoolFun n) : ℝ)
 
 /-- **Open question.** Let `f` be a uniformly random Boolean function on `n` variables and
 consider the logarithmic approximation profile `log₂ N_d(f)` across levels `0 ≤ d ≤ n`.

@@ -708,31 +708,6 @@ theorem shell_fourier_mass_ge_half_var {c : ℝ} (hc : 0 < c) :
 
 /-! ## Section 3: Group-Free Shell-Decay Leaf and Audit -/
 
-/-- **Smallest isolated Bourgain–Kalai symmetry-amplification leaf** (group-free,
-    monotonicity-free, derivative-free): for every Boolean event `P` with bounded variance
-    `μ ∈ [1/4, 3/4]`, `u ∈ [1/4, 3/4]`, total influence `I_u[P] ≤ (c/4) n ln n · μ(1 - μ)`,
-    and all `⌊√n⌋`-order truncated generalized influences bounded by `exp(-(1/5) n ln n) μ(1 - μ)`,
-    strictly less than half the variance lies in the degree shell `n/16 < |T| ≤ ⌊c n ln n⌋`. -/
-def LowDegreeShellDecayHypothesis : Prop :=
-  ∃ c : ℝ, 0 < c ∧
-    ∀ᶠ n : ℕ in atTop,
-      ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ],
-        ∀ u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4),
-          ∀ (P : Finset Λ → Prop),
-            let μ := finErasureProb Λ P u
-            let ind : Finset Λ → ℝ := fun U => letI := Classical.decPred P; if P U then 1 else 0
-            μ ∈ Set.Icc (1 / 4 : ℝ) (3 / 4) →
-            (∑ T : Finset Λ, (T.card : ℝ) * (biasedFourier Λ u ind T) ^ 2) ≤
-              (c / 4) * (n : ℝ) * Real.log (n : ℝ) * (μ * (1 - μ)) →
-            (∀ S : Finset Λ, S.card = Nat.sqrt n →
-              (∑ T ∈ Finset.univ.filter (fun T : Finset Λ =>
-                  S ⊆ T ∧ T.card ≤ Nat.floor (c * (n : ℝ) * Real.log (n : ℝ))),
-                (biasedFourier Λ u ind T) ^ 2) ≤
-                Real.exp (-(1 / 5 : ℝ) * (n : ℝ) * Real.log (n : ℝ)) * (μ * (1 - μ))) →
-            (∑ T ∈ Finset.univ.filter (fun T : Finset Λ =>
-                n / 16 < T.card ∧ T.card ≤ Nat.floor (c * (n : ℝ) * Real.log (n : ℝ))),
-              (biasedFourier Λ u ind T) ^ 2) <
-              (1 / 2 : ℝ) * (μ * (1 - μ))
 
 /-- **Audit / non-vacuity of `LowDegreeShellDecayHypothesis`**: for every `c > 0`, eventually in `n`,
     there exists an explicit Boolean event (the 1-coordinate dictator on `Fin 2` at `u = 1/2`)

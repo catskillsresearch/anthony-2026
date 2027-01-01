@@ -28,24 +28,6 @@ namespace Anthony2026
 
 open scoped BigOperators Matrix
 
-/-- Integer-valued functions on the Boolean cube `Cube n`. -/
-abbrev IntFun (n : ℕ) := Cube n → ℤ
-
-/-- Real-valued functions on the Boolean cube `Cube n`. -/
-abbrev RealFun (n : ℕ) := Cube n → ℝ
-
-/-- Canonical embedding of `IntFun n` into `RealFun n`. -/
-def intToReal (n : ℕ) : IntFun n →ₗ[ℤ] RealFun n where
-  toFun v x := (v x : ℝ)
-  map_add' u v := by funext x; simp
-  map_smul' c v := by funext x; simp
-
-/-- Standard Euclidean inner product on `RealFun n`. -/
-def dotR {n : ℕ} (u v : RealFun n) : ℝ := ∑ x : Cube n, u x * v x
-
-/-- Squared Euclidean norm on `RealFun n`. -/
-def normSqR {n : ℕ} (u : RealFun n) : ℝ := dotR u u
-
 lemma dotR_comm {n : ℕ} (u v : RealFun n) : dotR u v = dotR v u := by
   unfold dotR; apply Finset.sum_congr rfl; intro x _; ring
 
@@ -79,9 +61,6 @@ lemma normSqR_eq_zero_iff {n : ℕ} (u : RealFun n) : normSqR u = 0 ↔ u = 0 :=
     exact mul_self_eq_zero.mp h0
   · rintro rfl; simp
 
-/-- Gram matrix of a family of vectors in `RealFun n`. -/
-def gramMatrix {n : ℕ} {ι : Type*} (b : ι → RealFun n) : Matrix ι ι ℝ :=
-  Matrix.of (fun i j => dotR (b i) (b j))
 
 lemma gramMatrix_isHermitian {n : ℕ} {ι : Type*} (b : ι → RealFun n) :
     (gramMatrix b).IsHermitian := by
@@ -146,15 +125,6 @@ lemma gramMatrix_det_change_of_basis {n : ℕ} {ι : Type*} [Fintype ι] [Decida
     (gramMatrix (fun i => ∑ j : ι, M i j • b j)).det = (M.det) ^ 2 * (gramMatrix b).det := by
   rw [gramMatrix_change_of_basis, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
   ring
-
-/-- Every submodule of `IntFun n` is a free finitely generated `ℤ`-module. -/
-instance instModuleFiniteSubmoduleIntFun (n : ℕ) (P : Submodule ℤ (IntFun n)) :
-    Module.Finite ℤ P :=
-  Module.Finite.of_injective P.subtype Subtype.val_injective
-
-instance instModuleFreeSubmoduleIntFun (n : ℕ) (P : Submodule ℤ (IntFun n)) :
-    Module.Free ℤ P :=
-  Module.free_of_finite_type_torsion_free'
 
 /-- A `ℤ`-linearly independent family in `IntFun n` remains `ℝ`-linearly independent in `RealFun n`. -/
 lemma linearIndependent_intToReal {n : ℕ} {ι : Type*} [Fintype ι]
@@ -251,16 +221,6 @@ lemma linearIndependent_intToReal {n : ℕ} {ι : Type*} [Fintype ι]
     exact hdetR_ne (Matrix.exists_mulVec_eq_zero_iff.mp ⟨c, hne, hGc⟩)
   intro i
   exact congrFun hc0 i
-
-/-- The rank of a sublattice `P ≤ IntFun n`. -/
-noncomputable def latticeRank {n : ℕ} (P : Submodule ℤ (IntFun n)) : ℕ :=
-  Module.finrank ℤ P
-
-/-- Basis-independent Euclidean determinant of a sublattice `P ≤ IntFun n`:
-the square root of the Gram determinant of any `ℤ`-basis of `P`. -/
-noncomputable def latticeDet {n : ℕ} (P : Submodule ℤ (IntFun n)) : ℝ :=
-  let b := Module.Free.chooseBasis ℤ P
-  Real.sqrt (gramMatrix (fun i => intToReal n (b i : IntFun n))).det
 
 /-- `latticeDet P` can be computed from ANY finite `ℤ`-basis of `P`. -/
 theorem latticeDet_eq_of_basis {n : ℕ} {P : Submodule ℤ (IntFun n)} {ι : Type*}

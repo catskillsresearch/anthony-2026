@@ -83,15 +83,6 @@ theorem not_subthresholdLargeWeightTailHypothesis : ¬ SubthresholdLargeWeightTa
 
 /-! ## Near-threshold sequences in the original profile class -/
 
-/-- The offset `√n · log log n`. -/
-noncomputable def nearGap (n : ℕ) : ℝ :=
-  Real.sqrt (n : ℝ) * Real.log (Real.log (n : ℝ))
-
-/-- A near-threshold level `d(n) = ⌊n/2 - √n · log log n⌋ - 1`, which lies above Anthony's
-    threshold `ℓ_n` for large `n`. -/
-noncomputable def nearThresholdSeq (n : ℕ) : ℕ :=
-  Nat.floor ((n : ℝ) / 2 - nearGap n) - 1
-
 lemma tendsto_loglog_atTop :
     Tendsto (fun n : ℕ => Real.log (Real.log (n : ℝ))) atTop atTop :=
   Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
@@ -649,18 +640,6 @@ theorem not_nearIntegerMinorArcHypothesis : ¬ NearIntegerMinorArcHypothesis :=
   fun h => not_minorArcIntegralHypothesis (minorArc_of_nearMinorArc h)
 
 /-! ## Tightened profile classes -/
-
-/-- *Logarithmic subthreshold profile sequences*: `(d(n) + 1) · log (n + 2) / n → 0`.
-    This is exactly the regime in which the approximation-profile lower bound is proved
-    unconditionally in `Anthony2026/MinorArc.lean`. -/
-def IsLogSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
-  Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0)
-
-/-- *Linear subthreshold profile sequences*: subthreshold profile sequences with `d(n) / n → 0`.
-    Every such sequence satisfies `d(n) ≤ n / 4` eventually, hence lies below Anthony's
-    threshold `ℓ_n ∼ n/2 - (1/2) √(n ln n)`. -/
-def IsLinearSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
-  IsSubthresholdProfileSeq d ∧ Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)
 
 theorem isLinearSubthresholdProfileSeq_of_tendsto_zero {d : ℕ → ℕ}
     (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :

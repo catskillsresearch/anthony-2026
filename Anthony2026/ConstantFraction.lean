@@ -39,9 +39,6 @@ open Finset BigOperators Real Filter MeasureTheory
 
 /-! ## Section 1: Direct `L²` Clean-Ball Averaging and Tighter Emptiness -/
 
-/-- Weighted subset sum `∑_{|S| ≤ k} 2^{|S|}`. -/
-noncomputable def sumTwoPowCard (n k : ℕ) : ℝ :=
-  ∑ S : SubsetsLe n k, (2 : ℝ) ^ S.1.card
 
 lemma sumTwoPowCard_eq_sum_choose (n k : ℕ) :
     sumTwoPowCard n k = ∑ j ∈ Finset.range (k + 1), (2 : ℝ) ^ j * (Nat.choose n j : ℝ) := by
@@ -422,11 +419,6 @@ lemma sumTwoPowCard_le_binaryEntropy_pow {n k : ℕ} (hk1 : 1 ≤ k) (h2k : 2 * 
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hjk) (Nat.cast_nonneg _)
   exact hle.trans (mul_le_mul_of_nonneg_left (m_nd_le_binaryEntropy_pow hk1 h2k) (by positivity))
 
-/-- Constant-fraction subthreshold sequence class: `∃ c < 1/2`, eventually `d(n) + 1 ≤ c · n`.
-    Contains `IsLinearSubthresholdProfileSeq`, is contained in `IsSubthresholdProfileSeq`,
-    and excludes near-threshold sequences such as `nearThresholdSeq`. -/
-def IsConstFracSubthresholdSeq (d : ℕ → ℕ) : Prop :=
-  ∃ c : ℝ, c < 1 / 2 ∧ ∀ᶠ n : ℕ in atTop, ((d n + 1 : ℕ) : ℝ) ≤ c * (n : ℝ)
 
 theorem isConstFracSubthresholdSeq_of_linear {d : ℕ → ℕ}
     (hd : IsLinearSubthresholdProfileSeq d) :
@@ -729,9 +721,6 @@ theorem thm_approximationProfile_lower_unconditional_of_twentieth {d : ℕ → �
 
 /-! ## Section 3: Constructive Emptiness Barrier for `nearMinorArc` -/
 
-/-- The initial `(k + 1)`-element subset `{0, 1, ..., k} ⊆ Fin n`. -/
-def initSubset (n k : ℕ) : Finset (Fin n) :=
-  Finset.univ.filter (fun i : Fin n => i.val < k + 1)
 
 lemma card_initSubset {n k : ℕ} (hk : k + 1 ≤ n) : (initSubset n k).card = k + 1 := by
   have hbij : (initSubset n k).card = (Finset.range (k + 1)).card := by
@@ -743,12 +732,6 @@ lemma card_initSubset {n k : ℕ} (hk : k + 1 ≤ n) : (initSubset n k).card = k
       exact ⟨⟨j, lt_of_lt_of_le hjlt hk⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hjlt⟩, rfl⟩
   rw [hbij, Finset.card_range]
 
-/-- Degree-`≤ k` projection of the degree-`(k + 1)` indicator `1_{initSubset n k ⊆ pos(x)}`:
-    `η_S = (-1)^{k - |S|} · 2^{|S| - (k + 1)}` for `S ⊆ initSubset n k` (with `|S| ≤ k`), else `0`. -/
-noncomputable def nearMinorArcWitness (n k : ℕ) : SubsetsLe n k → ℝ :=
-  fun S => if S.1 ⊆ initSubset n k then
-    (-1 : ℝ) ^ (k - S.1.card) * (2 : ℝ) ^ ((S.1.card : ℤ) - (k + 1 : ℤ))
-  else 0
 
 /-- Expansion of `chi K x = ∏_{i ∈ K} signReal (x i)` in the indicator basis:
     `chi K x = ∑_{S ⊆ K} (-1)^{|K| - |S|} · 2^{|S|} · 1_{S ⊆ pos(x)}`. -/
@@ -1168,18 +1151,6 @@ theorem nearMinorArc_nonempty_of_fifth :
 
 /-! ## Section 4: Audited Scoped Leaf for the Remaining Constant-Fraction Range -/
 
-/-- **Scoped constant-fraction near-minor-arc hypothesis** (audited against prior refutations):
-    for every constant-fraction subthreshold sequence `d` (`∃ c < 1/2`, eventually `d(n)+1 ≤ c n`)
-    and every `δ > 0`, eventually
-    `∫_{nearMinorArc n (d n + 1)} torusKernel η ≤ 2^{-A_{n, d(n)+1} + δ · (A_{n, d(n)+1} - A_{n, d(n)})}`.
-
-    Already proved unconditionally for `c ≤ 1/20` (with integral `= 0`); excludes `nearThresholdSeq`
-    (`not_isConstFracSubthresholdSeq_nearThresholdSeq`) and all arbitrary-lattice counterexamples. -/
-def ConstFracNearMinorArcHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsConstFracSubthresholdSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      (∫ η in nearMinorArc n (d n + 1), torusKernel η) ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- Under `ConstFracNearMinorArcHypothesis`, the full approximation-profile lower bound holds
     for every constant-fraction subthreshold sequence `d`. -/

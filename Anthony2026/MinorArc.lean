@@ -43,8 +43,6 @@ open Finset BigOperators Real Filter MeasureTheory
 
 /-! ## Section 1: Distance to `ℤ` and the Unconditional Far Minor-Arc Bound -/
 
-/-- Distance from a real number `y` to the nearest integer: `|y - round y|`. -/
-noncomputable def distZ (y : ℝ) : ℝ := |y - (round y : ℝ)|
 
 lemma distZ_nonneg (y : ℝ) : 0 ≤ distZ y := abs_nonneg _
 
@@ -122,10 +120,6 @@ lemma cos_sq_pi_le_exp_distZ (y : ℝ) :
   have hle := cos_sq_pi_le_exp (abs_sub_round y)
   simpa [distZ, sq_abs] using hle
 
-/-- Total squared distance to `ℤ` across the Boolean cube:
-    `torusEnergy η = ∑_{x ∈ Cube n} distZ(ψ_η(x))²`. -/
-noncomputable def torusEnergy {n k : ℕ} (η : SubsetsLe n k → ℝ) : ℝ :=
-  ∑ x : Cube n, (distZ (torusPhase η x)) ^ 2
 
 lemma torusEnergy_nonneg {n k : ℕ} (η : SubsetsLe n k → ℝ) : 0 ≤ torusEnergy η :=
   Finset.sum_nonneg (fun _ _ => sq_nonneg _)
@@ -148,14 +142,6 @@ lemma torusKernel_le_exp_energy {n k : ℕ} (η : SubsetsLe n k → ℝ) :
       exact mul_le_mul (cos_sq_pi_le_exp_distZ _) ih
         (Finset.prod_nonneg (fun _ _ => sq_nonneg _)) (Real.exp_pos _).le
   exact hprod Finset.univ
-
-/-- Far minor arc: points of `minorArc n k` with `torusEnergy η ≥ (log 2 / π²) · A_{n, k}`. -/
-noncomputable def farMinorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  {η ∈ minorArc n k | (Real.log 2 / Real.pi ^ 2) * A_nd n k ≤ torusEnergy η}
-
-/-- Near-integer minor arc: points of `minorArc n k` with `torusEnergy η < (log 2 / π²) · A_{n, k}`. -/
-noncomputable def nearMinorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  minorArc n k \ farMinorArc n k
 
 lemma measurable_distZ : Measurable distZ := by
   have hround : Measurable (fun y : ℝ => (round y : ℝ)) := by
@@ -1367,17 +1353,6 @@ theorem thm_normalizedProfile_lower_half_unconditional {d : ℕ → ℕ}
 
 /-! ## Section 4: Strictly Smaller Open Leaf (Node H4a) for the Remaining `n / log n ≲ d(n) = o(n)` Gap -/
 
-/-- **Node H4a (Near-integer minor-arc open leaf)**: for any subthreshold profile sequence `d`
-    and any `δ > 0`, eventually
-    `∫_{η ∈ nearMinorArc n (d n + 1)} torusKernel η ≤ 2^{-A_{n, d+1} + δ (A_{n, d+1} - A_{n, d})}`.
-    By `nearMinorArc_eq_empty_of_small`, this holds unconditionally (with integral `0`)
-    whenever `(d(n) + 1) log(n + 2) / n → 0`; only the narrow regime `n / log n ≲ d(n) = o(n)`
-    remains open. -/
-def NearIntegerMinorArcHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      ∫ η in nearMinorArc n (d n + 1), torusKernel η ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- **Reduction H4a → H3c (PROVED)**: `NearIntegerMinorArcHypothesis` implies
     `MinorArcIntegralHypothesis` (combining `farMinorArc_integral_le` with

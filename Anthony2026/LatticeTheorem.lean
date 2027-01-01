@@ -436,16 +436,6 @@ lemma avgWeight_antitone {n : ℕ} (P : Submodule ℤ (IntFun n)) {i j : ℕ}
 
 /-! ## 3. Degree-bounded lattice L_{n, k} and Theorem A.1 -/
 
-/-- The lattice `L_{n, k}` of integer-valued functions on `Cube n` of Fourier degree at most `k`. -/
-def degLeLattice (n k : ℕ) : Submodule ℤ (IntFun n) where
-  carrier := {v | ∀ S : Finset (Fin n), k < S.card → ∑ x : Cube n, v x * chiZ S x = 0}
-  zero_mem' := fun _ _ => by simp
-  add_mem' := fun {u v} hu hv S hS => by
-    simp_rw [Pi.add_apply, add_mul, Finset.sum_add_distrib]
-    rw [hu S hS, hv S hS, add_zero]
-  smul_mem' := fun c {v} hv S hS => by
-    simp_rw [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-    rw [hv S hS, mul_zero]
 
 private lemma chiZ_snoc_liftSet {n : ℕ} (T : Finset (Fin n)) (x : Cube n) (b : Bool) :
     chiZ (liftSet T) (Fin.snoc x b) = chiZ T x := by
@@ -764,17 +754,6 @@ theorem thm_lattice {n k : ℕ} (hk : k ≤ n) {P : Submodule ℤ (IntFun n)}
 
 /-! ## 4. Sign-flip isometry to the vanishing-Chow lattice Λ_d -/
 
-/-- The lattice `Λ_d` of integer-valued functions on `Cube n` whose Fourier coefficients
-    of degree at most `d` vanish. -/
-def vanishChowLattice (n d : ℕ) : Submodule ℤ (IntFun n) where
-  carrier := {v | ∀ S : Finset (Fin n), S.card ≤ d → ∑ x : Cube n, v x * chiZ S x = 0}
-  zero_mem' := fun _ _ => by simp
-  add_mem' := fun {u v} hu hv S hS => by
-    simp_rw [Pi.add_apply, add_mul, Finset.sum_add_distrib]
-    rw [hu S hS, hv S hS, add_zero]
-  smul_mem' := fun c {v} hv S hS => by
-    simp_rw [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-    rw [hv S hS, mul_zero]
 
 /-- The sign-flip involution `(flipSign v) x = χ_{[n]}(x) * v x` on `IntFun n`. -/
 def flipSign (n : ℕ) : IntFun n ≃ₗ[ℤ] IntFun n where

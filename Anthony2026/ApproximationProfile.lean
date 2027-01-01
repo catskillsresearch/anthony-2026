@@ -375,11 +375,6 @@ theorem approximationProfile_eq_sum_inv_card {n : ℕ} (d : ℕ) (f : BoolFun n)
 noncomputable def condNextClassAvg {n : ℕ} (d : ℕ) (f : BoolFun n) : ℝ :=
   (∑ g ∈ chowClass d f, ((chowClass (d + 1) g).card : ℝ)) / ((chowClass d f).card : ℝ)
 
-/-- Conditional collision probability of the level-`(d+1)` Chow vector inside `[f]_d`:
-    the probability that two independent uniform draws `g₁, g₂ ∈ [f]_d` share the same
-    degree-`(d+1)` Chow vector. -/
-noncomputable def condCollisionProb {n : ℕ} (d : ℕ) (f : BoolFun n) : ℝ :=
-  (∑ g ∈ chowClass d f, ((chowClass (d + 1) g).card : ℝ)) / (((chowClass d f).card : ℝ) ^ 2)
 
 lemma condCollisionProb_eq_div {n : ℕ} (d : ℕ) (f : BoolFun n) :
     condCollisionProb d f = condNextClassAvg d f / ((chowClass d f).card : ℝ) := by
@@ -557,13 +552,6 @@ lemma tendsto_log_add_two_div_n :
   have hpos : (n : ℝ) + 2 ≠ 0 := by positivity
   field_simp [hpos]
 
-/-- A sequence of Fourier levels `d(n)` is a *subthreshold profile sequence* if eventually
-    `2 (d(n) + 1) < n`, `n / 2 - (d(n) + 1) → ∞`, and
-    `m_{n, d(n)} / (A_{n, d(n)+1} - A_{n, d(n)}) → 0`. -/
-def IsSubthresholdProfileSeq (d : ℕ → ℕ) : Prop :=
-  (∀ᶠ n in atTop, 2 * (d n + 1) < n) ∧
-  Tendsto (fun n : ℕ => (n : ℝ) / 2 - ((d n + 1 : ℕ) : ℝ)) atTop atTop ∧
-  Tendsto (fun n : ℕ => (m_nd n (d n) : ℝ) / (A_nd n (d n + 1) - A_nd n (d n))) atTop (nhds 0)
 
 /-- Any sequence `d(n) = o(n)` is a subthreshold profile sequence (in particular any constant `d`). -/
 theorem isSubthresholdProfileSeq_of_tendsto_zero {d : ℕ → ℕ}
@@ -828,16 +816,6 @@ theorem typicalClass_lower_bound {d : ℕ → ℕ} (hd : IsSubthresholdProfileSe
 
 /-! ## 4. Hard direction and recursive hypothesis tree -/
 
-/-- **Node H0 (Level 1 open hypothesis — conditional anti-concentration)**:
-    For every subthreshold profile sequence `d` and every `ε > 0`, the conditional collision
-    probability of the level-`(d+1)` Chow vector inside `[f]_d` is w.h.p. at most
-    `2^{-(1 - ε)(A_{n, d+1} - A_{n, d})}`. -/
-def ConditionalAntiConcentrationHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ ε : ℝ, 0 < ε →
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      condCollisionProb (d n) f ≤
-        (2 : ℝ) ^ (-(1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)))))
-      atTop (nhds 1)
 
 /-- **Hard direction (proved from H0)**:
     Under `ConditionalAntiConcentrationHypothesis`, for every subthreshold profile sequence `d`
@@ -957,14 +935,6 @@ theorem thm_normalizedProfile_lower_half (hH0 : ConditionalAntiConcentrationHypo
       exact iff_true_intro (hneg.trans hnonneg)
     rw [hall, Finset.card_univ, div_self (Nat.cast_ne_zero.mpr (Fintype.card_pos (α := BoolFun n)).ne')]
 
-/-- **Node H1b (Level 2 open hypothesis — subthreshold expected rivals)**:
-    For every subthreshold profile sequence `d` and every `δ > 0`, eventually
-    `1 + expectedRivals n (d n + 1) ≤ 2^{2^n - A_{n, d n + 1} + δ (A_{n, d n + 1} - A_{n, d n})}`. -/
-def SubthresholdExpectedRivalsHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      1 + expectedRivals n (d n + 1) ≤
-        (2 : ℝ) ^ ((2 : ℝ) ^ n - A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- **Recursive refinement step 1 (PROVED)**:
     `SubthresholdExpectedRivalsHypothesis` (H1b) + proved `typicalClass_lower_bound` (H1a)
@@ -1082,24 +1052,6 @@ theorem vanishChow_semistable {n k : ℕ} (hk : k < n) :
         Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hmul
     _ = latticeDet P := Real.rpow_logb (by positivity) (by norm_num) (latticeDet_pos P)
 
-/-- **Node H2b (Level 3 open leaf — subthreshold lattice theta bound)**:
-    Subthreshold counterpart to `ReverseMinkowskiHypothesis`. For any sequence of semistable
-    integer sublattices `Λ_n ≤ IntFun n` at scales `Δ_n = 2^{A_n / (2^n - m_n)}` and finite
-    sets `F_n` of nonzero `{-1, 0, 1}`-valued change functions in `Λ_n`, if `m_n / s_n → 0`
-    for a positive slack scale `s_n`, then for every `δ > 0`, eventually
-    `1 + ∑_{φ ∈ F_n} 2^{-‖φ‖²} ≤ 2^{2^n - A_n + δ s_n}`. -/
-def SubthresholdLatticeThetaHypothesis : Prop :=
-  ∀ (Λ : ∀ n : ℕ, Submodule ℤ (IntFun n)) (A s : ℕ → ℝ) (m : ℕ → ℕ)
-    (F : ∀ n : ℕ, Finset (IntFun n)),
-    (∀ᶠ n in atTop, m n < 2 ^ n ∧ 0 < s n) →
-    Tendsto (fun n : ℕ => (m n : ℝ) / s n) atTop (nhds 0) →
-    (∀ᶠ n in atTop, ∀ P : Submodule ℤ (IntFun n), P ≤ Λ n → 0 < latticeRank P →
-      ((2 : ℝ) ^ (A n / ((2 ^ n - m n : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P) →
-    (∀ᶠ n in atTop, ∀ φ ∈ F n, isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ Λ n) →
-    ∀ δ : ℝ, 0 < δ →
-      ∀ᶠ n : ℕ in atTop,
-        1 + ∑ φ ∈ F n, (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
-          (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
 
 /-- **Recursive refinement step 2 (PROVED)**:
     `SubthresholdLatticeThetaHypothesis` (H2b) + proved `vanishChow_semistable` (H2a)
@@ -1180,15 +1132,6 @@ theorem thm_approximationProfile_lower_of_latticeTheta
     (conditionalAntiConcentration_of_expectedRivals
       (subthresholdExpectedRivals_of_latticeTheta hTheta)) hd hε
 
-/-- **Node H2c (Equivalent probabilistic open leaf — global Chow-vector collision bound)**:
-    For independent uniformly random `f, g ∈ BoolFun n`,
-    `Pr(C_{d+1}(f) = C_{d+1}(g)) ≤ 2^{-A_{n, d+1} + δ (A_{n, d+1} - A_{n, d})}`. -/
-def ChowCollisionHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n =>
-          SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) / ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- Exact identity relating global Chow collision probability to `expectedRivals`. -/
 lemma collisionProb_eq_expectedRivals (n k : ℕ) :
@@ -1252,30 +1195,6 @@ theorem subthresholdExpectedRivals_iff_chowCollision :
 
 
 /-! ## 5. Attempted derivation of H2b from ReverseMinkowskiHypothesis and the large-weight tail -/
-
-/-- The Reverse Minkowski Gaussian decay parameter `α = π τ² / Δ²` for a lattice `Λ ≤ IntFun n`
-    at scale `Δ = 2^{A / (2^n - m)}`, where `τ = 10 (log (rank Λ) + 2)`. -/
-noncomputable def rmDecayParam {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ) : ℝ :=
-  Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 /
-    ((2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))) ^ 2
-
-/-- Short-vector subset of `F` controlled by `ReverseMinkowskiHypothesis`: vectors whose
-    weight ratio `exp ((α - log 2) ‖v‖²)` is at most `2^{2^n - A}`. -/
-noncomputable def rmShortVectors {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
-    (F : Finset (IntFun n)) : Finset (IntFun n) := by
-  classical
-  exact F.filter (fun v =>
-    (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v) ≤
-      ((2 : ℝ) ^ n - A) * Real.log 2)
-
-/-- Large-weight tail of `F` outside the `ReverseMinkowskiHypothesis` weight budget:
-    vectors with `(α - log 2) ‖v‖² > (2^n - A) log 2`. -/
-noncomputable def rmLargeWeightTail {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
-    (F : Finset (IntFun n)) : Finset (IntFun n) := by
-  classical
-  exact F.filter (fun v =>
-    ((2 : ℝ) ^ n - A) * Real.log 2 <
-      (rmDecayParam Λ A m - Real.log 2) * normSqR (intToReal n v))
 
 /-- Exact partition of `∑_{v ∈ F} 2^{-‖v‖²}` into short vectors and the large-weight tail. -/
 lemma rmShortVectors_add_rmLargeWeightTail {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
@@ -1619,24 +1538,6 @@ theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
   have h2ne : (2 : ℝ) ^ n ≠ 0 := by positivity
   field_simp [h2ne]
 
-/-- **Node H3b (Level 4 open leaf — subthreshold large-weight tail bound)**:
-    Controls only the large-weight tail `rmLargeWeightTail Λ_n A_n m_n F_n` outside the
-    weight budget already bounded by `ReverseMinkowskiHypothesis`. Above threshold
-    (`α_n ≤ log 2` and `A_n ≤ 2^n`), this tail is empty; below threshold, it contains the
-    typical-weight change functions (`w(φ) ~ 2^{n-1} >> R_n = o(2^n)`). -/
-def SubthresholdLargeWeightTailHypothesis : Prop :=
-  ∀ (Λ : ∀ n : ℕ, Submodule ℤ (IntFun n)) (A s : ℕ → ℝ) (m : ℕ → ℕ)
-    (F : ∀ n : ℕ, Finset (IntFun n)),
-    (∀ᶠ n in atTop, m n < 2 ^ n ∧ 0 < s n) →
-    Tendsto (fun n : ℕ => (m n : ℝ) / s n) atTop (nhds 0) →
-    (∀ᶠ n in atTop, ∀ P : Submodule ℤ (IntFun n), P ≤ Λ n → 0 < latticeRank P →
-      ((2 : ℝ) ^ (A n / ((2 ^ n - m n : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P) →
-    (∀ᶠ n in atTop, ∀ φ ∈ F n, isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ Λ n) →
-    ∀ δ : ℝ, 0 < δ →
-      ∀ᶠ n : ℕ in atTop,
-        1 + ∑ φ ∈ rmLargeWeightTail (Λ n) (A n) (m n) (F n),
-            (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
-          (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
 
 /-- **Recursive refinement step 3 (PROVED)**:
     `ReverseMinkowskiHypothesis` (**H3a**, the same assumption used in Theorem 1)

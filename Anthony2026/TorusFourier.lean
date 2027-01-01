@@ -44,29 +44,6 @@ open Finset BigOperators Real Filter MeasureTheory
 
 /-! ## Section 1: Congruence-reduced torus kernel and major/minor arcs -/
 
-/-- Subsets of `Fin n` of cardinality at most `k`. -/
-abbrev SubsetsLe (n k : ℕ) := {S : Finset (Fin n) // S.card ≤ k}
-
-/-- The unit torus fundamental domain `[-1/2, 1/2]^{SubsetsLe n k}`. -/
-noncomputable def torusCube (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  Set.univ.pi (fun _ => Set.Icc (-1 / 2 : ℝ) (1 / 2 : ℝ))
-
-/-- Phase function `ψ_η(x) = ∑_{S ⊆ pos(x), |S| ≤ k} η_S`. -/
-def torusPhase {n k : ℕ} (η : SubsetsLe n k → ℝ) (x : Cube n) : ℝ :=
-  ∑ S : SubsetsLe n k, if ∀ i ∈ S.1, x i = true then η S else 0
-
-/-- Nonnegative Fourier kernel `Φ_{n, k}(η) = ∏_{x ∈ Cube n} cos²(π ψ_η(x))`. -/
-noncomputable def torusKernel {n k : ℕ} (η : SubsetsLe n k → ℝ) : ℝ :=
-  ∏ x : Cube n, (Real.cos (Real.pi * torusPhase η x)) ^ 2
-
-/-- Major arc: points in `torusCube n k` where every cube coordinate satisfies `|ψ_η(x)| ≤ 1/2`. -/
-noncomputable def majorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  {η ∈ torusCube n k | ∀ x : Cube n, |torusPhase η x| ≤ 1 / 2}
-
-/-- Minor arc: complement of `majorArc n k` in `torusCube n k`. -/
-noncomputable def minorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
-  torusCube n k \ majorArc n k
-
 lemma continuous_torusPhase {n k : ℕ} (x : Cube n) :
     Continuous (fun η : SubsetsLe n k → ℝ => torusPhase η x) := by
   unfold torusPhase
@@ -874,14 +851,6 @@ theorem collisionProb_eq_majorArc_add_minorArc (n k : ℕ) :
 
 /-! ## Section 4: Minor-Arc Open Leaf (Node H3c) and Reduction of H2c -/
 
-/-- **Node H3c (Minor-arc open leaf)**: for any subthreshold profile sequence `d` and any
-    `δ > 0`, eventually the minor-arc integral satisfies
-    `∫_{η ∈ minorArc n (d n + 1)} torusKernel η ≤ 2^{-A_{n, d+1} + δ (A_{n, d+1} - A_{n, d})}`. -/
-def MinorArcIntegralHypothesis : Prop :=
-  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
-    ∀ᶠ n : ℕ in atTop,
-      ∫ η in minorArc n (d n + 1), torusKernel η ≤
-        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
 /-- **Reduction H3c → H2c (PROVED)**: `MinorArcIntegralHypothesis` implies
     `ChowCollisionHypothesis` (combining the unconditional major-arc bound

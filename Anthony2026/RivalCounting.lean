@@ -32,16 +32,10 @@ open Finset BigOperators Real Filter
 
 /-! ## 1. Change functions and Equation (3.1) -/
 
-/-- A function `φ : Cube n → ℤ` is a *change function* if it takes values in `{-1, 0, 1}`. -/
-def isChangeFun {n : ℕ} (φ : IntFun n) : Prop :=
-  ∀ x : Cube n, φ x = -1 ∨ φ x = 0 ∨ φ x = 1
 
 instance {n : ℕ} (φ : IntFun n) : Decidable (isChangeFun φ) :=
   inferInstanceAs (Decidable (∀ x : Cube n, φ x = -1 ∨ φ x = 0 ∨ φ x = 1))
 
-/-- The support weight `w(φ) = |{x : φ(x) ≠ 0}|`. -/
-def supportWeight {n : ℕ} (φ : IntFun n) : ℕ :=
-  (Finset.univ.filter (fun x : Cube n => φ x ≠ 0)).card
 
 lemma normSqR_of_isChangeFun {n : ℕ} {φ : IntFun n} (hφ : isChangeFun φ) :
     normSqR (intToReal n φ) = (supportWeight φ : ℝ) := by
@@ -50,17 +44,6 @@ lemma normSqR_of_isChangeFun {n : ℕ} {φ : IntFun n} (hφ : isChangeFun φ) :
   apply Finset.sum_congr rfl
   intro x _
   rcases hφ x with h | h | h <;> simp [h]
-
-def fin3ToInt : Fin 3 → ℤ
-  | ⟨0, _⟩ => -1
-  | ⟨1, _⟩ => 0
-  | ⟨2, _⟩ => 1
-
-/-- The finite set `T_d` of nonzero change functions in `vanishChowLattice n d`. -/
-noncomputable def T_d (n d : ℕ) : Finset (IntFun n) := by
-  classical
-  exact ((Finset.univ : Finset (Cube n → Fin 3)).image (fun c x => fin3ToInt (c x))).filter
-    (fun φ => φ ≠ 0 ∧ φ ∈ vanishChowLattice n d)
 
 lemma mem_T_d {n d : ℕ} {φ : IntFun n} :
     φ ∈ T_d n d ↔ isChangeFun φ ∧ φ ≠ 0 ∧ φ ∈ vanishChowLattice n d := by
@@ -226,9 +209,6 @@ lemma card_compatible {n : ℕ} {φ : IntFun n} (hch : isChangeFun φ) :
     rw [Fintype.card_subtype]
   rw [h1, Fintype.card_congr e, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe, hZcard]
 
-/-- Expected number of rivals of a uniformly random Boolean function at degree `d`. -/
-noncomputable def expectedRivals (n d : ℕ) : ℝ :=
-  (∑ f : BoolFun n, (((chowClass d f).card - 1 : ℕ) : ℝ)) / (Fintype.card (BoolFun n) : ℝ)
 
 /-- **Equation (3.1)**: `E[|[f]_d| - 1] = ∑ φ ∈ T_d n d, 2^(-w(φ))`. -/
 theorem expectedRivals_eq (n d : ℕ) :
@@ -316,19 +296,6 @@ theorem prob_detDeg_gt_le_expectedRivals (n d : ℕ) :
 
 /-! ## 2. Reverse Minkowski Hypothesis and Lemma 3.1 -/
 
-/-- Explicit hypothesis for the Reverse Minkowski Theorem of Regev and Stephens-Davidowitz
-    (arXiv:1611.05979, Theorem 1.2): for every lattice `Λ ≤ IntFun n` and scale `Δ > 0` such that
-    every positive-rank sublattice `P ≤ Λ` satisfies `Δ ^ (latticeRank P) ≤ latticeDet P`, with
-    `τ = 10 * (log (latticeRank Λ) + 2)`, every finite set `F` of nonzero vectors in `Λ` satisfies
-    `∑ v ∈ F, exp (-π τ² ‖v / Δ‖²) ≤ 1 / 2`. -/
-def ReverseMinkowskiHypothesis : Prop :=
-  ∀ (n : ℕ) (Λ : Submodule ℤ (IntFun n)) (Δ : ℝ),
-    0 < Δ →
-    (∀ P : Submodule ℤ (IntFun n), P ≤ Λ → 0 < latticeRank P →
-      Δ ^ (latticeRank P) ≤ latticeDet P) →
-    ∀ F : Finset (IntFun n), (∀ v ∈ F, v ∈ Λ ∧ v ≠ 0) →
-      ∑ v ∈ F, Real.exp (-Real.pi * (10 * (Real.log (latticeRank Λ : ℝ) + 2)) ^ 2 *
-        (normSqR (intToReal n v) / Δ ^ 2)) ≤ 1 / 2
 
 /-- **Lemma 3.1** (Anthony 2026): assuming `ReverseMinkowskiHypothesis`, if `0 ≤ d(n) < n`
     eventually and `A_{n, d(n)} / 2^n - log_2 n → ∞`, then `expectedRivals n (d n) → 0`. -/
@@ -837,16 +804,6 @@ theorem thm_A (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
     rw [div_le_one hcard_pos]
     exact_mod_cast (Finset.card_le_univ _).trans_eq Finset.card_univ
 
-/-- Explicit hypothesis for threshold-degree concentration around `n/2`
-    (Anthony 1995 & Anthony 2026, arXiv:2610.15057v2): for every `ε > 0`,
-    `Pr(|(td(f) - n/2) / √(n ln n)| < ε) → 1`. -/
-def ThresholdDegreeCentralHypothesis : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((threshDeg f : ℝ) - (n : ℝ) / 2) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ))| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1)
 
 /-- **Corollary 1.1** (Anthony 2026): assuming `ReverseMinkowskiHypothesis` and
     `ThresholdDegreeCentralHypothesis`, the gap `(td(f) - D_B(f)) / √(n ln n)`

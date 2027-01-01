@@ -1,5 +1,7 @@
 module
 
+public import Anthony2026.Defs
+
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Card
@@ -30,18 +32,6 @@ Formalizes Sections 1.1–1.2 of Martin Anthony (2026),
 
 namespace Anthony2026
 
-/-- The Boolean cube `{-1, 1}^n`, represented as `Fin n → Bool`. -/
-abbrev Cube (n : ℕ) := Fin n → Bool
-
-/-- A Boolean function `f : {-1, 1}^n → {-1, 1}`, represented as `Cube n → Bool`. -/
-abbrev BoolFun (n : ℕ) := Cube n → Bool
-
-/-- Map `Bool` to `{-1, 1} ⊆ ℤ`: `true ↦ 1`, `false ↦ -1`. -/
-def signInt (b : Bool) : ℤ := if b then 1 else -1
-
-/-- Map `Bool` to `{-1, 1} ⊆ ℝ`: `true ↦ 1`, `false ↦ -1`. -/
-def signReal (b : Bool) : ℝ := if b then 1 else -1
-
 @[simp] lemma signInt_true : signInt true = 1 := rfl
 @[simp] lemma signInt_false : signInt false = -1 := rfl
 @[simp] lemma signReal_true : signReal true = 1 := rfl
@@ -68,12 +58,6 @@ lemma signInt_injective : Function.Injective signInt := by
 lemma signReal_injective : Function.Injective signReal := by
   intro a b h; cases a <;> cases b <;> simp_all [signReal] <;> linarith
 
-/-- Integer-valued evaluation of a Boolean function. -/
-def boolValZ {n : ℕ} (f : BoolFun n) (x : Cube n) : ℤ := signInt (f x)
-
-/-- Real-valued evaluation of a Boolean function. -/
-def boolVal {n : ℕ} (f : BoolFun n) (x : Cube n) : ℝ := signReal (f x)
-
 @[simp] lemma boolValZ_cast_real {n : ℕ} (f : BoolFun n) (x : Cube n) :
     (boolValZ f x : ℝ) = boolVal f x := signInt_cast_real (f x)
 
@@ -87,14 +71,6 @@ lemma card_cube (n : ℕ) : Fintype.card (Cube n) = 2 ^ n := by
 
 lemma card_boolFun (n : ℕ) : Fintype.card (BoolFun n) = 2 ^ (2 ^ n) := by
   simp [BoolFun, Cube]
-
-/-- Integer-valued Fourier character `χ_S(x) = ∏_{i ∈ S} x_i`. -/
-def chiZ {n : ℕ} (S : Finset (Fin n)) (x : Cube n) : ℤ :=
-  ∏ i ∈ S, signInt (x i)
-
-/-- Real-valued Fourier character `χ_S(x) = ∏_{i ∈ S} x_i`. -/
-def chi {n : ℕ} (S : Finset (Fin n)) (x : Cube n) : ℝ :=
-  ∏ i ∈ S, signReal (x i)
 
 @[simp] lemma chiZ_cast_real {n : ℕ} (S : Finset (Fin n)) (x : Cube n) :
     (chiZ S x : ℝ) = chi S x := by
@@ -234,14 +210,6 @@ lemma sum_chi_dual {n : ℕ} (x y : Cube n) :
     apply Finset.prod_eq_zero (Finset.mem_univ i)
     cases hxi : x i <;> cases hyi : y i <;> simp_all [signReal]
 
-/-- Unnormalized integer Fourier coefficient `c_S(v) = ∑_x v(x) χ_S(x)`. -/
-def fourierCoeffZ {n : ℕ} (v : Cube n → ℤ) (S : Finset (Fin n)) : ℤ :=
-  ∑ x : Cube n, v x * chiZ S x
-
-/-- Normalized real Fourier coefficient `f̂(S) = 2^{-n} ∑_x f(x) χ_S(x)`. -/
-noncomputable def fourierCoeff {n : ℕ} (f : Cube n → ℝ) (S : Finset (Fin n)) : ℝ :=
-  ((2 : ℝ) ^ n)⁻¹ * ∑ x : Cube n, f x * chi S x
-
 lemma fourierCoeff_of_int {n : ℕ} (v : Cube n → ℤ) (S : Finset (Fin n)) :
     fourierCoeff (fun x => (v x : ℝ)) S = ((2 : ℝ) ^ n)⁻¹ * (fourierCoeffZ v S : ℝ) := by
   simp [fourierCoeff, fourierCoeffZ]
@@ -289,58 +257,13 @@ theorem parseval {n : ℕ} (f : Cube n → ℝ) :
   apply Finset.sum_congr rfl; intro S _
   ring
 
-/-- Degree-`d` Chow coefficient `c_S(f)` of a Boolean function. -/
-def chowCoeff {n : ℕ} (f : BoolFun n) (S : Finset (Fin n)) : ℤ :=
-  fourierCoeffZ (boolValZ f) S
-
-/-- Two Boolean functions have the same degree-`d` Chow vector. -/
-def SameChowUpTo {n : ℕ} (d : ℕ) (f g : BoolFun n) : Prop :=
-  ∀ S : Finset (Fin n), S.card ≤ d → chowCoeff f S = chowCoeff g S
-
-instance {n : ℕ} (d : ℕ) (f g : BoolFun n) : Decidable (SameChowUpTo d f g) :=
-  inferInstanceAs (Decidable (∀ S : Finset (Fin n), S.card ≤ d → chowCoeff f S = chowCoeff g S))
-
-/-- The equivalence class `[f]_d` of Boolean functions with the same degree-`d` Chow vector. -/
-def chowClass {n : ℕ} (d : ℕ) (f : BoolFun n) : Finset (BoolFun n) :=
-  Finset.univ.filter (fun g => SameChowUpTo d f g)
-
 /-- `g` is a rival of `f` at degree `d`. -/
 def IsRival {n : ℕ} (d : ℕ) (f g : BoolFun n) : Prop :=
   g ≠ f ∧ SameChowUpTo d f g
 
-/-- `f` is determined at degree `d` if it has no rival at degree `d`. -/
-def IsDeterminedAt {n : ℕ} (d : ℕ) (f : BoolFun n) : Prop :=
-  ∀ g : BoolFun n, SameChowUpTo d f g → g = f
-
-instance {n : ℕ} (d : ℕ) (f : BoolFun n) : Decidable (IsDeterminedAt d f) :=
-  inferInstanceAs (Decidable (∀ g : BoolFun n, SameChowUpTo d f g → g = f))
-
 lemma isDeterminedAt_mono {n : ℕ} {d₁ d₂ : ℕ} (h : d₁ ≤ d₂) {f : BoolFun n}
     (hf : IsDeterminedAt d₁ f) : IsDeterminedAt d₂ f :=
   fun g hg => hf g (fun S hS => hg S (le_trans hS h))
-
-lemma isDeterminedAt_n {n : ℕ} (f : BoolFun n) : IsDeterminedAt n f := by
-  intro g hfg
-  apply boolVal_injective
-  funext x
-  rw [← fourier_inversion (boolVal g) x, ← fourier_inversion (boolVal f) x]
-  apply Finset.sum_congr rfl
-  intro S _
-  have hS : S.card ≤ n := by
-    calc S.card ≤ Fintype.card (Fin n) := Finset.card_le_univ S
-      _ = n := Fintype.card_fin n
-  have hc : chowCoeff f S = chowCoeff g S := hfg S hS
-  have hfS : fourierCoeff (boolVal f) S = ((2 : ℝ) ^ n)⁻¹ * (chowCoeff f S : ℝ) := by
-    simp only [chowCoeff, fourierCoeff, fourierCoeffZ, ← boolValZ_cast_real, ← chiZ_cast_real]
-    push_cast; rfl
-  have hgS : fourierCoeff (boolVal g) S = ((2 : ℝ) ^ n)⁻¹ * (chowCoeff g S : ℝ) := by
-    simp only [chowCoeff, fourierCoeff, fourierCoeffZ, ← boolValZ_cast_real, ← chiZ_cast_real]
-    push_cast; rfl
-  rw [hfS, hgS, hc]
-
-/-- The Fourier determination degree `D_B(f) = min {d : [f]_d = {f}}`. -/
-def detDeg {n : ℕ} (f : BoolFun n) : ℕ :=
-  Nat.find (⟨n, isDeterminedAt_n f⟩ : ∃ d, IsDeterminedAt d f)
 
 lemma detDeg_spec {n : ℕ} (f : BoolFun n) : IsDeterminedAt (detDeg f) f :=
   Nat.find_spec (⟨n, isDeterminedAt_n f⟩ : ∃ d, IsDeterminedAt d f)
@@ -380,31 +303,6 @@ lemma card_chowClass_eq_one_iff {n : ℕ} {d : ℕ} {f : BoolFun n} :
       simp only [chowClass, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
       exact ⟨fun hg => hdet g hg, fun hg => by subst hg; intro S _; rfl⟩
     rw [heq, Finset.card_singleton]
-
-/-- A real function `p` has Fourier degree at most `d`. -/
-def HasFourierDegLe {n : ℕ} (d : ℕ) (p : Cube n → ℝ) : Prop :=
-  ∀ S : Finset (Fin n), d < S.card → fourierCoeff p S = 0
-
-/-- `p` is a polynomial of degree at most `d` sign-representing `f`. -/
-def SignRepresents {n : ℕ} (d : ℕ) (p : Cube n → ℝ) (f : BoolFun n) : Prop :=
-  HasFourierDegLe d p ∧ ∀ x : Cube n, 0 < boolVal f x * p x
-
-lemma exists_signRepresents_n {n : ℕ} (f : BoolFun n) :
-    ∃ p : Cube n → ℝ, SignRepresents n p f := by
-  refine ⟨boolVal f, ?_, ?_⟩
-  · intro S hS
-    exfalso
-    have : S.card ≤ n := by
-      calc S.card ≤ Fintype.card (Fin n) := Finset.card_le_univ S
-        _ = n := Fintype.card_fin n
-    omega
-  · intro x
-    simp [boolVal, signReal_mul_self]
-
-/-- The threshold degree `td(f)`: the least `d` such that `f` is sign-represented
-by a polynomial of degree at most `d`. -/
-noncomputable def threshDeg {n : ℕ} (f : BoolFun n) : ℕ :=
-  by classical exact Nat.find (⟨n, exists_signRepresents_n f⟩ : ∃ d, ∃ p, SignRepresents d p f)
 
 /-- Generalized Chow theorem for `[-1, 1]`-valued functions (Section 1.2):
 if `p` sign-represents `f` at degree `d` and `g : Cube n → [-1, 1]` matches

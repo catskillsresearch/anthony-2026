@@ -34,10 +34,6 @@ open Filter Topology
 
 /-! ## Section 1: Cover's Function-Counting Theorem (Anthony 1995, Lemma 2) -/
 
-/-- Cover–Schläfli central hyperplane arrangement bound:
-    `C(N, m) = 2 * ∑_{i=0}^{m-1} C(N - 1, i)`. -/
-def coverBound (N m : ℕ) : ℕ :=
-  2 * ∑ i ∈ Finset.range m, Nat.choose (N - 1) i
 
 lemma coverBound_zero_right (N : ℕ) : coverBound N 0 = 0 := by
   simp [coverBound]
@@ -75,12 +71,6 @@ lemma coverBound_succ_left {N m : ℕ} (hN : 1 ≤ N) (hm : 1 ≤ m) :
   rw [hpascal, Finset.sum_add_distrib]
   omega
 
-/-- The set of sign patterns `f : Fin N → Bool` linearly separable by a homogeneous
-    hyperplane on the `N` vectors `v : Fin N → (Fin m → ℝ)`. -/
-noncomputable def signPatterns {N m : ℕ} (v : Fin N → (Fin m → ℝ)) : Finset (Fin N → Bool) :=
-  by classical
-  exact Finset.univ.filter (fun f : Fin N → Bool =>
-    ∃ w : Fin m → ℝ, ∀ i : Fin N, 0 < signReal (f i) * ∑ j : Fin m, w j * v i j)
 
 /-- **Cover's function-counting theorem** (Anthony 1995, Lemma 2):
     `N ≥ 1` points in `ℝ^m` admit at most `coverBound N m` homogeneous linear dichotomies. -/
@@ -740,24 +730,6 @@ theorem cor_gap_lower_unconditional {ε : ℝ} (hε : 0 < ε) :
     exact_mod_cast (Finset.card_le_univ _).trans_eq Finset.card_univ
 
 /-! ## Section 5: Upper-Tail Reduction of `ThresholdDegreeCentralHypothesis` -/
-
-/-- Remaining upper-tail half of `ThresholdDegreeCentralHypothesis`: for every `ε > 0`,
-    `Pr((td(f) - n/2) / √(n ln n) < ε) → 1`. -/
-def ThresholdDegreeUpperTailHypothesis : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          ((threshDeg f : ℝ) - (n : ℝ) / 2) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1)
-
-/-- Sharp upper-bound hypothesis of Anthony (2026), *Almost every Boolean function has central
-    threshold degree* (arXiv:2610.15057v2): `Pr(td(f) ≤ ⌈n/2⌉) → 1`. -/
-def ThresholdDegreeUpperHalfCeilHypothesis : Prop :=
-  Tendsto (fun n : ℕ =>
-    ((Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ (n + 1) / 2)).card : ℝ) /
-      (Fintype.card (BoolFun n) : ℝ))
-    atTop (nhds 1)
 
 /-- Anthony (2026, arXiv:2610.15057v2)'s `⌈n/2⌉` upper bound implies
     `ThresholdDegreeUpperTailHypothesis`. -/

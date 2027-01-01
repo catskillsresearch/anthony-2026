@@ -38,21 +38,12 @@ namespace Anthony2026
 
 /-! ## Section 1: Finite-set `p`-biased measure and Bourgain–Kalai (1997) Theorem 1 -/
 
-/-- The `t`-biased product measure of an event `P` on subsets of a finite set `Λ`. -/
-noncomputable def finErasureProb (Λ : Type) [Fintype Λ] (P : Finset Λ → Prop) (t : ℝ) : ℝ :=
-  letI := Classical.decPred P
-  ∑ U ∈ Finset.univ.filter P, t ^ U.card * (1 - t) ^ (Fintype.card Λ - U.card)
 
 lemma differentiable_finErasureProb (Λ : Type) [Fintype Λ] (P : Finset Λ → Prop) :
     Differentiable ℝ (finErasureProb Λ P) := by
   unfold finErasureProb
   fun_prop
 
-/-- Orbit `Orb_Γ(T) = { g(T) : g ∈ Γ }` of a subset `T ⊆ Λ` under `Γ ≤ Perm Λ`. -/
-noncomputable def orbitFinset {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) : Finset (Finset Λ) :=
-  letI := Classical.decPred (fun U : Finset Λ => ∃ g ∈ Γ, U = T.image g)
-  Finset.univ.filter (fun U : Finset Λ => ∃ g ∈ Γ, U = T.image g)
 
 lemma mem_orbitFinset {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (Γ : Subgroup (Equiv.Perm Λ)) (T U : Finset Λ) :
@@ -61,10 +52,6 @@ lemma mem_orbitFinset {Λ : Type} [Fintype Λ] [DecidableEq Λ]
   unfold orbitFinset
   simp
 
-/-- Orbit size `|Orb_Γ(T)|` of a subset `T ⊆ Λ` under a permutation group `Γ ≤ Perm Λ`. -/
-noncomputable def orbitCard {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) : ℕ :=
-  (orbitFinset Γ T).card
 
 lemma orbitCard_pos {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) :
@@ -73,18 +60,6 @@ lemma orbitCard_pos {Λ : Type} [Fintype Λ] [DecidableEq Λ]
   refine Finset.card_pos.mpr ⟨T.image (1 : Equiv.Perm Λ), ?_⟩
   rw [mem_orbitFinset]
   exact ⟨1, Γ.one_mem, rfl⟩
-
-/-- Bourgain–Kalai parameter `φ_Γ(s) = min_{|T| = s} ln |Orb_Γ(T)|`. -/
-noncomputable def phiParam {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) (s : ℕ) : ℝ :=
-  sInf { x : ℝ | ∃ T : Finset Λ, T.card = s ∧ x = Real.log (orbitCard Γ T : ℝ) }
-
-/-- Bourgain–Kalai parameter `a₁(Γ) = sup { φ_Γ(s) : 1 ≤ s ≤ |Λ|, φ_Γ(s) > s² }`
-    (equations (0.11)–(0.12) of Bourgain & Kalai 1997, with `τ = 1`). -/
-noncomputable def a1Param {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    (Γ : Subgroup (Equiv.Perm Λ)) : ℝ :=
-  sSup { x : ℝ | ∃ s : ℕ, 1 ≤ s ∧ s ≤ Fintype.card Λ ∧
-    (s : ℝ) ^ 2 < phiParam Γ s ∧ x = phiParam Γ s }
 
 lemma le_phiParam_of_forall {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (Γ : Subgroup (Equiv.Perm Λ)) {s : ℕ} (hs : s ≤ Fintype.card Λ) {B : ℝ}

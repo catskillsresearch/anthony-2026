@@ -123,14 +123,6 @@ theorem chow_congruence {n : ℕ} (f : BoolFun n) (S : Finset (Fin n)) :
     _ = (2 ^ S.card : ℤ) * (2 * k) := by rw [hk]
     _ = (2 ^ S.card : ℤ) * 2 * k := by ring
 
-/-- Number of subsets of `Fin n` of size at most `d`: `m_{n, d} = ∑_{j=0}^d C(n, j)`. -/
-def m_nd (n d : ℕ) : ℕ :=
-  ∑ j ∈ Finset.range (d + 1), Nat.choose n j
-
-/-- The exponent `A_{n, d} = ∑_{j=0}^d (n/2 - j) C(n, j)`. -/
-noncomputable def A_nd (n d : ℕ) : ℝ :=
-  ∑ j ∈ Finset.range (d + 1), ((n : ℝ) / 2 - (j : ℝ)) * (Nat.choose n j : ℝ)
-
 lemma card_subsets_le (n d : ℕ) :
     (Finset.univ.filter (fun S : Finset (Fin n) => S.card ≤ d)).card = m_nd n d := by
   classical
@@ -894,21 +886,5 @@ theorem local_asymptotic (C : ℝ) (hC : 0 < C) :
     _ ≤ 8 * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) +
           (C + 1) * (2 * C + 1) ^ 3 * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) := add_le_add hterm1 hterm2
     _ = (8 + (C + 1) * (2 * C + 1) ^ 3) * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) := by ring
-
-/-- The shift parameter `s_n = (1 / 2) √(n ln(n / (8π)))`. -/
-noncomputable def sParam (n : ℕ) : ℝ :=
-  (1 / 2) * Real.sqrt ((n : ℝ) * Real.log ((n : ℝ) / (8 * Real.pi)))
-
-/-- The explicit lower degree `ℓ_n = ⌊n / 2 - s_n⌋`. -/
-noncomputable def lowerDeg (n : ℕ) : ℕ :=
-  Nat.floor ((n : ℝ) / 2 - sParam n)
-
-/-- The explicit upper degree `u_n = ⌈n / 2 - (1/2) √(n (ln n - 2 ln ln n - 4))⌉`. -/
-noncomputable def upperDeg (n : ℕ) : ℕ :=
-  Nat.ceil ((n : ℝ) / 2 - (1 / 2) * Real.sqrt ((n : ℝ) * (Real.log (n : ℝ) - 2 * Real.log (Real.log (n : ℝ)) - 4)))
-
-/-- The scale parameter `R_n = 2^n √(ln n / n)`. -/
-noncomputable def RParam (n : ℕ) : ℝ :=
-  (2 : ℝ) ^ n * Real.sqrt (Real.log (n : ℝ) / (n : ℝ))
 
 end Anthony2026

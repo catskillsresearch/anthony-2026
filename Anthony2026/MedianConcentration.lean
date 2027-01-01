@@ -297,23 +297,6 @@ lemma isDeterminedAt_faces_of {n d : ℕ} {f : BoolFun (n + 1)} (hf : IsDetermin
   have hmax := max_detDeg_restrict_le f
   constructor <;> rw [← detDeg_le_iff] <;> omega
 
-/-- Number of `n`-variable Boolean functions determined at degree `d`. -/
-def countDet (n d : ℕ) : ℕ :=
-  (Finset.univ.filter (fun f : BoolFun n => IsDeterminedAt d f)).card
-
-/-- Uniform probability `F_n(d) = Pr(D_n ≤ d)`. -/
-noncomputable def probDet (n d : ℕ) : ℝ :=
-  (countDet n d : ℝ) / (Fintype.card (BoolFun n) : ℝ)
-
-/-- Uniform probability `Pr(D_n > d) = 1 - F_n(d)`. -/
-noncomputable def probUndet (n d : ℕ) : ℝ :=
-  1 - probDet n d
-
-/-- Uniform probability `Pr(D_n < k)`. -/
-noncomputable def probLt (n k : ℕ) : ℝ :=
-  ((Finset.univ.filter (fun f : BoolFun n => detDeg f < k)).card : ℝ) /
-    (Fintype.card (BoolFun n) : ℝ)
-
 lemma card_boolFun_pos (n : ℕ) : (0 : ℝ) < (Fintype.card (BoolFun n) : ℝ) := by
   rw [card_boolFun]; positivity
 
@@ -514,13 +497,6 @@ theorem thm_B_square {n : ℕ} (hn : 1 ≤ n) (d : ℕ) :
       have h2 : 1 - a ^ 2 ≤ 1 - probDet (m + 1) d := by linarith
       nlinarith
     linarith
-
-lemma exists_probDet_ge_half (n : ℕ) : ∃ d : ℕ, (1 : ℝ) / 2 ≤ probDet n d :=
-  ⟨n, by rw [probDet_n]; norm_num⟩
-
-/-- The lower median `q_n = min {d : F_n(d) ≥ 1/2}`. -/
-noncomputable def lowerMedian (n : ℕ) : ℕ :=
-  by classical exact Nat.find (exists_probDet_ge_half n)
 
 lemma probDet_lowerMedian (n : ℕ) : (1 : ℝ) / 2 ≤ probDet n (lowerMedian n) := by
   classical exact Nat.find_spec (exists_probDet_ge_half n)
