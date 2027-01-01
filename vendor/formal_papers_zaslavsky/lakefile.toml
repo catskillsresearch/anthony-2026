@@ -1,0 +1,20 @@
+name = "formal_papers_zaslavsky"
+defaultTargets = ["PaperLib"]
+requiresModuleSystem = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "TauCeti"
+globs = ["TauCeti.*"]
+
+[[lean_lib]]
+name = "PaperLib"
+globs = ["PaperLib.*"]

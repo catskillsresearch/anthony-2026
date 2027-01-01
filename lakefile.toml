@@ -16,6 +16,10 @@ rev = "v4.37.1"
 name = "annals_reverse_minkowski"
 path = "vendor/annals_reverse_minkowski"
 
+[[require]]
+name = "formal_papers_zaslavsky"
+path = "vendor/formal_papers_zaslavsky"
+
 [[lean_lib]]
 name = "Anthony2026"
 
