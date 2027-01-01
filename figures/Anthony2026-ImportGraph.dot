@@ -16,6 +16,7 @@ digraph Anthony2026 {
   RSD [label="Vendored annals_reverse_minkowski\n(Regev--Stephens-Davidowitz Thm 1.2)", fillcolor="#fdf4e3", color="#8a5a00"];
   RMB [label="Reverse Minkowski bridge and\nunconditional Theorem 1", fillcolor="#e8f0fa", color="#1c4e80"];
   TD [label="Threshold-degree lower tail (Anthony 1995)\nand upper-tail reduction", fillcolor="#e8f0fa", color="#1c4e80"];
+  TF [label="Torus Fourier inversion, major-arc bound,\nand minor-arc reduction (H3c -> H2c)", fillcolor="#e8f0fa", color="#1c4e80"];
 
   MC -> BC;
   BA -> BC;
@@ -31,4 +32,5 @@ digraph Anthony2026 {
   RMB -> AP;
   RMB -> RSD;
   TD -> RMB;
+  TF -> AP;
 }

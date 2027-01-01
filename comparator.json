@@ -59,7 +59,13 @@
     "Anthony2026.cor_gap_lower_unconditional",
     "Anthony2026.thresholdDegreeCentral_of_upperTail",
     "Anthony2026.cor_gap_of_upperTail",
-    "Anthony2026.cor_gap_of_upperHalfCeil"
+    "Anthony2026.cor_gap_of_upperHalfCeil",
+    "Anthony2026.collisionProb_eq_torus_integral",
+    "Anthony2026.gaussian_integral_eq_exact",
+    "Anthony2026.majorArc_integral_le",
+    "Anthony2026.collisionProb_eq_majorArc_add_minorArc",
+    "Anthony2026.chowCollision_of_minorArc",
+    "Anthony2026.thm_approximationProfile_lower_of_minorArc"
   ],
   "definition_names": [],
   "permitted_axioms": [

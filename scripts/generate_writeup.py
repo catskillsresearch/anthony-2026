@@ -231,6 +231,10 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
     {∃}{{\color{symbolcolor}\ensuremath{\exists}}}1
     {–}{{--}}1
     {ä}{{\"a}}1
+    {∫}{{$\int$}}1
+    {Φ}{{$\Phi$}}1
+    {ℂ}{{$\mathbb{C}$}}1
+    {⋂}{{$\bigcap$}}1
     {—}{{---}}1
     {…}{{\ensuremath{\ldots}}}1
     {ö}{{"o}}1
@@ -282,7 +286,7 @@ Viewed through domain theory, the descending chain of degree-$d$ Chow equivalenc
 
 INTRO = r"""\section{Introduction}
 
-This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All twelve library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Fifty-eight core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, sixteen on the approximation profile, nine unconditional theorems discharging \texttt{ReverseMinkowskiHypothesis}, and ten threshold-degree lower-tail and upper-tail reduction theorems---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
+This report documents the Lean~4 / Mathlib formalization in \url{https://github.com/catskillsresearch/anthony-2026} of Martin Anthony~\cite{Anthony2026}, together with a domain-theoretic bridge to Chongyun Zhao and Xiaoquan Xu~\cite{ZhaoXu2026}. All thirteen library modules under \texttt{Anthony2026/} compile with zero warnings, zero \texttt{sorry}, and zero custom axioms. Sixty-four core declarations---thirteen from Anthony~\cite{Anthony2026}, ten from the Zhao--Xu bridge, sixteen on the approximation profile, nine unconditional theorems discharging \texttt{ReverseMinkowskiHypothesis}, ten threshold-degree lower-tail and upper-tail reduction theorems, and six torus Fourier inversion and major-arc theorems---are packaged for Palomar verification in \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml}.
 
 \subsection{Dependencies and explicit hypotheses}
 
@@ -484,7 +488,9 @@ H2b & Proved from H3a + H3b & \texttt{SubthresholdLatticeThetaHypothesis}: subth
 H3a & \textbf{Proved (vendored RSD)} & \texttt{reverseMinkowskiHypothesis}: proved outright from vendored \texttt{Submission.theorem\_1\_2} (\cite{RegevStephensDavidowitz2024}) in \texttt{ReverseMinkowskiBridge.lean}; discharges H3a unconditionally (\texttt{rmShortVectors\_sum\_le}, \texttt{thm\_A\_unconditional}). \\
 Gap & \textbf{Proved outright} & \texttt{tendsto\_rmDecayParam\_atTop\_subthreshold} \& \texttt{tendsto\_rmWeightCutoff\_div\_two\_pow\_zero}: for $d(n) = o(n)$, $\alpha_n = \pi\tau_n^2/\Delta_n^2 \to \infty$ and the controlled weight cutoff $R_n / 2^n \to 0$, leaving typical weights $w(\phi) \approx 2^{n-1}$ outside H3a. \\
 H3b & \textbf{Open leaf} & \texttt{SubthresholdLargeWeightTailHypothesis}: controls only the large-weight tail \texttt{rmLargeWeightTail} above $R_n$; alone yields H2b (\texttt{subthresholdLatticeTheta\_of\_tail}) and the end-to-end bound (\texttt{thm\_approximationProfile\_lower\_of\_tail}). \\
-H2c & \textbf{Open leaf ($\Leftrightarrow$ H1b)} & \texttt{ChowCollisionHypothesis}: equivalent probabilistic leaf (\texttt{subthresholdExpectedRivals\_iff\_chowCollision}), bounding $\Pr_{f,g}(\mathcal{C}_{d+1}(f) = \mathcal{C}_{d+1}(g)) \le 2^{-A_{n,d+1} + \delta \Delta A}$. \\
+H2c & Proved from H3c ($\Leftrightarrow$ H1b) & \texttt{ChowCollisionHypothesis}: equivalent probabilistic node (\texttt{subthresholdExpectedRivals\_iff\_chowCollision}), proved from H3c + Major arc via \texttt{chowCollision\_of\_minorArc}. \\
+Major arc & \textbf{Proved outright} & \texttt{collisionProb\_eq\_torus\_integral}, \texttt{gaussian\_integral\_eq\_exact}, \& \texttt{majorArc\_integral\_le} in \texttt{TorusFourier.lean}: exact congruence-reduced torus Fourier inversion and unconditional major-arc bound $\int_{\mathcal{M}_{n,k}} \Phi_{n,k}(\eta)\,d\eta \le \pi^{-m_{n,k}/2} 2^{-A_{n,k}} \le 2^{-A_{n,k}}$. \\
+H3c & \textbf{Open leaf} & \texttt{MinorArcIntegralHypothesis}: strictly smaller minor-arc leaf bounding only $\int_{\mathfrak{m}_{n,d+1}} \Phi_{n,d+1}(\eta)\,d\eta \le 2^{-A_{n,d+1} + \delta \Delta A}$; alone implies H2c and the end-to-end bound (\texttt{thm\_approximationProfile\_lower\_of\_minorArc}) without Reverse Minkowski. \\
 \bottomrule
 \end{tabularx}
 \caption{Mechanically verified hypothesis tree for the approximation-profile lower bound.}
@@ -541,6 +547,21 @@ In \texttt{Anthony2026/ThresholdDegree.lean}, we follow the polynomial-separator
 
 """)
     parts.append(render_listing("Anthony2026/ThresholdDegree.lean"))
+
+    parts.append(r"""\section{Torus Fourier inversion and major-arc reduction for subthreshold Chow collisions}\label{sec:torusfourier}
+
+\emph{(AI-generated mathematical English translation of the Lean code.)}
+To attack the open probabilistic leaf \texttt{ChowCollisionHypothesis} (Node~H2c, equivalent to \texttt{SubthresholdExpectedRivalsHypothesis}~H1b) directly without Reverse Minkowski, \texttt{Anthony2026/TorusFourier.lean} develops exact Fourier inversion on the congruence-reduced torus $[-1/2, 1/2]^{m_{n,k}}$:
+\begin{itemize}
+  \item \textbf{Congruence-reduced indicator coordinates:} For any pair $(f, g) \in \mathcal{B}_n^2$, the integer coordinates $v_S(f,g) = \sum_{x : S \subseteq \mathrm{pos}(x)} (f(x) - g(x))/2 \in \mathbb{Z}$ (\texttt{reducedDiff}) satisfy $2^{|S|+1} v_S(f,g) = \sum_{T \subseteq S} (c_T(f) - c_T(g))$ (\texttt{two\_pow\_mul\_reducedDiff}), so by uni-triangular inversion $C_k(f) = C_k(g)$ holds if and only if $v_S(f,g) = 0$ for all $|S| \le k$ (\texttt{sameChowUpTo\_iff\_reducedDiff\_eq\_zero}).
+  \item \textbf{Exact torus Fourier inversion (\texttt{collisionProb\_eq\_torus\_integral}):} Writing $\psi_\eta(x) = \sum_{S \subseteq \mathrm{pos}(x), |S| \le k} \eta_S$ and $\Phi_{n,k}(\eta) = \prod_{x \in Q_n} \cos^2(\pi \psi_\eta(x))$, integrating over $[-1/2, 1/2]^{m_{n,k}}$ via 1D orthogonality and Fubini yields the exact identity $\Pr_{f,g}(C_k(f) = C_k(g)) = \int_{[-1/2,1/2]^{m_{n,k}}} \Phi_{n,k}(\eta)\,d\eta$.
+  \item \textbf{Exact Parseval--Gaussian integral (\texttt{gaussian\_integral\_eq\_exact}):} Expanding $\psi_\eta(x)$ in the Walsh--Fourier basis yields an upper-triangular linear map $L$ with block-triangular determinant $\det(L) = \prod_{|S| \le k} 2^{-|S|}$ (\texttt{det\_fourierTriangularMatrix}). By Parseval (\texttt{sum\_torusPhase\_sq\_eq}), change of variables, and the 1D Gaussian integral, $\int_{\mathbb{R}^{m_{n,k}}} \exp(-\pi^2 \sum_x \psi_\eta(x)^2)\,d\eta = \pi^{-m_{n,k}/2} \cdot 2^{-A_{n,k}}$ exactly.
+  \item \textbf{Unconditional major-arc bound (\texttt{majorArc\_integral\_le}):} On the major arc $\mathcal{M}_{n,k} = \{\eta \in [-1/2,1/2]^{m_{n,k}} : \forall x,\, |\psi_\eta(x)| \le 1/2\}$, the pointwise inequality $\cos^2(\pi y) \le \exp(-\pi^2 y^2)$ (\texttt{cos\_sq\_pi\_le\_exp}) gives $\int_{\mathcal{M}_{n,k}} \Phi_{n,k}(\eta)\,d\eta \le 2^{-A_{n,k}}$ with zero asymptotic loss.
+  \item \textbf{Reduction to the minor-arc leaf H3c:} Splitting the torus into major and minor arcs (\texttt{collisionProb\_eq\_majorArc\_add\_minorArc}) reduces \texttt{ChowCollisionHypothesis} (H2c) and the full hard direction of the approximation profile to the strictly smaller open leaf \texttt{MinorArcIntegralHypothesis} (Node~H3c) via \texttt{chowCollision\_of\_minorArc} and \texttt{thm\_approximationProfile\_lower\_of\_minorArc}.
+\end{itemize}
+
+""")
+    parts.append(render_listing("Anthony2026/TorusFourier.lean"))
 
     parts.append(r"""\bibliographystyle{plainnat}
 \bibliography{references}

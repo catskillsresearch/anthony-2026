@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
@@ -891,6 +893,62 @@ theorem cor_gap_of_upperHalfCeil (hU : ThresholdDegreeUpperHalfCeilHypothesis) {
       ((Finset.univ.filter (fun f : BoolFun n =>
           |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+
+-- Torus Fourier inversion, major-arc bound, and minor-arc reduction (H3c -> H2c): 6 results
+open MeasureTheory
+
+abbrev SubsetsLe (n k : ℕ) := {S : Finset (Fin n) // S.card ≤ k}
+
+noncomputable def torusCube (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
+  Set.univ.pi (fun _ => Set.Icc (-1 / 2 : ℝ) (1 / 2 : ℝ))
+
+def torusPhase {n k : ℕ} (η : SubsetsLe n k → ℝ) (x : Cube n) : ℝ :=
+  ∑ S : SubsetsLe n k, if ∀ i ∈ S.1, x i = true then η S else 0
+
+noncomputable def torusKernel {n k : ℕ} (η : SubsetsLe n k → ℝ) : ℝ :=
+  ∏ x : Cube n, (Real.cos (Real.pi * torusPhase η x)) ^ 2
+
+noncomputable def majorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
+  {η ∈ torusCube n k | ∀ x : Cube n, |torusPhase η x| ≤ 1 / 2}
+
+noncomputable def minorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
+  torusCube n k \ majorArc n k
+
+def MinorArcIntegralHypothesis : Prop :=
+  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
+    ∀ᶠ n : ℕ in atTop,
+      ∫ η in minorArc n (d n + 1), torusKernel η ≤
+        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
+
+theorem collisionProb_eq_torus_integral (n k : ℕ) :
+    ((Finset.univ.filter (fun p : BoolFun n × BoolFun n => SameChowUpTo k p.1 p.2)).card : ℝ) /
+      ((Fintype.card (BoolFun n) : ℝ) ^ 2) =
+      ∫ η in torusCube n k, torusKernel η := sorry
+
+theorem gaussian_integral_eq_exact (n k : ℕ) :
+    ∫ η : SubsetsLe n k → ℝ,
+        Real.exp (-Real.pi ^ 2 * ∑ x : Cube n, (torusPhase η x) ^ 2) =
+      Real.pi ^ (-(m_nd n k : ℝ) / 2) * (2 : ℝ) ^ (-A_nd n k) := sorry
+
+theorem majorArc_integral_le (n k : ℕ) :
+    ∫ η in majorArc n k, torusKernel η ≤ (2 : ℝ) ^ (-A_nd n k) := sorry
+
+theorem collisionProb_eq_majorArc_add_minorArc (n k : ℕ) :
+    ((Finset.univ.filter (fun p : BoolFun n × BoolFun n => SameChowUpTo k p.1 p.2)).card : ℝ) /
+      ((Fintype.card (BoolFun n) : ℝ) ^ 2) =
+      (∫ η in majorArc n k, torusKernel η) + (∫ η in minorArc n k, torusKernel η) := sorry
+
+theorem chowCollision_of_minorArc (hMinor : MinorArcIntegralHypothesis) :
+    ChowCollisionHypothesis := sorry
+
+theorem thm_approximationProfile_lower_of_minorArc
+    (hMinor : MinorArcIntegralHypothesis)
+    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
       atTop (nhds 1) := sorry
 
 end Anthony2026
