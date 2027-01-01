@@ -510,13 +510,6 @@ theorem detDeg_eq_ballIsolationIndex {n : ℕ} (f : BoolFun n) :
     detDeg f = ballIsolationIndex f := sorry
 theorem chowBallCount_eq_chowClassCount {n d : ℕ} (hd : d ≤ n) :
     chowBallCount n d = chowClassCount n d := sorry
-theorem thm_A_formalBall (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((n : ℝ) / 2 - (ballIsolationIndex f : ℝ)) /
-            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
 theorem chowFormalBall_isQuasicontinuous (hZX : ZhaoXuQuasicontinuousHypothesis) (n : ℕ) :
     IsQuasicontinuousDcpo (FormalBall (ChowSpace n) (chowRadii n)) := sorry
 
@@ -536,15 +529,6 @@ theorem approximationProfile_endpoint {n : ℕ} (f : BoolFun n) (d : ℕ) :
     (detDeg f ≤ d → approximationProfile d f = 1) := sorry
 theorem profile_eventually_one_iff {n : ℕ} (f : BoolFun n) (d : ℕ) :
     (∀ k : ℕ, d ≤ k → approximationProfile k f = 1) ↔ detDeg f ≤ d := sorry
-theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((n : ℝ) / 2 - (profileEndpoint f : ℝ)) /
-            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
-
--- Approximation profile upper/lower bounds and hypothesis tree: 10 results
 theorem approximationProfile_le_min {n : ℕ} (d : ℕ) (f : BoolFun n) :
     approximationProfile d f ≤ min ((2 ^ n + 1) ^ (Nat.choose n (d + 1))) (chowClass d f).card := sorry
 theorem approximationProfile_le_congruence {n d : ℕ} (hd : d + 1 ≤ n) (f : BoolFun n) :
@@ -592,32 +576,6 @@ def SubthresholdLargeWeightTailHypothesis : Prop :=
             (2 : ℝ) ^ (-normSqR (intToReal n φ)) ≤
           (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
 
--- Reverse Minkowski decomposition and subthreshold breakdown: 6 results
-theorem rmLargeWeightTail_eq_empty_of_superthreshold {n : ℕ} (Λ : Submodule ℤ (IntFun n))
-    (A : ℝ) (m : ℕ) (F : Finset (IntFun n))
-    (hα : rmDecayParam Λ A m ≤ Real.log 2) (hA : A ≤ (2 : ℝ) ^ n) :
-    rmLargeWeightTail Λ A m F = ∅ := sorry
-theorem rmShortVectors_sum_le_of_reverseMinkowski
-    (hRM : ReverseMinkowskiHypothesis) {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
-    (hsemi : ∀ P : Submodule ℤ (IntFun n), P ≤ Λ → 0 < latticeRank P →
-      ((2 : ℝ) ^ (A / ((2 ^ n - m : ℕ) : ℝ))) ^ (latticeRank P) ≤ latticeDet P)
-    (F : Finset (IntFun n)) (hF : ∀ v ∈ F, v ∈ Λ ∧ v ≠ 0) :
-    ∑ v ∈ rmShortVectors Λ A m F, (2 : ℝ) ^ (-normSqR (intToReal n v)) ≤
-      (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A) := sorry
-theorem tendsto_rmDecayParam_atTop_subthreshold {d : ℕ → ℕ}
-    (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
-    Tendsto (fun n : ℕ =>
-      rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)))
-      atTop atTop := sorry
-theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
-    (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
-    Tendsto (fun n : ℕ =>
-      ((((2 : ℝ) ^ n - A_nd n (d n + 1)) * Real.log 2) /
-        (rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)) -
-          Real.log 2)) / (2 : ℝ) ^ n) atTop (nhds 0) := sorry
-
-
-
 -- Discharging ReverseMinkowskiHypothesis and unconditional theorems: 9 results
 theorem reverseMinkowskiHypothesis : ReverseMinkowskiHypothesis := sorry
 theorem lemma_weighted_unconditional {d : ℕ → ℕ}
@@ -634,12 +592,6 @@ theorem thm_A_unconditional {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
         |((n : ℝ) / 2 - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
-theorem cor_gap_unconditional (hTD : ThresholdDegreeCentralHypothesis) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-        |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
 theorem thm_A_formalBall_unconditional {ε : ℝ} (hε : 0 < ε) :
@@ -706,24 +658,6 @@ theorem tendsto_prob_threshDeg_lower_tail {ε : ℝ} (hε : 0 < ε) :
       atTop (nhds 1) := sorry
 theorem cor_gap_lower_unconditional {ε : ℝ} (hε : 0 < ε) :
     whpF (fun n f => 1 / 2 - ε < ((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ))) := sorry
-
-theorem thresholdDegreeCentral_of_upperTail (hU : ThresholdDegreeUpperTailHypothesis) :
-    ThresholdDegreeCentralHypothesis := sorry
-
-theorem cor_gap_of_upperTail (hU : ThresholdDegreeUpperTailHypothesis) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
-
-theorem cor_gap_of_upperHalfCeil (hU : ThresholdDegreeUpperHalfCeilHypothesis) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
-
 
 -- Torus Fourier inversion, major-arc bound, and minor-arc reduction (H3c -> H2c): 6 results
 open MeasureTheory
@@ -957,25 +891,6 @@ noncomputable def a1Param {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (Γ : Subgroup (Equiv.Perm Λ)) : ℝ :=
   sSup { x : ℝ | ∃ s : ℕ, 1 ≤ s ∧ s ≤ Fintype.card Λ ∧ (s : ℝ) ^ 2 < phiParam Γ s ∧ x = phiParam Γ s }
 
-def BourgainKalaiBoundedVarianceHypothesis : Prop :=
-  ∃ c_BK : ℝ, 0 < c_BK ∧ ∃ M₀ : ℕ, ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ],
-    M₀ ≤ Fintype.card Λ → ∀ (Γ : Subgroup (Equiv.Perm Λ)), (∀ x y : Λ, ∃ g ∈ Γ, g x = y) →
-    ∀ (P : Finset Λ → Prop), (∀ U V : Finset Λ, U ⊆ V → P U → P V) →
-    (∀ g ∈ Γ, ∀ U : Finset Λ, P (U.image g) ↔ P U) →
-    ∀ u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4), finErasureProb Λ P u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4) →
-    c_BK * a1Param Γ * finErasureProb Λ P u * (1 - finErasureProb Λ P u) ≤ deriv (finErasureProb Λ P) u
-
-theorem upperHalfCeil_of_bourgainKalai (hBK : BourgainKalaiBoundedVarianceHypothesis) :
-    ThresholdDegreeUpperHalfCeilHypothesis := sorry
-
-theorem cor_gap_of_bourgainKalai (hBK : BourgainKalaiBoundedVarianceHypothesis) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
-
-
 theorem a1Param_bounds_of_transitive {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (hcard : 3 ≤ Fintype.card Λ) (Γ : Subgroup (Equiv.Perm Λ))
     (htrans : ∀ x y : Λ, ∃ g ∈ Γ, g x = y) :
@@ -991,5 +906,65 @@ theorem friedgut_kalai_biased {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (1 / 64 : ℝ) * Real.log (Fintype.card Λ : ℝ) *
       finErasureProb Λ P u * (1 - finErasureProb Λ P u) ≤
       deriv (finErasureProb Λ P) u := sorry
+
+
+noncomputable def biasedWeight {Λ : Type*} [Fintype Λ] (u : ℝ) (U : Finset Λ) : ℝ :=
+  u ^ U.card * (1 - u) ^ (Fintype.card Λ - U.card)
+
+noncomputable def biasedExpect (Λ : Type*) [Fintype Λ] (u : ℝ) (f : Finset Λ → ℝ) : ℝ :=
+  ∑ U : Finset Λ, biasedWeight u U * f U
+
+noncomputable def biasedCoordChar (u : ℝ) (b : Bool) : ℝ :=
+  if b then Real.sqrt ((1 - u) / u) else -Real.sqrt (u / (1 - u))
+
+noncomputable def biasedChar {Λ : Type*} [DecidableEq Λ] (u : ℝ) (S U : Finset Λ) : ℝ :=
+  ∏ i ∈ S, biasedCoordChar u (decide (i ∈ U))
+
+noncomputable def biasedFourier (Λ : Type*) [Fintype Λ] [DecidableEq Λ]
+    (u : ℝ) (f : Finset Λ → ℝ) (S : Finset Λ) : ℝ :=
+  biasedExpect Λ u (fun U => f U * biasedChar u S U)
+
+def LowDegreeShellDecayHypothesis : Prop :=
+  ∃ c : ℝ, 0 < c ∧
+    ∀ᶠ n : ℕ in atTop,
+      ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ],
+        ∀ u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4),
+          ∀ (P : Finset Λ → Prop),
+            let μ := finErasureProb Λ P u
+            let ind : Finset Λ → ℝ := fun U => letI := Classical.decPred P; if P U then 1 else 0
+            μ ∈ Set.Icc (1 / 4 : ℝ) (3 / 4) →
+            (∑ T : Finset Λ, (T.card : ℝ) * (biasedFourier Λ u ind T) ^ 2) ≤
+              (c / 4) * (n : ℝ) * Real.log (n : ℝ) * (μ * (1 - μ)) →
+            (∀ S : Finset Λ, S.card = Nat.sqrt n →
+              (∑ T ∈ Finset.univ.filter (fun T : Finset Λ =>
+                  S ⊆ T ∧ T.card ≤ Nat.floor (c * (n : ℝ) * Real.log (n : ℝ))),
+                (biasedFourier Λ u ind T) ^ 2) ≤
+                Real.exp (-(1 / 5 : ℝ) * (n : ℝ) * Real.log (n : ℝ)) * (μ * (1 - μ))) →
+            (∑ T ∈ Finset.univ.filter (fun T : Finset Λ =>
+                n / 16 < T.card ∧ T.card ≤ Nat.floor (c * (n : ℝ) * Real.log (n : ℝ))),
+              (biasedFourier Λ u ind T) ^ 2) <
+              (1 / 2 : ℝ) * (μ * (1 - μ))
+
+theorem orbit_generalized_influence_le {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    (Γ : Subgroup (Equiv.Perm Λ)) (P : Finset Λ → Prop)
+    (hinv : ∀ g ∈ Γ, ∀ U : Finset Λ, P (U.image g) ↔ P U)
+    {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1)
+    (S : Finset Λ) (hS : 1 ≤ S.card) (D : ℕ) :
+    let μ := finErasureProb Λ P u
+    let ind : Finset Λ → ℝ := fun U => letI := Classical.decPred P; if P U then 1 else 0
+    (∑ T ∈ Finset.univ.filter (fun T : Finset Λ => S ⊆ T ∧ T.card ≤ D),
+      (biasedFourier Λ u ind T) ^ 2) ≤
+      ((D.choose S.card : ℝ) / (orbitCard Γ S : ℝ)) * (μ * (1 - μ)) := sorry
+
+theorem upperHalfCeil_of_lowDegreeShellDecay (hL : LowDegreeShellDecayHypothesis) :
+    ThresholdDegreeUpperHalfCeilHypothesis := sorry
+
+theorem cor_gap_of_lowDegreeShellDecay (hL : LowDegreeShellDecayHypothesis)
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
 
 end Anthony2026
