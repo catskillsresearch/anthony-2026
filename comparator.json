@@ -72,7 +72,13 @@
     "Anthony2026.not_minorArcIntegralHypothesis",
     "Anthony2026.not_nearIntegerMinorArcHypothesis",
     "Anthony2026.isLinearSubthresholdProfileSeq_of_log",
-    "Anthony2026.not_isLinearSubthresholdProfileSeq_nearThresholdSeq"
+    "Anthony2026.not_isLinearSubthresholdProfileSeq_nearThresholdSeq",
+    "Anthony2026.nearMinorArc_eq_empty_of_energy_bound",
+    "Anthony2026.isSubthresholdProfileSeq_of_linear_frac",
+    "Anthony2026.collisionProb_le_two_mul_rpow_of_linear_frac",
+    "Anthony2026.thm_approximationProfile_lower_unconditional_of_linear_frac",
+    "Anthony2026.thm_approximationProfile_lower_unconditional_of_linear_regime",
+    "Anthony2026.thm_normalizedProfile_lower_half_unconditional_of_linear_regime"
   ],
   "definition_names": [],
   "permitted_axioms": [

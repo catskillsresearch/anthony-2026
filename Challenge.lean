@@ -13,19 +13,19 @@ public import Mathlib.Topology.Order.ScottTopology
 /-!
 # Palomar Challenge: Formalization of Fourier levels to determine a random Boolean function
 
-Standalone statement module for the 71 compared theorems in `comparator.json`:
+Standalone statement module for the 77 compared theorems in `comparator.json`:
 - 13 core theorems from Martin Anthony, *"How many Fourier levels determine a random Boolean
   function?"*, arXiv:2612.47375v1 (2026);
 - 10 finite formal-ball bridge theorems and 10 approximation-profile results connecting Anthony's Fourier determination degree to
   Chongyun Zhao and Xiaoquan Xu, *"Finite approximation and quasicontinuity of formal balls
   with discrete radii"*, arXiv:2612.40920v1 (2026);
 - unconditional Reverse Minkowski, threshold-degree, torus Fourier and minor-arc results,
-  including the unconditional logarithmic-regime profile lower bound, and 11 hypothesis-audit
+  including the unconditional linear-regime and constant-fraction profile lower bounds, and 11 hypothesis-audit
   declarations. Theorems assuming a hypothesis refuted as stated stay in the library and are
   not compared here.
 
 All definitions and instances below are verbatim copies of those in `Anthony2026/` and are
-completely sorry-free. The only `sorry` terms are the 71 theorem proofs.
+completely sorry-free. The only `sorry` terms are the 77 theorem proofs.
 -/
 
 @[expose] public section
@@ -917,5 +917,43 @@ theorem isLinearSubthresholdProfileSeq_of_log {d : ℕ → ℕ} (hd : IsLogSubth
 
 theorem not_isLinearSubthresholdProfileSeq_nearThresholdSeq :
     ¬ IsLinearSubthresholdProfileSeq nearThresholdSeq := sorry
+
+
+-- Unconditional linear-regime and constant-fraction profile lower bounds (Anthony2026/LinearRegime.lean)
+
+theorem nearMinorArc_eq_empty_of_energy_bound {n k : ℕ}
+    (hbound : 16 * (4 : ℝ) ^ k * (m_nd n k : ℝ) ^ 3 *
+      max ((Real.log 2 / Real.pi ^ 2) * A_nd n k) 0 < (2 : ℝ) ^ n) :
+    nearMinorArc n k = ∅ := sorry
+
+theorem isSubthresholdProfileSeq_of_linear_frac {d : ℕ → ℕ}
+    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 32) :
+    IsSubthresholdProfileSeq d := sorry
+
+theorem collisionProb_le_two_mul_rpow_of_linear_frac {d : ℕ → ℕ}
+    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 32) :
+    ∀ᶠ n : ℕ in atTop,
+      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n =>
+          SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) /
+        ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤
+        2 * (2 : ℝ) ^ (-A_nd n (d n + 1)) := sorry
+
+theorem thm_approximationProfile_lower_unconditional_of_linear_frac {d : ℕ → ℕ}
+    (hd : ∀ᶠ n : ℕ in atTop, d n + 1 ≤ n / 32)
+    {ε : ℝ} (hε : 0 < ε) :
+    whpF (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
+
+theorem thm_approximationProfile_lower_unconditional_of_linear_regime {d : ℕ → ℕ}
+    (hd : IsLinearSubthresholdProfileSeq d)
+    {ε : ℝ} (hε : 0 < ε) :
+    whpF (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
+
+theorem thm_normalizedProfile_lower_half_unconditional_of_linear_regime {d : ℕ → ℕ}
+    (hd : IsLinearSubthresholdProfileSeq d)
+    {ε : ℝ} (hε : 0 < ε) :
+    whpF (fun n f => (1 - ε) * ((n : ℝ) / 2) ≤
+      Real.logb 2 (approximationProfile (d n) f : ℝ) / (Nat.choose n (d n + 1) : ℝ)) := sorry
 
 end Anthony2026
