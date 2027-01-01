@@ -1,0 +1,28 @@
+digraph Anthony2026 {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#eef7f2", color="#147850", fontname="Helvetica", fontsize=10, margin="0.14,0.08"];
+  edge [color="#147850", penwidth=1.2, arrowsize=0.8];
+
+  BC [label="Fourier analysis on the Boolean cube\nand the generalized Chow theorem"];
+  MC [label="Concentration of the determination\ndegree about its median"];
+  BA [label="Binomial identities and\nlocal Stirling asymptotics"];
+  CC [label="Hoeffding tail bounds and\nweighted Chow-vector counting"];
+  AB [label="Rounding estimates, large classes,\nand the lower bound"];
+  LD [label="Gram determinants and the\nopposite-face determinant inequality"];
+  LT [label="Subset weights and semistability\nof degree-bounded lattices"];
+  RC [label="Rival counting, reverse Minkowski\nupper bound, and Theorem 1"];
+  BR [label="A bridge to formal balls\nwith discrete radii", fillcolor="#e8f0fa", color="#1c4e80"];
+  CQ [label="Exploratory counterexamples\non Cantor space", fillcolor="#fdf5e6", color="#8c5a00"];
+
+  MC -> BC;
+  BA -> BC;
+  CC -> BA;
+  AB -> CC;
+  LD -> BA;
+  LD -> MC;
+  LT -> LD;
+  RC -> LT;
+  RC -> AB;
+  BR -> RC;
+  CQ -> BR;
+}

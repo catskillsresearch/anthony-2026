@@ -50,7 +50,7 @@ def sources():
     for f in files:
         src = open(f, encoding="utf-8").read()
         for k, line in enumerate(strip(src).splitlines(), 1):
-            if f != "Anthony2026Comparator/Challenge.lean" and SORRY.search(line):
+            if f != "Challenge.lean" and SORRY.search(line):
                 errs.append(f"{f}:{k}: sorry is not allowed")
             if AXIOM.search(line):
                 errs.append(f"{f}:{k}: axiom is not allowed")
@@ -58,7 +58,7 @@ def sources():
 
 
 CHALLENGE_SORRY_WARN = re.compile(
-    r"^\s*warning:\s+Anthony2026Comparator/Challenge\.lean:\d+:\d+:\s+declaration uses .sorry.\s*$"
+    r"^\s*warning:\s+Challenge\.lean:\d+:\d+:\s+declaration uses .sorry.\s*$"
 )
 
 
