@@ -28,6 +28,7 @@ jobs:
         with:
           path: |
             .lake
+            vendor/annals_reverse_minkowski/.lake
             ~/.cache/mathlib
           key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
           restore-keys: |

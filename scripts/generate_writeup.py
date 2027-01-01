@@ -134,6 +134,13 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
     decide, abel, rfl, symm, trans, rwa, simpa, filter_upwards, change, conv_rhs, conv_lhs
   },
   literate=
+    {ψ}{$\psi$}1
+    {ℒ}{$\mathcal{L}$}1
+    {ρ}{$\rho$}1
+    {ᵢ}{$_i$}1
+    {⟪}{$\langle$}1
+    {⟫}{$\rangle$}1
+    {’}{'}1
     {α}{{\ensuremath{\alpha}}}1
     {β}{{\ensuremath{\beta}}}1
     {γ}{{\ensuremath{\gamma}}}1
@@ -473,9 +480,9 @@ Markov & \textbf{Proved outright} & \texttt{prob\_condNextClassAvg\_gt\_le}: exa
 H1b & Proved from H2a + H2b & \texttt{SubthresholdExpectedRivalsHypothesis}: $1 + \mathbb{E}[|[f]_{d+1}| - 1] \le 2^{2^n - A_{n,d+1} + \delta(A_{n,d+1} - A_{n,d})}$, proved via \texttt{subthresholdExpectedRivals\_of\_latticeTheta}. \\
 H2a & \textbf{Proved outright} & \texttt{vanishChow\_semistable}: semistability of $\Lambda_{d+1}$ at scale $\Delta = 2^{A_{n,d+1}/(2^n - m_{n,d+1})}$, proved from Appendix~A (\texttt{thm\_lattice\_vanishChow}). \\
 H2b & Proved from H3a + H3b & \texttt{SubthresholdLatticeThetaHypothesis}: subthreshold lattice-theta bound $1 + \sum_{\phi \in F} 2^{-\|\phi\|_2^2} \le 2^{2^n - A + \delta s}$, proved via \texttt{subthresholdLatticeTheta\_of\_reverseMinkowski\_and\_tail}. \\
-H3a & \textbf{Shared (Thm.~1)} & \texttt{ReverseMinkowskiHypothesis}: unconditionally bounds the short-vector sum (\texttt{rmShortVectors\_sum\_le\_of\_reverseMinkowski}); above threshold the complementary tail is empty (\texttt{rmLargeWeightTail\_eq\_empty\_of\_superthreshold}). \\
+H3a & \textbf{Proved (vendored RSD)} & \texttt{reverseMinkowskiHypothesis}: proved outright from vendored \texttt{Submission.theorem\_1\_2} (\cite{RegevStephensDavidowitz2024}) in \texttt{ReverseMinkowskiBridge.lean}; discharges H3a unconditionally (\texttt{rmShortVectors\_sum\_le}, \texttt{thm\_A\_unconditional}). \\
 Gap & \textbf{Proved outright} & \texttt{tendsto\_rmDecayParam\_atTop\_subthreshold} \& \texttt{tendsto\_rmWeightCutoff\_div\_two\_pow\_zero}: for $d(n) = o(n)$, $\alpha_n = \pi\tau_n^2/\Delta_n^2 \to \infty$ and the controlled weight cutoff $R_n / 2^n \to 0$, leaving typical weights $w(\phi) \approx 2^{n-1}$ outside H3a. \\
-H3b & \textbf{Open leaf} & \texttt{SubthresholdLargeWeightTailHypothesis}: controls only the large-weight tail \texttt{rmLargeWeightTail} above $R_n$; with H3a yields the end-to-end bound \texttt{thm\_approximationProfile\_lower\_of\_reverseMinkowski\_and\_tail}. \\
+H3b & \textbf{Open leaf} & \texttt{SubthresholdLargeWeightTailHypothesis}: controls only the large-weight tail \texttt{rmLargeWeightTail} above $R_n$; alone yields H2b (\texttt{subthresholdLatticeTheta\_of\_tail}) and the end-to-end bound (\texttt{thm\_approximationProfile\_lower\_of\_tail}). \\
 H2c & \textbf{Open leaf ($\Leftrightarrow$ H1b)} & \texttt{ChowCollisionHypothesis}: equivalent probabilistic leaf (\texttt{subthresholdExpectedRivals\_iff\_chowCollision}), bounding $\Pr_{f,g}(\mathcal{C}_{d+1}(f) = \mathcal{C}_{d+1}(g)) \le 2^{-A_{n,d+1} + \delta \Delta A}$. \\
 \bottomrule
 \end{tabularx}
@@ -499,6 +506,23 @@ This module formalizes the deterministic upper bounds for $N_d(f)$ (the class-si
 
 """)
     parts.append(render_listing("Anthony2026/ApproximationProfile.lean"))
+
+    parts.append(r"""\section{Discharging the reverse Minkowski hypothesis via vendored Theorem 1.2}\label{sec:rmbridge}
+
+\emph{(AI-generated mathematical English translation of the Lean code.)}
+To eliminate \texttt{ReverseMinkowskiHypothesis} as an unproved assumption, the repository vendors a complete frozen copy of \texttt{annals\_reverse\_minkowski} (301 Lean files, 78,971 lines, Apache-2.0, all transitively imported by \texttt{Submission.lean}) as a Lake local path dependency under \texttt{vendor/annals\_reverse\_minkowski/}. In accordance with our vendored-code policy, we do not reprint unmodified vendored files here; instead we record the exact upstream provenance chain and port changes:
+\begin{itemize}
+  \item Direct vendored snapshot: \texttt{benblackthorn/formalizations} at commit \texttt{733d2233260fddcca0141156f6588b416f7ec5cb}, path \texttt{hadamard-counting/vendor/annals\_reverse\_minkowski} (ported to Lean/Mathlib v4.36.0 by Benedek Blackthorn).
+  \item Upstream proof: \texttt{SkidanovAlex/leaneval-deepseek} at commit \texttt{896822d055dbaee35de1ca04cf46c2bf203000c9} (\texttt{annals\_reverse\_minkowski}).
+  \item Theorem statement: Katerina Hristova in \texttt{ImperialCollegeLondon/AnnalsChallenge} at commit \texttt{e32eb1411db0d700ca874dd695aea92f78699db8} (\texttt{2024-199-1-ReverseMinkowski.lean}), formalizing Theorem~1.2 of Regev and Stephens-Davidowitz~\cite{RegevStephensDavidowitz2024}.
+  \item Definitions (\texttt{ChallengeDeps.lean}): \texttt{leanprover/lean-eval} at commit \texttt{dd42cf4ae36899031a9c40768adac775734d11ed}.
+  \item Port to Lean/Mathlib v4.37.1: 270 Lean files are verbatim unmodified; 31 Lean files and \texttt{lakefile.toml} received minimal API updates (\texttt{Real/Complex.exp\_natCast\_mul}, \texttt{AddCircle.fourier}, \texttt{ContinuousLinearMap.smulRightL} 5-type signature, \texttt{SchwartzMap.memLp} nonzero-exponent argument, \texttt{parallelepiped} explicit scalar ring, \texttt{Mathlib.Analysis.Convex.Gauge} import, and renamed deprecation lemmas), with \texttt{-DwarningAsError=true} preserved. A complete file-by-file table appears in \texttt{vendor/annals\_reverse\_minkowski/PROVENANCE.md}, alongside the retained upstream \texttt{LICENSE} and \texttt{NOTICE}.
+\end{itemize}
+
+In \texttt{Anthony2026/ReverseMinkowskiBridge.lean}, we embed any rank-$r$ integer lattice $\Lambda \le \mathbb{Z}^{Q_n}$ semistable at scale $\Delta > 0$ via $v \mapsto \Delta^{-1} v$ into $\mathbb{R}^{Q_n}$, map its $r$-dimensional real span isometrically onto \texttt{EuclideanSpace $\mathbb{R}$ (Fin $r$)}, verify discreteness, full-rank lattice structure (\texttt{IsZLattice}), and the sublattice determinant bound $\mathrm{determinant}(\mathcal{L}') = \mathrm{latticeDet}(P)/\Delta^{\mathrm{rank}(P)} \ge 1$, and apply \texttt{Submission.theorem\_1\_2} (whose constants $t = 10(\ln r + 2)$ and $\rho_{1/t}(\mathcal{L}) \le 3/2$ match \texttt{ReverseMinkowskiHypothesis} verbatim after subtracting the zero vector). This proves \texttt{reverseMinkowskiHypothesis} outright with only standard axioms, yielding unconditional versions of Lemma~3.1, Eq.~(3.2), Theorem~1 (\texttt{thm\_A\_unconditional}), Corollary~1.1 (assuming only threshold-degree centrality), the formal-ball and profile-endpoint restatements of Theorem~1, and the approximation-profile lower bound from the single remaining open leaf H3b (\texttt{thm\_approximationProfile\_lower\_of\_tail}).
+
+""")
+    parts.append(render_listing("Anthony2026/ReverseMinkowskiBridge.lean"))
 
     parts.append(r"""\bibliographystyle{plainnat}
 \bibliography{references}

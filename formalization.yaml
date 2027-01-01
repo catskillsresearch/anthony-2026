@@ -9,10 +9,10 @@ project:
     a formal-ball bridge connecting Anthony's Fourier determination degree to
     Chongyun Zhao and Xiaoquan Xu, "Finite approximation and quasicontinuity of
     formal balls with discrete radii", arXiv:2612.40920v1 (2026). Compared results
-    (39): 13 core results from Anthony (2026) (generalized Chow theorem,
+    (48): 13 core results from Anthony (2026) (generalized Chow theorem,
     Proposition 2.1, lower bound of Theorem 1, Eq. 3.1, Lemma 3.1, Eq. 3.2,
     Theorem 1, Corollary 1.1, Theorem 2 squaring/median-step/upper-tail/lower-tail
-    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems and 16 approximation-profile theorems
+    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems and 16 approximation-profile theorems, and 9 unconditional theorems discharging ReverseMinkowskiHypothesis via the vendored Regev-Stephens-Davidowitz proof
     (ultrametric inequality, closed-ball/Chow-class identity, isolation-index
     identity, covering-number identity, Theorem 1 in formal-ball language, and
     conditional Zhao-Xu quasicontinuity transfer, and four results on the approximation profile: its identification as a local covering number, its endpoint, and Theorem 1 restated at that endpoint; plus deterministic upper bounds, the Cauchy-Schwarz reduction, the unconditional typical-class lower bound H1a, the conditional hard-direction lower bounds, and the recursive hypothesis tree reducing H0 to H1b and down to the open leaves SubthresholdLatticeThetaHypothesis and ChowCollisionHypothesis). All Solution proofs are
@@ -63,7 +63,7 @@ sources:
     year: 2017
     arxiv: "1611.05979"
     relationship: background
-    note: "Theorem 1.2 is passed as the explicit hypothesis ReverseMinkowskiHypothesis in Lemma 3.1, Theorem 1, and Corollary 1.1."
+    note: "Theorem 1.2 (Annals of Mathematics 199(1), 2024, DOI 10.4007/annals.2024.199.1.1) is now proved outright in vendor/annals_reverse_minkowski (vendored from benblackthorn/formalizations@733d2233260fddcca0141156f6588b416f7ec5cb; upstream SkidanovAlex/leaneval-deepseek, Katerina Hristova / AnnalsChallenge, leanprover/lean-eval) and bridged to ReverseMinkowskiHypothesis in Anthony2026/ReverseMinkowskiBridge.lean, making Theorem 1 unconditional."
   - title: "Almost every Boolean function has central threshold degree"
     authors: ["Martin Anthony"]
     type: preprint
@@ -75,7 +75,7 @@ sources:
 status:
   scope: >-
     All main theorems of Anthony (2026) and the finite-n formal-ball bridge to
-    Zhao-Xu (2026) are formalized and compared across 39 declarations in
+    Zhao-Xu (2026) are formalized and compared across 48 declarations in
     comparator.json. No errors or counterexamples were found in Anthony (2026).
     Anthony2026/Bridge.lean also states ApproximationProfileQuestion, an open question
     about the approximation profile of a random Boolean function, as a named proposition
@@ -320,6 +320,60 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
+    - declaration: "Anthony2026.reverseMinkowskiHypothesis"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.lemma_weighted_unconditional"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.location_bounds_unconditional"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_A_unconditional"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.cor_gap_unconditional"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_A_formalBall_unconditional"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_A_approximationProfile_unconditional"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.subthresholdLatticeTheta_of_tail"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_approximationProfile_lower_of_tail"
+      file: "Anthony2026/ReverseMinkowskiBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -350,6 +404,6 @@ review:
 
 limitations:
   - "Neither Martin Anthony nor Chongyun Zhao or Xiaoquan Xu participated in, reviewed, or endorsed this formalization, and none of them was contacted."
-  - "The Regev-Stephens-Davidowitz reverse Minkowski theorem (arXiv:1611.05979, Theorem 1.2) is passed as the explicit Prop hypothesis ReverseMinkowskiHypothesis in Lemma 3.1, Theorem 1, and Corollary 1.1."
+  - "ReverseMinkowskiHypothesis is now discharged outright via the vendored proof in vendor/annals_reverse_minkowski (ported from Mathlib v4.36.0 to v4.37.1; see vendor/annals_reverse_minkowski/PROVENANCE.md), yielding unconditional versions of Lemma 3.1, Theorem 1, and the formal-ball/profile endpoint theorems while preserving all earlier conditional signatures."
   - "Threshold-degree centrality around n/2 (Anthony 1995 & Anthony 2026, arXiv:2610.15057v2) is passed as the explicit Prop hypothesis ThresholdDegreeCentralHypothesis in Corollary 1.1."
   - "The main domain-theoretic theorems of Zhao and Xu (arXiv:2612.40920v1) are passed as explicit Prop hypotheses (ZhaoXuDcpoHypothesis, ZhaoXuQuasicontinuousHypothesis, ZhaoXuScottLocallyCompactHypothesis) in Anthony2026/Bridge.lean; the finite-n Chow ultrametric and formal-ball dictionary is proved outright."

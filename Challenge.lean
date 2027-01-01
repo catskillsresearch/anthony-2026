@@ -753,4 +753,63 @@ theorem thm_approximationProfile_lower_of_reverseMinkowski_and_tail
         Real.logb 2 (approximationProfile (d n) f : ℝ)))
       atTop (nhds 1) := sorry
 
+
+-- Discharging ReverseMinkowskiHypothesis and unconditional theorems: 9 results
+
+theorem reverseMinkowskiHypothesis : ReverseMinkowskiHypothesis := sorry
+
+theorem lemma_weighted_unconditional {d : ℕ → ℕ}
+    (hd : ∀ᶠ n in atTop, d n < n)
+    (hA : Tendsto (fun n : ℕ => A_nd n (d n) / (2 : ℝ) ^ n - Real.logb 2 (n : ℝ)) atTop atTop) :
+    Tendsto (fun n : ℕ => expectedRivals n (d n)) atTop (nhds 0) := sorry
+
+theorem location_bounds_unconditional :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+        lowerDeg n ≤ detDeg f ∧ detDeg f ≤ upperDeg n)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem thm_A_unconditional {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+        |((n : ℝ) / 2 - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem cor_gap_unconditional (hTD : ThresholdDegreeCentralHypothesis) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+        |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem thm_A_formalBall_unconditional {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((n : ℝ) / 2 - (ballIsolationIndex f : ℝ)) /
+            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem thm_A_approximationProfile_unconditional {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((n : ℝ) / 2 - (profileEndpoint f : ℝ)) /
+            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
+
+theorem subthresholdLatticeTheta_of_tail
+    (hTail : SubthresholdLargeWeightTailHypothesis) :
+    SubthresholdLatticeThetaHypothesis := sorry
+
+theorem thm_approximationProfile_lower_of_tail
+    (hTail : SubthresholdLargeWeightTailHypothesis)
+    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+        Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) := sorry
+
 end Anthony2026

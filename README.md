@@ -16,9 +16,21 @@ Lean 4 / Mathlib formalization of Martin Anthony, *How many Fourier levels deter
 
 - **Approximation profile bounds and hypothesis tree** (`Anthony2026/ApproximationProfile.lean`): deterministic upper bounds (`approximationProfile_le_min`, `approximationProfile_le_congruence`), exact harmonic / Cauchy–Schwarz / Markov reductions, unconditional typical-class lower bound (`typicalClass_lower_bound`, Node H1a) and lattice semistability (`vanishChow_semistable`, Node H2a), and the recursive hypothesis tree reducing the conditional lower bound (`thm_approximationProfile_lower`, `thm_normalizedProfile_lower_half`) from `ConditionalAntiConcentrationHypothesis` (H0) through `SubthresholdExpectedRivalsHypothesis` (H1b) to the lattice-theta node `SubthresholdLatticeThetaHypothesis` (H2b), which is further reduced to `ReverseMinkowskiHypothesis` (H3a, shared with Theorem 1) plus the isolated large-weight tail leaf `SubthresholdLargeWeightTailHypothesis` (H3b), alongside formal proofs (`tendsto_rmDecayParam_atTop_subthreshold`, `tendsto_rmWeightCutoff_div_two_pow_zero`) showing why Reverse Minkowski alone cannot control typical-weight change functions below threshold.
 
+- **Reverse Minkowski bridge and unconditional Theorem 1** (`Anthony2026/ReverseMinkowskiBridge.lean`): discharges `ReverseMinkowskiHypothesis` outright (`reverseMinkowskiHypothesis`) via the vendored proof of Regev–Stephens-Davidowitz Theorem 1.2 in `vendor/annals_reverse_minkowski`, yielding unconditional versions of Lemma 3.1, Eq. (3.2), Theorem 1 (`thm_A_unconditional`), formal-ball / profile-endpoint Theorem 1, and the H2b reduction from H3b alone (`thm_approximationProfile_lower_of_tail`). All earlier conditional theorem versions remain unchanged.
+
+## Vendored Code and Attribution
+
+`vendor/annals_reverse_minkowski/` is a complete frozen local path dependency (301 Lean files, 78,971 lines, all transitively imported by `Submission.lean`; Apache-2.0) providing a sorry-free Lean 4 proof of Theorem 1.2 of Oded Regev and Noah Stephens-Davidowitz, *A reverse Minkowski theorem* (*Annals of Mathematics* 199(1), 2024, DOI `10.4007/annals.2024.199.1.1`):
+
+- Vendored from [`benblackthorn/formalizations`](https://github.com/benblackthorn/formalizations) at commit `733d2233260fddcca0141156f6588b416f7ec5cb` (`hadamard-counting/vendor/annals_reverse_minkowski`, ported by Benedek Blackthorn).
+- Upstream proof from [`SkidanovAlex/leaneval-deepseek`](https://github.com/SkidanovAlex/leaneval-deepseek) at commit `896822d055dbaee35de1ca04cf46c2bf203000c9` (`annals_reverse_minkowski`).
+- Theorem statement by Katerina Hristova in [`ImperialCollegeLondon/AnnalsChallenge`](https://github.com/ImperialCollegeLondon/AnnalsChallenge) at commit `e32eb1411db0d700ca874dd695aea92f78699db8` (`AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean`).
+- `ChallengeDeps.lean` from [`leanprover/lean-eval`](https://github.com/leanprover/lean-eval) at commit `dd42cf4ae36899031a9c40768adac775734d11ed`.
+- Ported from Lean/Mathlib v4.36.0 to v4.37.1 (32 files updated, 270 Lean files verbatim unmodified). See `vendor/annals_reverse_minkowski/PROVENANCE.md`, `LICENSE`, and `NOTICE` for the complete file-by-file record.
+
 ## Palomar Verification Package
 
-- `Challenge.lean` — standalone statement module for the 39 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + 16 on the approximation profile).
+- `Challenge.lean` — standalone statement module for the 48 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + 16 on the approximation profile + 9 unconditional theorems discharging `ReverseMinkowskiHypothesis`).
 - `Solution.lean` — imports `Anthony2026` with zero `sorry` and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `comparator.json` and `formalization.yaml` — validated against `bimt-palomar-validation`.
 

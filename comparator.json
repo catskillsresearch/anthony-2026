@@ -40,7 +40,16 @@
     "Anthony2026.tendsto_rmDecayParam_atTop_subthreshold",
     "Anthony2026.tendsto_rmWeightCutoff_div_two_pow_zero",
     "Anthony2026.subthresholdLatticeTheta_of_reverseMinkowski_and_tail",
-    "Anthony2026.thm_approximationProfile_lower_of_reverseMinkowski_and_tail"
+    "Anthony2026.thm_approximationProfile_lower_of_reverseMinkowski_and_tail",
+    "Anthony2026.reverseMinkowskiHypothesis",
+    "Anthony2026.lemma_weighted_unconditional",
+    "Anthony2026.location_bounds_unconditional",
+    "Anthony2026.thm_A_unconditional",
+    "Anthony2026.cor_gap_unconditional",
+    "Anthony2026.thm_A_formalBall_unconditional",
+    "Anthony2026.thm_A_approximationProfile_unconditional",
+    "Anthony2026.subthresholdLatticeTheta_of_tail",
+    "Anthony2026.thm_approximationProfile_lower_of_tail"
   ],
   "definition_names": [],
   "permitted_axioms": [
