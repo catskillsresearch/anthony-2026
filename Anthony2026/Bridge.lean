@@ -628,4 +628,251 @@ theorem chowFormalBall_isDcpo_direct (n : ℕ) :
   refine ⟨m, ⟨fun x hx => hm_ub x ((Set.Finite.mem_toFinset _).mpr hx),
     fun u hu => hu hmD⟩⟩
 
+/-! ## 4. The approximation profile and a joint open question -/
+
+/-- The degree-`d` Chow vector of `f`: its Chow coefficients on subsets of size at most `d`. -/
+def chowVector {n : ℕ} (d : ℕ) (f : BoolFun n) : {S : Finset (Fin n) // S.card ≤ d} → ℤ :=
+  fun S => chowCoeff f S.1
+
+/-- The approximation profile `N_d(f)`: the number of distinct degree-`(d+1)` Chow vectors
+    among the functions `g ∈ [f]_d`. -/
+def approximationProfile {n : ℕ} (d : ℕ) (f : BoolFun n) : ℕ :=
+  ((chowClass d f).image (chowVector (d + 1))).card
+
+/-- The endpoint of the approximation profile: the least level from which `N_k(f) = 1`
+    at every subsequent level `k`. -/
+noncomputable def profileEndpoint {n : ℕ} (f : BoolFun n) : ℕ :=
+  sInf {d : ℕ | ∀ k : ℕ, d ≤ k → approximationProfile k f = 1}
+
+lemma chowVector_eq_iff {n d : ℕ} {f g : BoolFun n} :
+    chowVector d f = chowVector d g ↔ SameChowUpTo d f g := by
+  constructor
+  · intro h S hS
+    exact congrFun h ⟨S, hS⟩
+  · intro h
+    funext S
+    exact h S.1 S.2
+
+/-- Closed balls are Chow classes at every natural-number level, including levels beyond `n`. -/
+lemma chowDist_le_iff_mem_chowClass {n : ℕ} (f g : BoolFun n) (d : ℕ) :
+    chowDist f g ≤ (2 : ℝ) ^ (-(d : ℤ)) ↔ g ∈ chowClass d f := by
+  by_cases hd : d ≤ n
+  · exact Set.ext_iff.mp (closedBall_eq_chowClass f hd) g
+  · have hnd : n ≤ d := by omega
+    constructor
+    · intro h
+      by_cases hfg : f = g
+      · subst hfg
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun _ _ => rfl⟩
+      · have hne : chowAgree f g ≠ (n : ℤ) := fun he => hfg ((chowAgree_eq_n_iff f g).mp he)
+        have hle := chowAgree_le_n f g
+        unfold chowDist at h
+        simp only [hfg, ↓reduceIte] at h
+        rw [zpow_le_zpow_iff_right₀ (by norm_num : (1 : ℝ) < 2)] at h
+        omega
+    · intro hg
+      have hs : SameChowUpTo d f g := (Finset.mem_filter.mp hg).2
+      have hgf : g = f := isDeterminedAt_mono hnd (isDeterminedAt_n f) g hs
+      subst hgf
+      rw [chowDist_self]
+      positivity
+
+lemma mem_chowSpace_closedBall {n : ℕ} (f : BoolFun n) (x : ChowSpace n) (d : ℕ) :
+    x ∈ Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ))) ↔
+      x.val ∈ chowClass d f := by
+  rw [Metric.mem_closedBall]
+  change chowDist x.val f ≤ _ ↔ _
+  rw [chowDist_symm]
+  exact chowDist_le_iff_mem_chowClass f x.val d
+
+/-- **The approximation profile as a covering number.** `N_d(f)` is the least number of
+    closed balls of radius `2^(-(d+1))` needed to cover the closed ball of radius `2^(-d)`
+    around `f`. A minimum cover exists with its centers in that ball, and no cover, even with
+    arbitrary centers, uses fewer balls. -/
+theorem approximationProfile_covering {n : ℕ} (d : ℕ) (f : BoolFun n) :
+    (∃ C : Finset (ChowSpace n),
+      C.card = approximationProfile d f ∧
+      (∀ c ∈ C, c ∈ Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ)))) ∧
+      Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ))) ⊆
+        ⋃ c ∈ C, Metric.closedBall c ((2 : ℝ) ^ (-((d + 1 : ℕ) : ℤ)))) ∧
+    (∀ C : Finset (ChowSpace n),
+      Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ))) ⊆
+        ⋃ c ∈ C, Metric.closedBall c ((2 : ℝ) ^ (-((d + 1 : ℕ) : ℤ))) →
+      approximationProfile d f ≤ C.card) := by
+  classical
+  let V := (chowClass d f).image (chowVector (d + 1))
+  let pick : ({S : Finset (Fin n) // S.card ≤ d + 1} → ℤ) → BoolFun n := fun v =>
+    if h : ∃ g : BoolFun n, g ∈ chowClass d f ∧ chowVector (d + 1) g = v
+    then Classical.choose h else f
+  have hpick : ∀ v ∈ V, pick v ∈ chowClass d f ∧ chowVector (d + 1) (pick v) = v := by
+    intro v hv
+    have h : ∃ g : BoolFun n, g ∈ chowClass d f ∧ chowVector (d + 1) g = v :=
+      Finset.mem_image.mp hv
+    simp only [pick, h, ↓reduceDIte]
+    exact Classical.choose_spec h
+  constructor
+  · refine ⟨V.image (fun v => (⟨pick v⟩ : ChowSpace n)), ?_, ?_, ?_⟩
+    · apply Finset.card_image_of_injOn
+      intro v hv w hw heq
+      have heq' : pick v = pick w := congrArg ChowSpace.val heq
+      rw [← (hpick v hv).2, ← (hpick w hw).2, heq']
+    · intro c hc
+      obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hc
+      exact (mem_chowSpace_closedBall f _ d).mpr (hpick v hv).1
+    · intro x hx
+      have hx' : x.val ∈ chowClass d f := (mem_chowSpace_closedBall f x d).mp hx
+      have hv : chowVector (d + 1) x.val ∈ V := Finset.mem_image.mpr ⟨x.val, hx', rfl⟩
+      refine Set.mem_iUnion.mpr ⟨⟨pick (chowVector (d + 1) x.val)⟩, ?_⟩
+      refine Set.mem_iUnion.mpr ⟨Finset.mem_image.mpr ⟨_, hv, rfl⟩, ?_⟩
+      rw [mem_chowSpace_closedBall]
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      exact chowVector_eq_iff.mp (hpick _ hv).2
+  · intro C hC
+    have hsub : V ⊆ C.image (fun c : ChowSpace n => chowVector (d + 1) c.val) := by
+      intro v hv
+      obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hv
+      have hx : (⟨g⟩ : ChowSpace n) ∈
+          Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ))) :=
+        (mem_chowSpace_closedBall f _ d).mpr hg
+      have := hC hx
+      simp only [Set.mem_iUnion, exists_prop] at this
+      obtain ⟨c, hc, hgc⟩ := this
+      refine Finset.mem_image.mpr ⟨c, hc, ?_⟩
+      have hc' : g ∈ chowClass (d + 1) c.val := by
+        cases c
+        exact (mem_chowSpace_closedBall _ _ _).mp hgc
+      exact chowVector_eq_iff.mpr (Finset.mem_filter.mp hc').2
+    exact (Finset.card_le_card hsub).trans Finset.card_image_le
+
+/-- `[f]_d = {f}` exactly when `d ≥ D_B(f)`, and from that level onward the approximation
+    profile equals one. -/
+theorem approximationProfile_endpoint {n : ℕ} (f : BoolFun n) (d : ℕ) :
+    (chowClass d f = {f} ↔ detDeg f ≤ d) ∧
+    (detDeg f ≤ d → approximationProfile d f = 1) := by
+  have h : chowClass d f = {f} ↔ detDeg f ≤ d := by
+    rw [detDeg_le_iff]
+    constructor
+    · intro he g hg
+      have hm : g ∈ chowClass d f := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hg⟩
+      rw [he] at hm
+      exact Finset.mem_singleton.mp hm
+    · intro hdet
+      ext g
+      simp only [chowClass, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+      constructor
+      · exact hdet g
+      · rintro rfl
+        intro S _
+        rfl
+  refine ⟨h, ?_⟩
+  intro hd
+  unfold approximationProfile
+  rw [h.mpr hd]
+  simp
+
+/-- The approximation profile remains equal to one from level `d` onward if and only if
+    `d ≥ D_B(f)`. -/
+theorem profile_eventually_one_iff {n : ℕ} (f : BoolFun n) (d : ℕ) :
+    (∀ k : ℕ, d ≤ k → approximationProfile k f = 1) ↔ detDeg f ≤ d := by
+  constructor
+  · intro h
+    apply (approximationProfile_endpoint f d).1.mp
+    ext g
+    simp only [Finset.mem_singleton]
+    constructor
+    · intro hg
+      have hstep : ∀ j : ℕ, g ∈ chowClass (d + j) f := by
+        intro j
+        induction j with
+        | zero => simpa using hg
+        | succ j ih =>
+          have hone := h (d + j) (by omega)
+          have hf : f ∈ chowClass (d + j) f :=
+            Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun _ _ => rfl⟩
+          unfold approximationProfile at hone
+          have heq := Finset.card_le_one.mp (le_of_eq hone)
+            (chowVector (d + j + 1) f) (Finset.mem_image.mpr ⟨f, hf, rfl⟩)
+            (chowVector (d + j + 1) g) (Finset.mem_image.mpr ⟨g, ih, rfl⟩)
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, chowVector_eq_iff.mp heq⟩
+      have hn := hstep n
+      have hs : SameChowUpTo (d + n) f g := (Finset.mem_filter.mp hn).2
+      exact isDeterminedAt_mono (by omega : n ≤ d + n) (isDeterminedAt_n f) g hs
+    · rintro rfl
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun _ _ => rfl⟩
+  · intro hd k hk
+    exact (approximationProfile_endpoint f k).2 (hd.trans hk)
+
+/-- The endpoint of the approximation profile is Anthony's Fourier determination degree. -/
+theorem profileEndpoint_eq_detDeg {n : ℕ} (f : BoolFun n) :
+    profileEndpoint f = detDeg f := by
+  unfold profileEndpoint
+  have hs : {d : ℕ | ∀ k : ℕ, d ≤ k → approximationProfile k f = 1} =
+      {d : ℕ | detDeg f ≤ d} := by
+    ext d
+    exact profile_eventually_one_iff f d
+  rw [hs]
+  apply le_antisymm
+  · exact Nat.sInf_le (show detDeg f ≤ detDeg f from le_rfl)
+  · exact Nat.sInf_mem (s := {d : ℕ | detDeg f ≤ d}) ⟨detDeg f, show detDeg f ≤ detDeg f from le_rfl⟩
+
+/-- **Theorem 1 as the endpoint of the approximation profile.** For a uniformly random
+    Boolean function, the level from which the approximation profile becomes constantly one
+    is `n/2 - (1/2 + o(1)) √(n ln n)`. -/
+theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((n : ℝ) / 2 - (profileEndpoint f : ℝ)) /
+            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := by
+  simpa only [profileEndpoint_eq_detDeg] using thm_A hRM hε
+
+/-- The uniform probability of an event for a Boolean function on `n` variables. -/
+noncomputable def uniformBoolProb (n : ℕ) (P : BoolFun n → Prop) : ℝ := by
+  classical
+  exact ((Finset.univ.filter P).card : ℝ) / (Fintype.card (BoolFun n) : ℝ)
+
+/-- **Open question.** Let `f` be a uniformly random Boolean function on `n` variables and
+consider the logarithmic approximation profile `log₂ N_d(f)` across levels `0 ≤ d ≤ n`.
+This proposition combines three questions:
+
+1. **Asymptotics.** For every sequence of levels, is there a deterministic sequence that
+   describes the typical logarithmic profile, on the scale `C(n, d+1) (n+1)` suggested by
+   Anthony's counting of Chow vectors?
+2. **Concentration.** Does the logarithmic profile concentrate about its expectation on
+   that scale?
+3. **Fourier dimension.** Along levels with `d(n)/n → α < 1`, does the normalization
+   `log₂ N_d(f) / C(n, d+1)`, or that quantity divided by `n+1`, converge in probability
+   to a constant depending only on `α`? Such a constant would be a Fourier dimension,
+   analogous to the Banach dimension recovered by Zhao and Xu from the growth of
+   approximation numbers.
+
+This is a recorded open question; it is not assumed by any theorem in this development. -/
+def ApproximationProfileQuestion : Prop :=
+  (∀ d : ℕ → ℕ, (∀ n : ℕ, d n ≤ n) →
+    ∃ L : ℕ → ℝ, ∀ ε : ℝ, 0 < ε →
+      Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+        |Real.logb 2 (approximationProfile (d n) f : ℝ) - L n| ≤
+          ε * ((Nat.choose n (d n + 1) : ℝ) * ((n : ℝ) + 1))))
+        atTop (nhds 1)) ∧
+  (∀ d : ℕ → ℕ, (∀ n : ℕ, d n ≤ n) →
+    ∀ ε : ℝ, 0 < ε →
+      Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+        |Real.logb 2 (approximationProfile (d n) f : ℝ) -
+          (∑ h : BoolFun n, Real.logb 2 (approximationProfile (d n) h : ℝ)) /
+            (Fintype.card (BoolFun n) : ℝ)| ≤
+          ε * ((Nat.choose n (d n + 1) : ℝ) * ((n : ℝ) + 1))))
+        atTop (nhds 1)) ∧
+  (∀ α : ℝ, 0 ≤ α → α < 1 →
+    ∃ κ : ℝ, ∀ d : ℕ → ℕ, (∀ n : ℕ, d n < n) →
+      Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds α) →
+      ((∀ ε : ℝ, 0 < ε →
+        Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+          |Real.logb 2 (approximationProfile (d n) f : ℝ) /
+              (Nat.choose n (d n + 1) : ℝ) - κ| < ε)) atTop (nhds 1)) ∨
+       (∀ ε : ℝ, 0 < ε →
+        Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
+          |Real.logb 2 (approximationProfile (d n) f : ℝ) /
+              ((Nat.choose n (d n + 1) : ℝ) * ((n : ℝ) + 1)) - κ| < ε)) atTop (nhds 1))))
+
 end Anthony2026

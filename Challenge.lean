@@ -11,15 +11,15 @@ public import Mathlib.Topology.Order.ScottTopology
 /-!
 # Palomar Challenge: Formalization of Fourier levels to determine a random Boolean function
 
-Standalone statement module for the 19 compared theorems in `comparator.json`:
+Standalone statement module for the 23 compared theorems in `comparator.json`:
 - 13 core theorems from Martin Anthony, *"How many Fourier levels determine a random Boolean
   function?"*, arXiv:2612.47375v1 (2026);
-- 6 finite formal-ball bridge theorems connecting Anthony's Fourier determination degree to
+- 10 finite formal-ball bridge theorems connecting Anthony's Fourier determination degree to
   Chongyun Zhao and Xiaoquan Xu, *"Finite approximation and quasicontinuity of formal balls
   with discrete radii"*, arXiv:2612.40920v1 (2026).
 
 All definitions and instances below are verbatim copies of those in `Anthony2026/` and are
-completely sorry-free. The only `sorry` terms are the 19 theorem proofs.
+completely sorry-free. The only `sorry` terms are the 23 theorem proofs.
 -/
 
 @[expose] public section
@@ -444,7 +444,22 @@ def ZhaoXuQuasicontinuousHypothesis : Prop :=
     IsAdmissibleRadiusSet S → AdmissibleSpheresCompact X S →
     IsQuasicontinuousDcpo (FormalBall X S)
 
-/-! ## 4. The 19 Compared Theorem Statements -/
+/-! ## 4. The approximation profile and a joint open question -/
+
+/-- The degree-`d` Chow vector of `f`: its Chow coefficients on subsets of size at most `d`. -/
+def chowVector {n : ℕ} (d : ℕ) (f : BoolFun n) : {S : Finset (Fin n) // S.card ≤ d} → ℤ :=
+  fun S => chowCoeff f S.1
+
+/-- The approximation profile `N_d(f)`: the number of distinct degree-`(d+1)` Chow vectors
+    among the functions `g ∈ [f]_d`. -/
+def approximationProfile {n : ℕ} (d : ℕ) (f : BoolFun n) : ℕ :=
+  ((chowClass d f).image (chowVector (d + 1))).card
+
+/-- The endpoint of the approximation profile: the least level from which `N_k(f) = 1`
+    at every subsequent level `k`. -/
+noncomputable def profileEndpoint {n : ℕ} (f : BoolFun n) : ℕ :=
+  sInf {d : ℕ | ∀ k : ℕ, d ≤ k → approximationProfile k f = 1}
+/-! ## 5. The 23 Compared Theorem Statements -/
 
 -- Anthony (2026): 13 core results
 
@@ -533,5 +548,33 @@ theorem thm_A_formalBall (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 
 
 theorem chowFormalBall_isQuasicontinuous (hZX : ZhaoXuQuasicontinuousHypothesis) (n : ℕ) :
     IsQuasicontinuousDcpo (FormalBall (ChowSpace n) (chowRadii n)) := sorry
+
+-- Approximation profile of a Boolean function: 4 results
+
+theorem approximationProfile_covering {n : ℕ} (d : ℕ) (f : BoolFun n) :
+    (∃ C : Finset (ChowSpace n),
+      C.card = approximationProfile d f ∧
+      (∀ c ∈ C, c ∈ Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ)))) ∧
+      Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ))) ⊆
+        ⋃ c ∈ C, Metric.closedBall c ((2 : ℝ) ^ (-((d + 1 : ℕ) : ℤ)))) ∧
+    (∀ C : Finset (ChowSpace n),
+      Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ))) ⊆
+        ⋃ c ∈ C, Metric.closedBall c ((2 : ℝ) ^ (-((d + 1 : ℕ) : ℤ))) →
+      approximationProfile d f ≤ C.card) := sorry
+
+theorem approximationProfile_endpoint {n : ℕ} (f : BoolFun n) (d : ℕ) :
+    (chowClass d f = {f} ↔ detDeg f ≤ d) ∧
+    (detDeg f ≤ d → approximationProfile d f = 1) := sorry
+
+theorem profile_eventually_one_iff {n : ℕ} (f : BoolFun n) (d : ℕ) :
+    (∀ k : ℕ, d ≤ k → approximationProfile k f = 1) ↔ detDeg f ≤ d := sorry
+
+theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((n : ℝ) / 2 - (profileEndpoint f : ℝ)) /
+            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
+      atTop (nhds 1) := sorry
 
 end Anthony2026

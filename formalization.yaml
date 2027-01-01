@@ -9,13 +9,13 @@ project:
     a formal-ball bridge connecting Anthony's Fourier determination degree to
     Chongyun Zhao and Xiaoquan Xu, "Finite approximation and quasicontinuity of
     formal balls with discrete radii", arXiv:2612.40920v1 (2026). Compared results
-    (19): 13 core results from Anthony (2026) (generalized Chow theorem,
+    (23): 13 core results from Anthony (2026) (generalized Chow theorem,
     Proposition 2.1, lower bound of Theorem 1, Eq. 3.1, Lemma 3.1, Eq. 3.2,
     Theorem 1, Corollary 1.1, Theorem 2 squaring/median-step/upper-tail/lower-tail
-    bounds, and Theorem A.1) plus 6 finite formal-ball bridge theorems
+    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems
     (ultrametric inequality, closed-ball/Chow-class identity, isolation-index
     identity, covering-number identity, Theorem 1 in formal-ball language, and
-    conditional Zhao-Xu quasicontinuity transfer). All Solution proofs are
+    conditional Zhao-Xu quasicontinuity transfer, and four results on the approximation profile: its identification as a local covering number, its endpoint, and Theorem 1 restated at that endpoint). All Solution proofs are
     sorry-free and use only standard axioms (propext, Classical.choice, Quot.sound).
     External deep theorems (Regev-Stephens-Davidowitz reverse Minkowski theorem,
     Anthony 1995/2026 threshold-degree centrality, and Zhao-Xu quasicontinuity)
@@ -75,12 +75,11 @@ sources:
 status:
   scope: >-
     All main theorems of Anthony (2026) and the finite-n formal-ball bridge to
-    Zhao-Xu (2026) are formalized and compared across 19 declarations in
+    Zhao-Xu (2026) are formalized and compared across 23 declarations in
     comparator.json. No errors or counterexamples were found in Anthony (2026).
-    An exploratory module (Anthony2026/CantorQuestion.lean, outside the compared
-    set) proves explicit Walsh-character counterexamples showing that the naive
-    infinite-dimensional Cantor-space Chow ultrametric fails both completeness
-    and admissible-sphere compactness, characterizes total boundedness, sphere total boundedness and completeness by finite Walsh data at each level, answers the restricted compact-sphere question negatively for bounded influence and bounded spectral norm, treats the finite-coordinate positive case, and states the remaining open question. Neither Martin Anthony nor Chongyun Zhao
+    Anthony2026/Bridge.lean also states ApproximationProfileQuestion, an open question
+    about the approximation profile of a random Boolean function, as a named proposition
+    that is neither proved nor assumed. Neither Martin Anthony nor Chongyun Zhao
     or Xiaoquan Xu participated in, reviewed, or endorsed this formalization,
     and none of them was contacted.
   sorry_count: 0
@@ -201,6 +200,30 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
+    - declaration: "Anthony2026.approximationProfile_covering"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.approximationProfile_endpoint"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.profile_eventually_one_iff"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_A_approximationProfile"
+      file: "Anthony2026/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -210,7 +233,7 @@ automation:
       framework: "Grok Bot"
       role: >-
         Lean 4 / Mathlib formalization, build verification, formal-ball bridge,
-        exploratory Cantor-space counterexamples, writeup generation, and
+        approximation-profile formalization and open question, writeup generation, and
         Palomar / Hexagon packaging under the direction of Lars Warren Ericson.
     - method: manual
       models: []

@@ -20,7 +20,11 @@
     "Anthony2026.detDeg_eq_ballIsolationIndex",
     "Anthony2026.chowBallCount_eq_chowClassCount",
     "Anthony2026.thm_A_formalBall",
-    "Anthony2026.chowFormalBall_isQuasicontinuous"
+    "Anthony2026.chowFormalBall_isQuasicontinuous",
+    "Anthony2026.approximationProfile_covering",
+    "Anthony2026.approximationProfile_endpoint",
+    "Anthony2026.profile_eventually_one_iff",
+    "Anthony2026.thm_A_approximationProfile"
   ],
   "definition_names": [],
   "permitted_axioms": [

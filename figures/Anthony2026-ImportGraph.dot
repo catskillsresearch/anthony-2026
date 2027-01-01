@@ -12,7 +12,6 @@ digraph Anthony2026 {
   LT [label="Subset weights and semistability\nof degree-bounded lattices"];
   RC [label="Rival counting, reverse Minkowski\nupper bound, and Theorem 1"];
   BR [label="A bridge to formal balls\nwith discrete radii", fillcolor="#e8f0fa", color="#1c4e80"];
-  CQ [label="Exploratory counterexamples\non Cantor space", fillcolor="#fdf5e6", color="#8c5a00"];
 
   MC -> BC;
   BA -> BC;
@@ -24,5 +23,4 @@ digraph Anthony2026 {
   RC -> LT;
   RC -> AB;
   BR -> RC;
-  CQ -> BR;
 }
