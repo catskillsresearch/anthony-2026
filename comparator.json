@@ -82,7 +82,9 @@
     "Anthony2026.not_isConstFracSubthresholdSeq_nearThresholdSeq",
     "Anthony2026.thm_approximationProfile_lower_of_constFracNearMinorArc",
     "Anthony2026.upperHalfCeil_of_bourgainKalai",
-    "Anthony2026.cor_gap_of_bourgainKalai"
+    "Anthony2026.cor_gap_of_bourgainKalai",
+    "Anthony2026.a1Param_bounds_of_transitive",
+    "Anthony2026.friedgut_kalai_biased"
   ],
   "definition_names": [],
   "permitted_axioms": [

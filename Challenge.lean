@@ -975,4 +975,21 @@ theorem cor_gap_of_bourgainKalai (hBK : BourgainKalaiBoundedVarianceHypothesis) 
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
 
+
+theorem a1Param_bounds_of_transitive {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    (hcard : 3 ≤ Fintype.card Λ) (Γ : Subgroup (Equiv.Perm Λ))
+    (htrans : ∀ x y : Λ, ∃ g ∈ Γ, g x = y) :
+    Real.log (Fintype.card Λ : ℝ) ≤ a1Param Γ ∧
+      a1Param Γ ≤ (Fintype.card Λ : ℝ) * Real.log 2 := sorry
+
+theorem friedgut_kalai_biased {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    (hcard : 2 ≤ Fintype.card Λ) (Γ : Subgroup (Equiv.Perm Λ))
+    (htrans : ∀ x y : Λ, ∃ g ∈ Γ, g x = y) (P : Finset Λ → Prop)
+    (hmono : ∀ U V : Finset Λ, U ⊆ V → P U → P V)
+    (hinv : ∀ g ∈ Γ, ∀ U : Finset Λ, P (U.image g) ↔ P U)
+    {u : ℝ} (hu : u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4)) :
+    (1 / 64 : ℝ) * Real.log (Fintype.card Λ : ℝ) *
+      finErasureProb Λ P u * (1 - finErasureProb Λ P u) ≤
+      deriv (finErasureProb Λ P) u := sorry
+
 end Anthony2026
