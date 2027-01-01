@@ -232,26 +232,26 @@ theorem card_perm_before_eq {α : Type*} [Fintype α] [DecidableEq α]
     have hfwd_inj : Function.Injective fwd := by
       intro i₁ i₂ h
       by_cases h1 : i₁.val < k <;> by_cases h2 : i₂.val < k
-      · simp only [fwd, dif_pos h1, dif_pos h2] at h
+      · simp only [fwd, dite_eq_left h1, dite_eq_left h2] at h
         have hsub : (f ⟨i₁.val, h1⟩ : {y // y ∈ V}) = f ⟨i₂.val, h2⟩ := Subtype.ext h
         have hfin : (⟨i₁.val, h1⟩ : Fin k) = ⟨i₂.val, h2⟩ := f.injective hsub
         exact Fin.ext (by simpa using congrArg Fin.val hfin)
-      · simp only [fwd, dif_pos h1, dif_neg h2] at h
+      · simp only [fwd, dite_eq_left h1, dite_eq_right h2] at h
         split_ifs at h with h2'
         · exact absurd (h ▸ (f ⟨i₁.val, h1⟩).2) hxV
         · exact absurd (h ▸ (f ⟨i₁.val, h1⟩).2) (Finset.mem_sdiff.mp (g _).2).2
-      · simp only [fwd, dif_neg h1, dif_pos h2] at h
+      · simp only [fwd, dite_eq_right h1, dite_eq_left h2] at h
         split_ifs at h with h1'
         · exact absurd (h.symm ▸ (f ⟨i₂.val, h2⟩).2) hxV
         · exact absurd (h.symm ▸ (f ⟨i₂.val, h2⟩).2) (Finset.mem_sdiff.mp (g _).2).2
-      · simp only [fwd, dif_neg h1, dif_neg h2] at h
+      · simp only [fwd, dite_eq_right h1, dite_eq_right h2] at h
         by_cases h1' : i₁.val = k <;> by_cases h2' : i₂.val = k
         · exact Fin.ext (h1'.trans h2'.symm)
-        · simp only [dif_pos h1', dif_neg h2'] at h
+        · simp only [dite_eq_left h1', dite_eq_right h2'] at h
           exact absurd h.symm (Finset.mem_erase.mp (Finset.mem_sdiff.mp (g _).2).1).1
-        · simp only [dif_neg h1', dif_pos h2'] at h
+        · simp only [dite_eq_right h1', dite_eq_left h2'] at h
           exact absurd h (Finset.mem_erase.mp (Finset.mem_sdiff.mp (g _).2).1).1
-        · simp only [dif_neg h1', dif_neg h2'] at h
+        · simp only [dite_eq_right h1', dite_eq_right h2'] at h
           have := g.injective (Subtype.ext h)
           have hval := congrArg Fin.val this
           dsimp only at hval
@@ -349,12 +349,12 @@ theorem sum_perm_before_card {α : Type*} [Fintype α] [DecidableEq α]
           rw [Finset.sum_filter]
           refine Finset.sum_congr rfl fun V _ => ?_
           by_cases hP : P x V
-          · rw [if_pos hP, Finset.card_eq_sum_ones]
+          · rw [ite_eq_left hP, Finset.card_eq_sum_ones]
             refine Finset.sum_congr rfl fun π hπ => ?_
-            rw [(Finset.mem_filter.mp hπ).2, if_pos hP]
-          · rw [if_neg hP]
+            rw [(Finset.mem_filter.mp hπ).2, ite_eq_left hP]
+          · rw [ite_eq_right hP]
             refine Finset.sum_eq_zero fun π hπ => ?_
-            rw [(Finset.mem_filter.mp hπ).2, if_neg hP]
+            rw [(Finset.mem_filter.mp hπ).2, ite_eq_right hP]
       _ = ∑ V ∈ (Finset.univ.erase x).powerset.filter (P x),
             V.card.factorial * (Fintype.card α - 1 - V.card).factorial := by
           refine Finset.sum_congr rfl fun V hV => ?_
@@ -521,8 +521,8 @@ theorem erasureEventProb_mono {n : ℕ} (P : Finset (Fin n → Bool) → Prop) [
   refine Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun V _ => ?_
   have hdiff : (0 : ℝ) ≤ (if P (insert x V) then (1 : ℝ) else 0) - (if P V then (1 : ℝ) else 0) := by
     by_cases hV : P V
-    · rw [if_pos hV, if_pos (hup V (insert x V) (Finset.subset_insert x V) hV)]; norm_num
-    · rw [if_neg hV]; split_ifs <;> norm_num
+    · rw [ite_eq_left hV, ite_eq_left (hup V (insert x V) (Finset.subset_insert x V) hV)]; norm_num
+    · rw [ite_eq_right hV]; split_ifs <;> norm_num
   have ht0 : 0 ≤ t := le_of_lt ht.1
   have ht1 : 0 ≤ 1 - t := sub_nonneg.mpr (le_of_lt ht.2)
   positivity
@@ -714,14 +714,14 @@ lemma rmCode_comp_xorTrans {n k : ℕ} (c : Fin n → Bool)
                     (if c i = true then (1 : ZMod 2) else 0)) := by
         unfold rmMonomial
         by_cases hall : ∀ i ∈ S.1, xorTrans c x i = true
-        · rw [if_pos hall]
+        · rw [ite_eq_left hall]
           symm
           refine Finset.prod_eq_one fun i hi => ?_
           have hxi := hall i hi
           dsimp [xorTrans] at hxi
           cases hx : x i <;> cases hc : c i <;> simp [hx, hc] at hxi ⊢
-        · rw [if_neg hall]
-          push_neg at hall
+        · rw [ite_eq_right hall]
+          push Not at hall
           obtain ⟨i₀, hi₀, hne⟩ := hall
           symm
           refine Finset.prod_eq_zero hi₀ ?_
@@ -733,15 +733,15 @@ lemma rmCode_comp_xorTrans {n k : ℕ} (c : Fin n → Bool)
       have hT1 : ∏ i ∈ T, (if x i = true then (1 : ZMod 2) else 0) = rmMonomial T x := by
         unfold rmMonomial
         by_cases hall : ∀ i ∈ T, x i = true
-        · rw [if_pos hall]; exact Finset.prod_eq_one fun i hi => by rw [if_pos (hall i hi)]
-        · rw [if_neg hall]; push_neg at hall; obtain ⟨i, hi, hne⟩ := hall
-          exact Finset.prod_eq_zero hi (by rw [if_neg hne])
+        · rw [ite_eq_left hall]; exact Finset.prod_eq_one fun i hi => by rw [ite_eq_left (hall i hi)]
+        · rw [ite_eq_right hall]; push Not at hall; obtain ⟨i, hi, hne⟩ := hall
+          exact Finset.prod_eq_zero hi (by rw [ite_eq_right hne])
       have hT2 : ∏ i ∈ S.1 \ T, (if c i = true then (1 : ZMod 2) else 0) =
           if ∀ i ∈ S.1 \ T, c i = true then (1 : ZMod 2) else 0 := by
         by_cases hall : ∀ i ∈ S.1 \ T, c i = true
-        · rw [if_pos hall]; exact Finset.prod_eq_one fun i hi => by rw [if_pos (hall i hi)]
-        · rw [if_neg hall]; push_neg at hall; obtain ⟨i, hi, hne⟩ := hall
-          exact Finset.prod_eq_zero hi (by rw [if_neg hne])
+        · rw [ite_eq_left hall]; exact Finset.prod_eq_one fun i hi => by rw [ite_eq_left (hall i hi)]
+        · rw [ite_eq_right hall]; push Not at hall; obtain ⟨i, hi, hne⟩ := hall
+          exact Finset.prod_eq_zero hi (by rw [ite_eq_right hne])
       rw [hT1, hT2, mul_comm]
     rw [hexp]
     refine Submodule.sum_mem _ fun T hT => Submodule.smul_mem _ _ ?_
@@ -859,7 +859,7 @@ lemma finrank_erasureSubcode_insert {n : ℕ}
   have hrn := LinearMap.finrank_range_add_finrank_ker evalX
   rw [hker] at hrn
   by_cases hex : ∃ w ∈ C, w x = 1 ∧ ∀ y, w y ≠ 0 → y ∈ insert x V
-  · rw [if_pos hex]
+  · rw [ite_eq_left hex]
     obtain ⟨w, hwC, hwx, hsupp⟩ := hex
     have htop : LinearMap.range evalX = ⊤ := by
       rw [Submodule.eq_top_iff']
@@ -867,7 +867,7 @@ lemma finrank_erasureSubcode_insert {n : ℕ}
       exact ⟨a • ⟨w, hwC, hsupp⟩, by simp [evalX, hwx]⟩
     rw [htop, finrank_top, Module.finrank_self] at hrn
     omega
-  · rw [if_neg hex, add_zero]
+  · rw [ite_eq_right hex, add_zero]
     have hbot : LinearMap.range evalX = ⊥ := by
       rw [Submodule.eq_bot_iff]
       rintro a ⟨⟨w, hwC, hsupp⟩, rfl⟩
@@ -937,7 +937,7 @@ theorem sum_integral_exitFunc_eq_finrank {n : ℕ}
       Finset.univ.filter (fun y => (e (π.symm y)).val < r)
     have hpref0 : pref 0 = ∅ := by ext y; simp [pref]
     have hprefN : pref N = Finset.univ := by
-      ext y; simp [pref, (e (π.symm y)).isLt]
+      ext y; simp [pref]
     have hstep : ∀ r (hr : r < N),
         pref (r + 1) = insert (π (e.symm ⟨r, hr⟩)) (pref r) := by
       intro r hr
@@ -1200,7 +1200,7 @@ lemma dimTailProb_one_eq_blockErasureFailProb {n : ℕ}
     constructor
     · intro h
       have hpos : 0 < Module.finrank (ZMod 2) (erasureSubcode C U) := by omega
-      haveI : Nontrivial (erasureSubcode C U) := Module.finrank_pos_iff.mp hpos
+      have : Nontrivial (erasureSubcode C U) := Module.finrank_pos_iff.mp hpos
       obtain ⟨⟨w, hw⟩, hne⟩ := exists_ne (0 : erasureSubcode C U)
       exact ⟨w, hw, fun h0 => hne (Subtype.ext h0)⟩
     · rintro ⟨w, hw, hne⟩

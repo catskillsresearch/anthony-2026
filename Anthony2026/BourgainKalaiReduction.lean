@@ -1,4 +1,8 @@
-import Anthony2026.ReedMullerWeights
+module
+
+public import Anthony2026.ReedMullerWeights
+
+@[expose] public section
 
 /-!
 # Reduction of Anthony's Lemma 3 to Bourgain–Kalai (1997) Theorem 1 at Bounded Variance
@@ -814,9 +818,7 @@ lemma copyGroup_a1Param_ge :
     have h10 : Real.sqrt 100 = 10 := by
       rw [show (100 : ℝ) = 10 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
     linarith [Real.sqrt_le_sqrt this]
-  have hs1 : 1 ≤ s := by
-    have : (1 : ℝ) ≤ Real.sqrt (n : ℝ) := by linarith
-    exact Nat.le_floor this
+  have hs1 : 1 ≤ s := Nat.le_floor (by push_cast; linarith)
   have hs_le_sqrt : (s : ℝ) ≤ Real.sqrt (n : ℝ) := Nat.floor_le (Real.sqrt_nonneg _)
   have hsqrt_lt_s1 : Real.sqrt (n : ℝ) < (s : ℝ) + 1 := Nat.lt_floor_add_one _
   have hs_sq_le : (s : ℝ) ^ 2 ≤ (n : ℝ) := by

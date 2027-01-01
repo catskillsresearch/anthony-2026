@@ -135,6 +135,18 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
   },
   literate=
     {ψ}{$\psi$}1
+    {é}{\'e}1
+    {Γ}{$\Gamma$}1
+    {Ω}{$\Omega$}1
+    {θ}{$\theta$}1
+    {ᵃ}{$^a$}1
+    {‹}{$\langle$}1
+    {›}{$\rangle$}1
+    {∂}{$\partial$}1
+    {≀}{$\wr$}1
+    {⨅}{$\bigcap$}1
+    {𝓝}{$\mathcal{N}$}1
+    {𝔽}{$\mathbb{F}$}1
     {ℒ}{$\mathcal{L}$}1
     {ρ}{$\rho$}1
     {ᵢ}{$_i$}1
@@ -655,6 +667,34 @@ The degree-$\le k$ projection \texttt{nearMinorArcWitness n k} of the degree-$(k
 We define \texttt{IsConstFracSubthresholdSeq d} ($\exists c < 1/2$, eventually $d(n)+1 \le c\,n$), prove that it contains \texttt{IsLinearSubthresholdProfileSeq} (\texttt{isConstFracSubthresholdSeq\_of\_linear}), is contained in \texttt{IsSubthresholdProfileSeq} (\texttt{isSubthresholdProfileSeq\_of\_constFrac}), and excludes \texttt{nearThresholdSeq} (\texttt{not\_isConstFracSubthresholdSeq\_nearThresholdSeq}). The scoped leaf \texttt{ConstFracNearMinorArcHypothesis} posits $\int_{\mathrm{nearMinorArc}} \mathrm{torusKernel} \le 2^{-A_{n,d(n)+1} + \delta(A_{n,d(n)+1}-A_{n,d(n)})}$ for every \texttt{IsConstFracSubthresholdSeq} $d$ and $\delta > 0$, and implies the full approximation-profile lower bound (\texttt{thm\_approximationProfile\_lower\_of\_constFracNearMinorArc}).
 """)
     parts.append(render_listing("Anthony2026/ConstantFraction.lean"))
+    parts.append(r"""\section{Central threshold degree via Reed--Muller erasure recovery}
+\label{sec:central-threshold-degree}
+
+To discharge \texttt{ThresholdDegreeUpperHalfCeilHypothesis} along the proof of Martin Anthony~\cite{AnthonyCentral2026} (arXiv:2610.15057v2), we formalize every lemma and reduction of that paper across four modules, leaving only Bourgain and Kalai's bounded-variance sharp-threshold theorem~\cite{BourgainKalai1997} as an explicit external hypothesis.
+
+\textbf{Vendored Zaslavsky theorem (\texttt{vendor/formal\_papers\_zaslavsky}).}
+To prove Lemma~2 of~\cite{AnthonyCentral2026}, the repository vendors a complete frozen local path dependency (8 verbatim unmodified Lean files, 6,770 lines, Apache-2.0) providing Zaslavsky's theorem~\cite{Zaslavsky1975} on the region count of a real hyperplane arrangement. In accordance with our vendored-code policy, those unmodified files are not reprinted here; they are taken verbatim from:
+\begin{itemize}
+  \item \texttt{google-deepmind/formal-papers} at commit \texttt{8391c739c56881e15eedc60678b787bd7d558f9f} (\texttt{PaperLib/Geometry/HyperplaneArrangement/Zaslavsky.lean} and its 6 transitive \texttt{PaperLib} dependencies);
+  \item \texttt{TauCetiProject/TauCeti} at tag \texttt{v4.37.0}, commit \texttt{8da081f38942c3b2b4930ac863f772106d6ef9d8} (\texttt{TauCeti/Mathlib/Data/Finset/Basic.lean}).
+\end{itemize}
+Full file-by-file provenance and SHA-256 checksums are recorded in \texttt{vendor/formal\_papers\_zaslavsky/PROVENANCE.md}.
+
+\textbf{Lemma~2, EXIT area theorem, Lemma~4, Lemma~5, and Section~5 assembly.}
+\texttt{Anthony2026/ZaslavskyBridge.lean} derives the Whitney--Zaslavsky region formula, proves $\operatorname{rank}_{\mathbb{R}} \ge \operatorname{rank}_{\mathbb{F}_2}$ and binary Reed--Muller duality $\mathrm{RM}(n,d)^\perp = \mathrm{RM}(n,n-d-1)$, and establishes Anthony's Lemma~2 (\texttt{prob\_threshDeg\_gt\_le\_two\_mul\_blockErasureFailProb}).
+\texttt{Anthony2026/ReedMullerExit.lean} formalizes Russo--Margulis differentiation, translation invariance of the EXIT function on $\mathrm{RM}(n,k)$, the EXIT Area Theorem of Kudekar et~al.~\cite{KudekarEtAl2017} (\texttt{sum\_integral\_exitFunc\_eq\_finrank}), Anthony's Lemma~4 (\texttt{rmExitFunc\_le\_exp\_of\_deriv\_bound}), Pfister--Sprumont--Z\'emor~\cite{PfisterSprumontZemor2025} equation~(10), Anthony's Lemma~5 (\texttt{blockErasureFailProb\_le\_dimTailProb\_add\_sum}), and the Section~5 assembly.
+
+\textbf{Unconditional generalized Hamming weight lower bound.}
+\texttt{Anthony2026/ReedMullerWeights.lean} proves \texttt{PSZGenHammingWeightHypothesis} unconditionally (\texttt{pszGenHammingWeight}): for every subcode $E \le \mathrm{RM}(n,k)$, colex leading monomials yield a family $\Delta(E)$ of $\dim E$ subsets of size $\le k$ whose upward closure has size at most $|\operatorname{supp} E|$; complementing, pigeonholing to a uniform layer, applying Mathlib's Kruskal--Katona theorem (\texttt{Finset.kruskal\_katona\_lovasz\_form}), and combining with an elementary Chernoff bound gives $d_j(\mathrm{RM}(n,k)) \ge j \cdot n^{18/5}$ for $k \le n/2$ and $1 \le j < 2^{n - 6\sqrt{n\log_2 n}}$.
+
+\textbf{Lemma~3 and reduction to Bourgain--Kalai (1997) at bounded variance.}
+\texttt{Anthony2026/BourgainKalaiReduction.lean} formalizes Anthony's proof of Lemma~3: $\mathrm{GL}(n,\mathbb{F}_2)$ symmetry of $\mathrm{RM}(n,k)$ and the coordinate-0 erasure event, subspace-graph counting ($|\mathrm{Gr}_\ell(\mathbb{F}_2^n)| \ge 2^{\ell(n-\ell)}$) giving $|\operatorname{Orb}_{\mathrm{GL}(n,\mathbb{F}_2)}(T)| \ge (|T|+1)^{n/2}$, the wreath-product group $H = \mathrm{GL}(n,\mathbb{F}_2) \wr S_r$ acting on $r$ independent copies with uniform parameter bound $a_1(H) \ge (n/4)\ln n$, and independent-copy variance amplification (\texttt{lemma3\_of\_bourgainKalai}). Combining all four modules yields \texttt{upperHalfCeil\_of\_bourgainKalai} and two-sided Corollary~1.1 (\texttt{cor\_gap\_of\_bourgainKalai}) from \texttt{BourgainKalaiBoundedVarianceHypothesis} alone.
+""")
+    parts.append(render_listing("Anthony2026/ZaslavskyBridge.lean"))
+    parts.append(render_listing("Anthony2026/ReedMullerExit.lean"))
+    parts.append(render_listing("Anthony2026/ReedMullerWeights.lean"))
+    parts.append(render_listing("Anthony2026/BourgainKalaiReduction.lean"))
+
 
 
 

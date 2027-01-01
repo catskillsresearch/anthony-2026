@@ -9,11 +9,12 @@ public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Topology.Order.ScottTopology
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Palomar Challenge: Formalization of Fourier levels to determine a random Boolean function
 
-Standalone statement module for the 77 compared theorems in `comparator.json`:
+Standalone statement module for the 81 compared theorems in `comparator.json`:
 - 13 core theorems from Martin Anthony, *"How many Fourier levels determine a random Boolean
   function?"*, arXiv:2612.47375v1 (2026);
 - 10 finite formal-ball bridge theorems and 10 approximation-profile results connecting Anthony's Fourier determination degree to
@@ -466,67 +467,49 @@ abbrev whpU (P : ∀ n, BoolFun n → Prop) : Prop :=
   Tendsto (fun n : ℕ => uniformBoolProb n (P n)) atTop (nhds 1)
 
 -- Anthony (2026): 13 core results
-
 theorem detDeg_le_threshDeg {n : ℕ} (f : BoolFun n) : detDeg f ≤ threshDeg f := sorry
-
 theorem proposition_many (γ : ℝ) (hγ0 : 0 < γ) (_hγ1 : γ < 1) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ n : ℕ in Filter.atTop,
       1 - (2 : ℝ) ^ (-((1 - γ - ε) * RParam n)) ≤
         ((Finset.univ.filter (fun f : BoolFun n =>
           ∀ r < lowerDeg n, (2 : ℝ) ^ (γ * RParam n) ≤ ((chowClass r f).card : ℝ))).card : ℝ) /
           (Fintype.card (BoolFun n) : ℝ) := sorry
-
 theorem tendsto_prob_detDeg_ge_lowerDeg :
     whpF (fun n f => lowerDeg n ≤ detDeg f) := sorry
-
 theorem expectedRivals_eq (n d : ℕ) :
     expectedRivals n d = ∑ φ ∈ T_d n d, (2 : ℝ) ^ (-(supportWeight φ : ℝ)) := sorry
-
 theorem lemma_weighted (hRM : ReverseMinkowskiHypothesis) {d : ℕ → ℕ}
     (hd : ∀ᶠ n in atTop, d n < n)
     (hA : Tendsto (fun n : ℕ => A_nd n (d n) / (2 : ℝ) ^ n - Real.logb 2 (n : ℝ)) atTop atTop) :
     Tendsto (fun n : ℕ => expectedRivals n (d n)) atTop (nhds 0) := sorry
-
 theorem location_bounds (hRM : ReverseMinkowskiHypothesis) :
     whpF (fun n f => lowerDeg n ≤ detDeg f ∧ detDeg f ≤ upperDeg n) := sorry
-
 theorem thm_A (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
     whpF (fun n f => |((n : ℝ) / 2 - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε) := sorry
-
 theorem cor_gap (hRM : ReverseMinkowskiHypothesis) (hTD : ThresholdDegreeCentralHypothesis)
     {ε : ℝ} (hε : 0 < ε) :
     whpF (fun n f => |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε) := sorry
-
 theorem thm_B_square {n : ℕ} (hn : 1 ≤ n) (d : ℕ) :
     probUndet n (d + 1) ≤ probUndet n d ^ 2 := sorry
-
 theorem thm_B_median_step {n : ℕ} (hn : 1 ≤ n) :
     lowerMedian n ≤ lowerMedian (n + 1) ∧ lowerMedian (n + 1) ≤ lowerMedian n + 1 := sorry
-
 theorem thm_B_upper_tail {n : ℕ} (hn : 1 ≤ n) (r : ℕ) :
     probUndet n (lowerMedian n + r) ≤ (1 / 2 : ℝ) ^ (2 ^ r) := sorry
-
 theorem thm_B_lower_tail {n : ℕ} (_hn : 1 ≤ n) (r : ℕ) :
     probLt n (lowerMedian n - r) ≤ (1 / 2 : ℝ) ^ (2 ^ r) := sorry
-
 theorem thm_lattice {n k : ℕ} (hk : k ≤ n) {P : Submodule ℤ (IntFun n)}
     (hPL : P ≤ degLeLattice n k) (hr : 0 < latticeRank P) :
     A_nd n k / (m_nd n k : ℝ) ≤ Real.logb 2 (latticeDet P) / (latticeRank P : ℝ) := sorry
 
 -- Formal-ball bridge to Zhao–Xu (2026): 6 core results
-
 theorem chowDist_ultrametric {n : ℕ} (f g h : BoolFun n) :
     chowDist f h ≤ max (chowDist f g) (chowDist g h) := sorry
-
 theorem closedBall_eq_chowClass {n : ℕ} (f : BoolFun n) {d : ℕ} (hd : d ≤ n) :
     {g : BoolFun n | chowDist f g ≤ (2 : ℝ) ^ (-(d : ℤ))} = (chowClass d f : Set (BoolFun n)) := sorry
-
 theorem detDeg_eq_ballIsolationIndex {n : ℕ} (f : BoolFun n) :
     detDeg f = ballIsolationIndex f := sorry
-
 theorem chowBallCount_eq_chowClassCount {n d : ℕ} (hd : d ≤ n) :
     chowBallCount n d = chowClassCount n d := sorry
-
 theorem thm_A_formalBall (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
@@ -534,12 +517,10 @@ theorem thm_A_formalBall (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 
             Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
-
 theorem chowFormalBall_isQuasicontinuous (hZX : ZhaoXuQuasicontinuousHypothesis) (n : ℕ) :
     IsQuasicontinuousDcpo (FormalBall (ChowSpace n) (chowRadii n)) := sorry
 
 -- Approximation profile of a Boolean function: 4 results
-
 theorem approximationProfile_covering {n : ℕ} (d : ℕ) (f : BoolFun n) :
     (∃ C : Finset (ChowSpace n),
       C.card = approximationProfile d f ∧
@@ -550,14 +531,11 @@ theorem approximationProfile_covering {n : ℕ} (d : ℕ) (f : BoolFun n) :
       Metric.closedBall (⟨f⟩ : ChowSpace n) ((2 : ℝ) ^ (-(d : ℤ))) ⊆
         ⋃ c ∈ C, Metric.closedBall c ((2 : ℝ) ^ (-((d + 1 : ℕ) : ℤ))) →
       approximationProfile d f ≤ C.card) := sorry
-
 theorem approximationProfile_endpoint {n : ℕ} (f : BoolFun n) (d : ℕ) :
     (chowClass d f = {f} ↔ detDeg f ≤ d) ∧
     (detDeg f ≤ d → approximationProfile d f = 1) := sorry
-
 theorem profile_eventually_one_iff {n : ℕ} (f : BoolFun n) (d : ℕ) :
     (∀ k : ℕ, d ≤ k → approximationProfile k f = 1) ↔ detDeg f ≤ d := sorry
-
 theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
@@ -567,16 +545,12 @@ theorem thm_A_approximationProfile (hRM : ReverseMinkowskiHypothesis) {ε : ℝ}
       atTop (nhds 1) := sorry
 
 -- Approximation profile upper/lower bounds and hypothesis tree: 10 results
-
 theorem approximationProfile_le_min {n : ℕ} (d : ℕ) (f : BoolFun n) :
     approximationProfile d f ≤ min ((2 ^ n + 1) ^ (Nat.choose n (d + 1))) (chowClass d f).card := sorry
-
 theorem approximationProfile_le_congruence {n d : ℕ} (hd : d + 1 ≤ n) (f : BoolFun n) :
     approximationProfile d f ≤ (2 ^ (n - d - 1) + 1) ^ (Nat.choose n (d + 1)) := sorry
-
 theorem approximationProfile_ge_inv_condCollisionProb {n : ℕ} (d : ℕ) (f : BoolFun n) :
     (condCollisionProb d f)⁻¹ ≤ (approximationProfile d f : ℝ) := sorry
-
 theorem typicalClass_lower_bound {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d)
     {η : ℝ} (hη : 0 < η) :
     Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
@@ -619,12 +593,10 @@ def SubthresholdLargeWeightTailHypothesis : Prop :=
           (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A n + δ * s n)
 
 -- Reverse Minkowski decomposition and subthreshold breakdown: 6 results
-
 theorem rmLargeWeightTail_eq_empty_of_superthreshold {n : ℕ} (Λ : Submodule ℤ (IntFun n))
     (A : ℝ) (m : ℕ) (F : Finset (IntFun n))
     (hα : rmDecayParam Λ A m ≤ Real.log 2) (hA : A ≤ (2 : ℝ) ^ n) :
     rmLargeWeightTail Λ A m F = ∅ := sorry
-
 theorem rmShortVectors_sum_le_of_reverseMinkowski
     (hRM : ReverseMinkowskiHypothesis) {n : ℕ} (Λ : Submodule ℤ (IntFun n)) (A : ℝ) (m : ℕ)
     (hsemi : ∀ P : Submodule ℤ (IntFun n), P ≤ Λ → 0 < latticeRank P →
@@ -632,13 +604,11 @@ theorem rmShortVectors_sum_le_of_reverseMinkowski
     (F : Finset (IntFun n)) (hF : ∀ v ∈ F, v ∈ Λ ∧ v ≠ 0) :
     ∑ v ∈ rmShortVectors Λ A m F, (2 : ℝ) ^ (-normSqR (intToReal n v)) ≤
       (1 / 2 : ℝ) * (2 : ℝ) ^ ((2 : ℝ) ^ n - A) := sorry
-
 theorem tendsto_rmDecayParam_atTop_subthreshold {d : ℕ → ℕ}
     (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
     Tendsto (fun n : ℕ =>
       rmDecayParam (vanishChowLattice n (d n + 1)) (A_nd n (d n + 1)) (m_nd n (d n + 1)))
       atTop atTop := sorry
-
 theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
     (hd0 : Tendsto (fun n : ℕ => (d n : ℝ) / (n : ℝ)) atTop (nhds 0)) :
     Tendsto (fun n : ℕ =>
@@ -649,35 +619,29 @@ theorem tendsto_rmWeightCutoff_div_two_pow_zero {d : ℕ → ℕ}
 
 
 -- Discharging ReverseMinkowskiHypothesis and unconditional theorems: 9 results
-
 theorem reverseMinkowskiHypothesis : ReverseMinkowskiHypothesis := sorry
-
 theorem lemma_weighted_unconditional {d : ℕ → ℕ}
     (hd : ∀ᶠ n in atTop, d n < n)
     (hA : Tendsto (fun n : ℕ => A_nd n (d n) / (2 : ℝ) ^ n - Real.logb 2 (n : ℝ)) atTop atTop) :
     Tendsto (fun n : ℕ => expectedRivals n (d n)) atTop (nhds 0) := sorry
-
 theorem location_bounds_unconditional :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
         lowerDeg n ≤ detDeg f ∧ detDeg f ≤ upperDeg n)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
-
 theorem thm_A_unconditional {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
         |((n : ℝ) / 2 - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
-
 theorem cor_gap_unconditional (hTD : ThresholdDegreeCentralHypothesis) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
         |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
-
 theorem thm_A_formalBall_unconditional {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
@@ -685,7 +649,6 @@ theorem thm_A_formalBall_unconditional {ε : ℝ} (hε : 0 < ε) :
             Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
-
 theorem thm_A_approximationProfile_unconditional {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
@@ -719,27 +682,21 @@ def ThresholdDegreeUpperHalfCeilHypothesis : Prop :=
     ((Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ (n + 1) / 2)).card : ℝ) /
       (Fintype.card (BoolFun n) : ℝ))
     atTop (nhds 1)
-
 theorem card_signPatterns_le_coverBound :
     ∀ (N : ℕ), 1 ≤ N → ∀ (m : ℕ) (v : Fin N → (Fin m → ℝ)),
       (signPatterns v).card ≤ coverBound N m := sorry
-
 theorem card_threshDeg_le_coverBound (n d : ℕ) :
     (Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ d)).card ≤
       coverBound (2 ^ n) (m_nd n d) := sorry
-
 theorem prob_threshDeg_le_half_odd {n : ℕ} (hn : Odd n) :
     ((Finset.univ.filter (fun f : BoolFun n => threshDeg f ≤ n / 2)).card : ℝ) /
       (Fintype.card (BoolFun n) : ℝ) ≤ 1 / 2 := sorry
-
 theorem prob_threshDeg_lt_half_le {n : ℕ} (hn : 2 ≤ n) :
     ((Finset.univ.filter (fun f : BoolFun n => threshDeg f < n / 2)).card : ℝ) /
       (Fintype.card (BoolFun n) : ℝ) ≤
         Real.exp (-((2 : ℝ) ^ (n - 1)) / ((n : ℝ) + 1) ^ 2) := sorry
-
 theorem tendsto_prob_threshDeg_ge_half_floor :
     whpF (fun n f => n / 2 ≤ threshDeg f) := sorry
-
 theorem tendsto_prob_threshDeg_lower_tail {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
       ((Finset.univ.filter (fun f : BoolFun n =>
@@ -747,7 +704,6 @@ theorem tendsto_prob_threshDeg_lower_tail {ε : ℝ} (hε : 0 < ε) :
             Real.sqrt ((n : ℝ) * Real.log (n : ℝ)))).card : ℝ) /
         (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
-
 theorem cor_gap_lower_unconditional {ε : ℝ} (hε : 0 < ε) :
     whpF (fun n f => 1 / 2 - ε < ((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ))) := sorry
 
@@ -978,6 +934,45 @@ theorem thm_approximationProfile_lower_of_constFracNearMinorArc
     Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
       (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
         Real.logb 2 (approximationProfile (d n) f : ℝ)))
+      atTop (nhds 1) := sorry
+
+
+noncomputable def finErasureProb (Λ : Type) [Fintype Λ] (P : Finset Λ → Prop) (t : ℝ) : ℝ :=
+  letI := Classical.decPred P
+  ∑ U ∈ Finset.univ.filter P, t ^ U.card * (1 - t) ^ (Fintype.card Λ - U.card)
+
+noncomputable def orbitFinset {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) : Finset (Finset Λ) :=
+  letI := Classical.decPred (fun U : Finset Λ => ∃ g ∈ Γ, U = T.image g)
+  Finset.univ.filter (fun U : Finset Λ => ∃ g ∈ Γ, U = T.image g)
+
+noncomputable def orbitCard {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    (Γ : Subgroup (Equiv.Perm Λ)) (T : Finset Λ) : ℕ := (orbitFinset Γ T).card
+
+noncomputable def phiParam {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    (Γ : Subgroup (Equiv.Perm Λ)) (s : ℕ) : ℝ :=
+  sInf { x : ℝ | ∃ T : Finset Λ, T.card = s ∧ x = Real.log (orbitCard Γ T : ℝ) }
+
+noncomputable def a1Param {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    (Γ : Subgroup (Equiv.Perm Λ)) : ℝ :=
+  sSup { x : ℝ | ∃ s : ℕ, 1 ≤ s ∧ s ≤ Fintype.card Λ ∧ (s : ℝ) ^ 2 < phiParam Γ s ∧ x = phiParam Γ s }
+
+def BourgainKalaiBoundedVarianceHypothesis : Prop :=
+  ∃ c_BK : ℝ, 0 < c_BK ∧ ∃ M₀ : ℕ, ∀ (Λ : Type) [Fintype Λ] [DecidableEq Λ],
+    M₀ ≤ Fintype.card Λ → ∀ (Γ : Subgroup (Equiv.Perm Λ)), (∀ x y : Λ, ∃ g ∈ Γ, g x = y) →
+    ∀ (P : Finset Λ → Prop), (∀ U V : Finset Λ, U ⊆ V → P U → P V) →
+    (∀ g ∈ Γ, ∀ U : Finset Λ, P (U.image g) ↔ P U) →
+    ∀ u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4), finErasureProb Λ P u ∈ Set.Icc (1 / 4 : ℝ) (3 / 4) →
+    c_BK * a1Param Γ * finErasureProb Λ P u * (1 - finErasureProb Λ P u) ≤ deriv (finErasureProb Λ P) u
+
+theorem upperHalfCeil_of_bourgainKalai (hBK : BourgainKalaiBoundedVarianceHypothesis) :
+    ThresholdDegreeUpperHalfCeilHypothesis := sorry
+
+theorem cor_gap_of_bourgainKalai (hBK : BourgainKalaiBoundedVarianceHypothesis) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n : ℕ =>
+      ((Finset.univ.filter (fun f : BoolFun n =>
+          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
+        (Fintype.card (BoolFun n) : ℝ))
       atTop (nhds 1) := sorry
 
 end Anthony2026

@@ -12,6 +12,8 @@ The proof uses no external hypothesis, and in particular does not use reverse Mi
 
 **Constructive emptiness barrier and scoped constant-fraction leaf** (`Anthony2026/ConstantFraction.lean`): the degree-`≤ k` projection of the degree-`(k+1)` indicator (`nearMinorArcWitness n k`) lies in `minorArc n k` with exact energy `2^{n - 2k - 2}` (`torusEnergy_nearMinorArcWitness`), proving `nearMinorArc n k` is nonempty whenever `2^{n - 2k - 2} < (log 2 / π²) A_{n,k}` (`nearMinorArc_nonempty_of_two_pow_lt`) and concretely at `k = n / 5` (`nearMinorArc_nonempty_of_fifth`). For the remaining constant-fraction range `n / 20 < d(n) + 1 < ℓ_n`, we state the audited leaf hypothesis `ConstFracNearMinorArcHypothesis` over `IsConstFracSubthresholdSeq` (`∃ c < 1/2`, eventually `d(n) + 1 ≤ c n`), verify that it includes `IsLinearSubthresholdProfileSeq`, is contained in `IsSubthresholdProfileSeq`, excludes `nearThresholdSeq` (`not_isConstFracSubthresholdSeq_nearThresholdSeq`), and implies the full approximation-profile lower bound (`thm_approximationProfile_lower_of_constFracNearMinorArc`).
 
+**Central threshold degree formalization via Reed–Muller erasure recovery** (`Anthony2026/ZaslavskyBridge.lean`, `Anthony2026/ReedMullerExit.lean`, `Anthony2026/ReedMullerWeights.lean`, `Anthony2026/BourgainKalaiReduction.lean`): formalizes the entire proof of Martin Anthony, *Almost every Boolean function has central threshold degree*, arXiv:2610.15057v2 (2026) — Lemma 2 via vendored Zaslavsky's theorem and Reed–Muller duality `RM(n, d)^⊥ = RM(n, n - d - 1)`; Russo–Margulis differentiation, the EXIT Area Theorem, and Lemma 4; Pfister–Sprumont–Zémor eq. (10), Lemma 5, and an unconditional proof of the generalized Hamming weight lower bound (`pszGenHammingWeight`, via colex leading monomials, Mathlib's Kruskal–Katona, and Chernoff); and Anthony's Lemma 3 (`GL(n, 𝔽₂)` symmetry, subspace-graph counting, wreath-product `GL(n, 𝔽₂) ≀ S_r` orbit bounds, and independent-copy variance amplification). This reduces `ThresholdDegreeUpperHalfCeilHypothesis` (`upperHalfCeil_of_bourgainKalai`) and two-sided Corollary 1.1 (`cor_gap_of_bourgainKalai`) to Bourgain and Kalai (1997), Theorem 1 at bounded variance (`BourgainKalaiBoundedVarianceHypothesis`) alone.
+
 ## Hypothesis audit
 
 `Anthony2026/HypothesisAudit.lean` records the following findings.
@@ -54,9 +56,15 @@ The proof uses no external hypothesis, and in particular does not use reverse Mi
 - `ChallengeDeps.lean` from [`leanprover/lean-eval`](https://github.com/leanprover/lean-eval) at commit `dd42cf4ae36899031a9c40768adac775734d11ed`.
 - Ported from Lean/Mathlib v4.36.0 to v4.37.1 (32 files updated, 270 Lean files verbatim unmodified). See `vendor/annals_reverse_minkowski/PROVENANCE.md`, `LICENSE`, and `NOTICE` for the complete file-by-file record.
 
+`vendor/formal_papers_zaslavsky/` is a complete frozen local path dependency (8 verbatim unmodified Lean files, 6,770 lines, all transitively imported by `PaperLib.Geometry.HyperplaneArrangement.Zaslavsky`; Apache-2.0) providing a sorry-free Lean 4 proof of Zaslavsky's theorem on the number of regions of a real hyperplane arrangement:
+
+- Vendored from [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers) at commit `8391c739c56881e15eedc60678b787bd7d558f9f` (`PaperLib/Geometry/HyperplaneArrangement/Zaslavsky.lean` and its 6 transitive `PaperLib` dependencies).
+- Auxiliary dependency `TauCeti/Mathlib/Data/Finset/Basic.lean` from [`TauCetiProject/TauCeti`](https://github.com/TauCetiProject/TauCeti) at tag `v4.37.0` (commit `8da081f38942c3b2b4930ac863f772106d6ef9d8`).
+- All 8 Lean files are verbatim unmodified; see `vendor/formal_papers_zaslavsky/PROVENANCE.md` and `vendor/formal_papers_zaslavsky/LICENSE` for the complete file-by-file record and SHA-256 hashes.
+
 ## Palomar Verification Package
 
-- `Challenge.lean` — standalone statement module for the 79 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + approximation-profile, unconditional Reverse Minkowski, threshold-degree, torus Fourier, minor-arc, linear-regime and constant-fraction theorems, together with 11 hypothesis-audit declarations; superseded log-regime/`n/32` Challenge entries and 14 theorems assuming hypotheses refuted as stated remain in the library).
+- `Challenge.lean` — standalone statement module for the 81 compared theorems (13 from Anthony 2026 + 10 from the Zhao–Xu bridge + approximation-profile, unconditional Reverse Minkowski, threshold-degree, torus Fourier, minor-arc, linear-regime and constant-fraction theorems, together with 11 hypothesis-audit declarations; superseded log-regime/`n/32` Challenge entries and 14 theorems assuming hypotheses refuted as stated remain in the library).
 - `Solution.lean` — imports `Anthony2026` with zero `sorry` and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `comparator.json` and `formalization.yaml` — validated against `bimt-palomar-validation`.
 

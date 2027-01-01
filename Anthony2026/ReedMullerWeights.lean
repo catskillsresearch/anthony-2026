@@ -71,7 +71,7 @@ lemma mul_rmMonomial_eq_insert {n : ℕ} (i : Fin n) (T : Finset (Fin n)) (x : F
   unfold rmMonomial
   by_cases hxi : x i = true
   · by_cases hT : ∀ j ∈ T, x j = true
-    · simp [hxi, hT]
+    · simp [hxi]
     · have hnot : ¬ ∀ j ∈ insert i T, x j = true := fun hall =>
         hT (fun j hj => hall j (Finset.mem_insert_of_mem hj))
       simp [hxi, hT]
