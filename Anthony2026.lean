@@ -13,3 +13,4 @@ public import Anthony2026.ApproximationProfile
 public import Anthony2026.ReverseMinkowskiBridge
 public import Anthony2026.ThresholdDegree
 public import Anthony2026.TorusFourier
+public import Anthony2026.MinorArc

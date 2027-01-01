@@ -9,10 +9,10 @@ project:
     a formal-ball bridge connecting Anthony's Fourier determination degree to
     Chongyun Zhao and Xiaoquan Xu, "Finite approximation and quasicontinuity of
     formal balls with discrete radii", arXiv:2612.40920v1 (2026). Compared results
-    (64): 13 core results from Anthony (2026) (generalized Chow theorem,
+    (74): 13 core results from Anthony (2026) (generalized Chow theorem,
     Proposition 2.1, lower bound of Theorem 1, Eq. 3.1, Lemma 3.1, Eq. 3.2,
     Theorem 1, Corollary 1.1, Theorem 2 squaring/median-step/upper-tail/lower-tail
-    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems and 16 approximation-profile theorems, 9 unconditional theorems discharging ReverseMinkowskiHypothesis via the vendored Regev-Stephens-Davidowitz proof, 10 threshold-degree lower-tail and upper-tail reduction theorems formalizing Anthony (1995) Lemma 2 and Theorems 3-4 and proving one-sided Corollary 1.1 unconditionally, and 6 torus Fourier inversion and major-arc theorems reducing ChowCollisionHypothesis (H2c) to MinorArcIntegralHypothesis (H3c)
+    bounds, and Theorem A.1) plus 10 finite formal-ball bridge theorems and 16 approximation-profile theorems, 9 unconditional theorems discharging ReverseMinkowskiHypothesis via the vendored Regev-Stephens-Davidowitz proof, 10 threshold-degree lower-tail and upper-tail reduction theorems formalizing Anthony (1995) Lemma 2 and Theorems 3-4 and proving one-sided Corollary 1.1 unconditionally, 6 torus Fourier inversion and major-arc theorems reducing ChowCollisionHypothesis (H2c) to MinorArcIntegralHypothesis (H3c), and 10 minor-arc and discrete-derivative anti-concentration theorems proving the far minor-arc bound unconditionally for all (n, k), proving the approximation-profile lower bound unconditionally for every fixed d and every d(n) = o(n / log n) with zero external hypotheses, and reducing the remaining narrow gap n / log n <= d(n) = o(n) to NearIntegerMinorArcHypothesis (H4a)
     (ultrametric inequality, closed-ball/Chow-class identity, isolation-index
     identity, covering-number identity, Theorem 1 in formal-ball language, and
     conditional Zhao-Xu quasicontinuity transfer, and four results on the approximation profile: its identification as a local covering number, its endpoint, and Theorem 1 restated at that endpoint; plus deterministic upper bounds, the Cauchy-Schwarz reduction, the unconditional typical-class lower bound H1a, the conditional hard-direction lower bounds, and the recursive hypothesis tree reducing H0 to H1b and down to the open leaves SubthresholdLatticeThetaHypothesis and ChowCollisionHypothesis). All Solution proofs are
@@ -83,7 +83,7 @@ sources:
 status:
   scope: >-
     All main theorems of Anthony (2026) and the finite-n formal-ball bridge to
-    Zhao-Xu (2026) are formalized and compared across 64 declarations in
+    Zhao-Xu (2026) are formalized and compared across 74 declarations in
     comparator.json. No errors or counterexamples were found in Anthony (2026).
     Anthony2026/Bridge.lean also states ApproximationProfileQuestion, an open question
     about the approximation profile of a random Boolean function, as a named proposition
@@ -476,6 +476,67 @@ status:
       literature_dependencies: []
     - declaration: "Anthony2026.thm_approximationProfile_lower_of_minorArc"
       file: "Anthony2026/TorusFourier.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+    - declaration: "Anthony2026.farMinorArc_integral_le"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.minorArc_integral_eq_far_add_near"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.abs_eta_le_of_torusEnergy"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.nearMinorArc_eq_empty_of_small"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.collisionProb_le_two_mul_rpow_of_log_regime"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_approximationProfile_lower_unconditional_of_log_regime"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_approximationProfile_lower_const_unconditional"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_normalizedProfile_lower_half_unconditional"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.minorArc_of_nearMinorArc"
+      file: "Anthony2026/MinorArc.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Anthony2026.thm_approximationProfile_lower_of_nearMinorArc"
+      file: "Anthony2026/MinorArc.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"

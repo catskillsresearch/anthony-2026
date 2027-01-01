@@ -55,38 +55,21 @@ noncomputable def fourierCoeff {n : ℕ} (f : Cube n → ℝ) (S : Finset (Fin n
 
 private lemma sum_chi_dual' {n : ℕ} (x y : Cube n) :
     ∑ S : Finset (Fin n), chi S x * chi S y = if x = y then (2 : ℝ) ^ n else 0 := by
-  have hprod : ∑ S : Finset (Fin n), chi S x * chi S y =
-      ∏ i : Fin n, (signReal (x i) * signReal (y i) + 1) := by
-    rw [Finset.prod_add, Finset.powerset_univ]
-    apply Finset.sum_congr rfl; intro S _
-    simp only [chi, Finset.prod_const_one, mul_one, ← Finset.prod_mul_distrib]
-  rw [hprod]
+  rw [show ∑ S : Finset (Fin n), chi S x * chi S y = ∏ i : Fin n, (signReal (x i) * signReal (y i) + 1) by
+    rw [Finset.prod_add, Finset.powerset_univ]; refine Finset.sum_congr rfl fun S _ => ?_
+    simp only [chi, Finset.prod_const_one, mul_one, ← Finset.prod_mul_distrib]]
   by_cases hxy : x = y
-  · subst hxy
-    have : ∀ i : Fin n, signReal (x i) * signReal (x i) + (1 : ℝ) = 2 := by
-      intro i; unfold signReal; cases x i <;> norm_num
-    simp [this]
+  · subst hxy; simp [show ∀ i : Fin n, signReal (x i) * signReal (x i) + (1 : ℝ) = 2 from fun i => by cases x i <;> simp [signReal] <;> norm_num]
   · simp only [hxy, ↓reduceIte]
-    have hex : ∃ i : Fin n, x i ≠ y i := by
-      by_contra hall; push Not at hall; exact hxy (funext hall)
-    obtain ⟨i, hi⟩ := hex
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    cases hxi : x i <;> cases hyi : y i <;> simp_all [signReal]
+    obtain ⟨i, hi⟩ : ∃ i, x i ≠ y i := by by_contra h; push Not at h; exact hxy (funext h)
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by cases hxi : x i <;> cases hyi : y i <;> simp_all [signReal])
 
 private lemma fourier_inversion' {n : ℕ} (f : Cube n → ℝ) (x : Cube n) :
     ∑ S : Finset (Fin n), fourierCoeff f S * chi S x = f x := by
-  unfold fourierCoeff
-  simp_rw [mul_assoc, ← Finset.mul_sum, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  have hinner : ∀ y : Cube n,
-      ∑ S : Finset (Fin n), f y * chi S y * chi S x =
-      f y * (if y = x then (2 : ℝ) ^ n else 0) := by
-    intro y
-    simp_rw [mul_assoc, ← Finset.mul_sum, sum_chi_dual' y x]
-  simp_rw [hinner]
+  unfold fourierCoeff; simp_rw [mul_assoc, ← Finset.mul_sum, Finset.sum_mul]; rw [Finset.sum_comm]
+  simp_rw [mul_assoc, ← Finset.mul_sum, sum_chi_dual']
   simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  have h2 : (2 : ℝ) ^ n ≠ 0 := by positivity
-  field_simp [h2]
+  field_simp [(by positivity : (2 : ℝ) ^ n ≠ 0)]
 
 def chowCoeff {n : ℕ} (f : BoolFun n) (S : Finset (Fin n)) : ℤ :=
   fourierCoeffZ (boolValZ f) S
@@ -107,24 +90,14 @@ instance {n : ℕ} (d : ℕ) (f : BoolFun n) : Decidable (IsDeterminedAt d f) :=
   inferInstanceAs (Decidable (∀ g : BoolFun n, SameChowUpTo d f g → g = f))
 
 lemma isDeterminedAt_n' {n : ℕ} (f : BoolFun n) : IsDeterminedAt n f := by
-  intro g hfg
-  funext x
-  have hcoeff : ∀ S : Finset (Fin n), fourierCoeff (boolVal f) S = fourierCoeff (boolVal g) S := by
-    intro S
-    have hS : S.card ≤ n := (Finset.card_le_univ S).trans_eq (Fintype.card_fin n)
-    have hc := hfg S hS
-    have hfS : fourierCoeff (boolVal f) S = ((2 : ℝ) ^ n)⁻¹ * (chowCoeff f S : ℝ) := by
-      unfold fourierCoeff chowCoeff fourierCoeffZ; push_cast
-      congr 1; apply Finset.sum_congr rfl; intro y _; simp [boolVal, boolValZ, chi, chiZ, signReal, signInt]
-    have hgS : fourierCoeff (boolVal g) S = ((2 : ℝ) ^ n)⁻¹ * (chowCoeff g S : ℝ) := by
-      unfold fourierCoeff chowCoeff fourierCoeffZ; push_cast
-      congr 1; apply Finset.sum_congr rfl; intro y _; simp [boolVal, boolValZ, chi, chiZ, signReal, signInt]
-    rw [hfS, hgS, hc]
+  intro g hfg; funext x
+  have hcast : ∀ (u : BoolFun n) S, fourierCoeff (boolVal u) S = ((2 : ℝ) ^ n)⁻¹ * (chowCoeff u S : ℝ) := fun u S => by
+    unfold fourierCoeff chowCoeff fourierCoeffZ; push_cast
+    congr 1; exact Finset.sum_congr rfl fun y _ => by simp [boolVal, boolValZ, chi, chiZ, signReal, signInt]
   have hval : boolVal f x = boolVal g x := by
     rw [← fourier_inversion' (boolVal f) x, ← fourier_inversion' (boolVal g) x]
-    apply Finset.sum_congr rfl; intro S _; rw [hcoeff S]
-  unfold boolVal signReal at hval
-  cases hf : f x <;> cases hg : g x <;> simp [hf, hg] at hval ⊢ <;> norm_num at hval
+    exact Finset.sum_congr rfl fun S _ => by rw [hcast, hcast, hfg S ((Finset.card_le_univ S).trans_eq (Fintype.card_fin n))]
+  cases hf : f x <;> cases hg : g x <;> simp [boolVal, signReal, hf, hg] at hval ⊢ <;> norm_num at hval
 
 def detDeg {n : ℕ} (f : BoolFun n) : ℕ :=
   Nat.find (⟨n, isDeterminedAt_n' f⟩ : ∃ d, IsDeterminedAt d f)
@@ -286,75 +259,45 @@ instance (n : ℕ) : Fintype (ChowSpace n) :=
 lemma chowDist_symm' {n : ℕ} (f g : BoolFun n) : chowDist f g = chowDist g f := by
   have heq : agreeLevels f g = agreeLevels g f := by
     ext d; simp only [agreeLevels, Finset.mem_filter, Finset.mem_range]
-    exact ⟨fun ⟨h1, h2⟩ => ⟨h1, fun S hS => (h2 S hS).symm⟩,
-           fun ⟨h1, h2⟩ => ⟨h1, fun S hS => (h2 S hS).symm⟩⟩
-  unfold chowDist chowAgree
-  by_cases h : f = g
+    exact ⟨fun ⟨h1, h2⟩ => ⟨h1, fun S hS => (h2 S hS).symm⟩, fun ⟨h1, h2⟩ => ⟨h1, fun S hS => (h2 S hS).symm⟩⟩
+  unfold chowDist chowAgree; by_cases h : f = g
   · subst h; simp
-  · have h' : g ≠ f := Ne.symm h
-    simp [h, h', heq]
+  · simp [h, Ne.symm h, heq]
 
 lemma chowDist_triangle' {n : ℕ} (f g h : BoolFun n) :
     chowDist f h ≤ chowDist f g + chowDist g h := by
-  have hnn : ∀ u v : BoolFun n, 0 ≤ chowDist u v := fun u v => by
-    unfold chowDist
-    split_ifs
-    · exact le_refl _
-    · positivity
+  have hnn : ∀ u v : BoolFun n, 0 ≤ chowDist u v := fun u v => by unfold chowDist; split_ifs <;> positivity
   by_cases hfh : f = h
-  · subst hfh
-    have h0 : chowDist f f = 0 := by simp [chowDist]
-    linarith [h0, hnn f g, hnn g f]
+  · subst hfh; linarith [show chowDist f f = 0 by simp [chowDist], hnn f g, hnn g f]
   by_cases hfg : f = g
-  · subst hfg
-    have h0 : chowDist f f = 0 := by simp [chowDist]
-    linarith [h0, hnn f h]
+  · subst hfg; linarith [show chowDist f f = 0 by simp [chowDist], hnn f h]
   by_cases hgh : g = h
-  · subst hgh
-    have h0 : chowDist g g = 0 := by simp [chowDist]
-    linarith [h0, hnn f g]
+  · subst hgh; linarith [show chowDist g g = 0 by simp [chowDist], hnn f g]
   have hmin : min (chowAgree f g) (chowAgree g h) ≤ chowAgree f h := by
     have hge1 : ∀ u v : BoolFun n, -1 ≤ chowAgree u v := fun u v => by
-      unfold chowAgree
-      split_ifs with hn
+      unfold chowAgree; split_ifs
       · exact le_trans (by norm_num) (Nat.cast_nonneg _)
       · rfl
     by_cases hm : min (chowAgree f g) (chowAgree g h) = -1
     · rw [hm]; exact hge1 f h
-    · have hm0 : 0 ≤ min (chowAgree f g) (chowAgree g h) := by
-        have := hge1 f g; have := hge1 g h; omega
-      set m : ℕ := (min (chowAgree f g) (chowAgree g h)).toNat
-      have hmeq : (m : ℤ) = min (chowAgree f g) (chowAgree g h) := Int.toNat_of_nonneg hm0
-      have hle_fg : (m : ℤ) ≤ chowAgree f g := hmeq ▸ min_le_left _ _
-      have hle_gh : (m : ℤ) ≤ chowAgree g h := hmeq ▸ min_le_right _ _
-      have hget : ∀ u v : BoolFun n, (m : ℤ) ≤ chowAgree u v →
-          m ≤ n ∧ ∀ S : Finset (Fin n), S.card ≤ m → chowCoeff u S = chowCoeff v S := by
-        intro u v hle
-        unfold chowAgree at hle
-        split_ifs at hle with hne
-        · have hmax : m ≤ (agreeLevels u v).max' hne := by exact_mod_cast hle
-          have hmem := Finset.mem_filter.mp (Finset.max'_mem (agreeLevels u v) hne)
-          exact ⟨by have := Finset.mem_range.mp hmem.1; omega,
-                 fun S hS => hmem.2 S (hS.trans hmax)⟩
-        · omega
-      obtain ⟨hmn, hfg'⟩ := hget f g hle_fg
-      obtain ⟨_, hgh'⟩ := hget g h hle_gh
-      have hm_mem : m ∈ agreeLevels f h := by
-        rw [agreeLevels, Finset.mem_filter, Finset.mem_range]
-        exact ⟨Nat.lt_succ_of_le hmn, fun S hS => (hfg' S hS).trans (hgh' S hS)⟩
-      rw [← hmeq]
-      unfold chowAgree
-      have hne : (agreeLevels f h).Nonempty := ⟨m, hm_mem⟩
-      simp only [hne, ↓reduceDIte]
-      exact_mod_cast Finset.le_max' (agreeLevels f h) m hm_mem
+    have hm0 : 0 ≤ min (chowAgree f g) (chowAgree g h) := by have := hge1 f g; have := hge1 g h; omega
+    set m : ℕ := (min (chowAgree f g) (chowAgree g h)).toNat
+    have hmeq : (m : ℤ) = min (chowAgree f g) (chowAgree g h) := Int.toNat_of_nonneg hm0
+    have hget : ∀ u v : BoolFun n, (m : ℤ) ≤ chowAgree u v →
+        m ≤ n ∧ ∀ S : Finset (Fin n), S.card ≤ m → chowCoeff u S = chowCoeff v S := fun u v hle => by
+      unfold chowAgree at hle; split_ifs at hle with hne
+      · have hmem := Finset.mem_filter.mp (Finset.max'_mem (agreeLevels u v) hne)
+        exact ⟨by have := Finset.mem_range.mp hmem.1; omega, fun S hS => hmem.2 S (hS.trans (by exact_mod_cast hle))⟩
+      · omega
+    obtain ⟨hmn, hfg'⟩ := hget f g (hmeq ▸ min_le_left _ _); obtain ⟨_, hgh'⟩ := hget g h (hmeq ▸ min_le_right _ _)
+    have hm_mem : m ∈ agreeLevels f h := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hmn), fun S hS => (hfg' S hS).trans (hgh' S hS)⟩
+    rw [← hmeq]; unfold chowAgree; simp only [show (agreeLevels f h).Nonempty from ⟨m, hm_mem⟩, ↓reduceDIte]
+    exact_mod_cast Finset.le_max' (agreeLevels f h) m hm_mem
   have hmax : chowDist f h ≤ max (chowDist f g) (chowDist g h) := by
-    unfold chowDist
-    simp only [hfh, hfg, hgh, ↓reduceIte]
+    unfold chowDist; simp only [hfh, hfg, hgh, ↓reduceIte]
     rcases le_total (chowAgree f g) (chowAgree g h) with hle | hle
-    · rw [min_eq_left hle] at hmin
-      exact (zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega)).trans (le_max_left _ _)
-    · rw [min_eq_right hle] at hmin
-      exact (zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega)).trans (le_max_right _ _)
+    · rw [min_eq_left hle] at hmin; exact (zpow_le_zpow_right₀ (by norm_num) (by omega)).trans (le_max_left _ _)
+    · rw [min_eq_right hle] at hmin; exact (zpow_le_zpow_right₀ (by norm_num) (by omega)).trans (le_max_right _ _)
   exact hmax.trans (max_le (le_add_of_nonneg_right (hnn g h)) (le_add_of_nonneg_left (hnn f g)))
 
 noncomputable instance (n : ℕ) : MetricSpace (ChowSpace n) where
@@ -510,7 +453,13 @@ def ChowCollisionHypothesis : Prop :=
           SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) / ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤
         (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
 
-/-! ## 5. The 33 Compared Theorem Statements -/
+/-! ## 5. The 74 Compared Theorem Statements -/
+
+abbrev whpF (P : ∀ n, BoolFun n → Prop) [∀ n, DecidablePred (P n)] : Prop :=
+  Tendsto (fun n : ℕ => ((Finset.univ.filter (P n)).card : ℝ) / (Fintype.card (BoolFun n) : ℝ)) atTop (nhds 1)
+
+abbrev whpU (P : ∀ n, BoolFun n → Prop) : Prop :=
+  Tendsto (fun n : ℕ => uniformBoolProb n (P n)) atTop (nhds 1)
 
 -- Anthony (2026): 13 core results
 
@@ -524,10 +473,7 @@ theorem proposition_many (γ : ℝ) (hγ0 : 0 < γ) (_hγ1 : γ < 1) (ε : ℝ) 
           (Fintype.card (BoolFun n) : ℝ) := sorry
 
 theorem tendsto_prob_detDeg_ge_lowerDeg :
-    Filter.Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n => lowerDeg n ≤ detDeg f)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      Filter.atTop (nhds 1) := sorry
+    whpF (fun n f => lowerDeg n ≤ detDeg f) := sorry
 
 theorem expectedRivals_eq (n d : ℕ) :
     expectedRivals n d = ∑ φ ∈ T_d n d, (2 : ℝ) ^ (-(supportWeight φ : ℝ)) := sorry
@@ -538,26 +484,14 @@ theorem lemma_weighted (hRM : ReverseMinkowskiHypothesis) {d : ℕ → ℕ}
     Tendsto (fun n : ℕ => expectedRivals n (d n)) atTop (nhds 0) := sorry
 
 theorem location_bounds (hRM : ReverseMinkowskiHypothesis) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          lowerDeg n ≤ detDeg f ∧ detDeg f ≤ upperDeg n)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
+    whpF (fun n f => lowerDeg n ≤ detDeg f ∧ detDeg f ≤ upperDeg n) := sorry
 
 theorem thm_A (hRM : ReverseMinkowskiHypothesis) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((n : ℝ) / 2 - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
+    whpF (fun n f => |((n : ℝ) / 2 - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε) := sorry
 
 theorem cor_gap (hRM : ReverseMinkowskiHypothesis) (hTD : ThresholdDegreeCentralHypothesis)
     {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
+    whpF (fun n f => |((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) - 1 / 2| < ε) := sorry
 
 theorem thm_B_square {n : ℕ} (hn : 1 ≤ n) (d : ℕ) :
     probUndet n (d + 1) ≤ probUndet n d ^ 2 := sorry
@@ -857,10 +791,7 @@ theorem prob_threshDeg_lt_half_le {n : ℕ} (hn : 2 ≤ n) :
         Real.exp (-((2 : ℝ) ^ (n - 1)) / ((n : ℝ) + 1) ^ 2) := sorry
 
 theorem tendsto_prob_threshDeg_ge_half_floor :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n => n / 2 ≤ threshDeg f)).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
+    whpF (fun n f => n / 2 ≤ threshDeg f) := sorry
 
 theorem tendsto_prob_threshDeg_lower_tail {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ =>
@@ -871,12 +802,7 @@ theorem tendsto_prob_threshDeg_lower_tail {ε : ℝ} (hε : 0 < ε) :
       atTop (nhds 1) := sorry
 
 theorem cor_gap_lower_unconditional {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ =>
-      ((Finset.univ.filter (fun f : BoolFun n =>
-          1 / 2 - ε < ((threshDeg f : ℝ) - (detDeg f : ℝ)) /
-            Real.sqrt ((n : ℝ) * Real.log (n : ℝ)))).card : ℝ) /
-        (Fintype.card (BoolFun n) : ℝ))
-      atTop (nhds 1) := sorry
+    whpF (fun n f => 1 / 2 - ε < ((threshDeg f : ℝ) - (detDeg f : ℝ)) / Real.sqrt ((n : ℝ) * Real.log (n : ℝ))) := sorry
 
 theorem thresholdDegreeCentral_of_upperTail (hU : ThresholdDegreeUpperTailHypothesis) :
     ThresholdDegreeCentralHypothesis := sorry
@@ -946,9 +872,75 @@ theorem chowCollision_of_minorArc (hMinor : MinorArcIntegralHypothesis) :
 theorem thm_approximationProfile_lower_of_minorArc
     (hMinor : MinorArcIntegralHypothesis)
     {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => uniformBoolProb n (fun f =>
-      (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
-        Real.logb 2 (approximationProfile (d n) f : ℝ)))
-      atTop (nhds 1) := sorry
+    whpU (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
+
+
+-- Minor-arc analysis and unconditional o(n / log n) approximation-profile lower bounds (Anthony2026/MinorArc.lean)
+
+noncomputable def distZ (y : ℝ) : ℝ := |y - (round y : ℝ)|
+
+noncomputable def torusEnergy {n k : ℕ} (η : SubsetsLe n k → ℝ) : ℝ :=
+  ∑ x : Cube n, (distZ (torusPhase η x)) ^ 2
+
+noncomputable def farMinorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
+  {η ∈ minorArc n k | (Real.log 2 / Real.pi ^ 2) * A_nd n k ≤ torusEnergy η}
+
+noncomputable def nearMinorArc (n k : ℕ) : Set (SubsetsLe n k → ℝ) :=
+  minorArc n k \ farMinorArc n k
+
+def NearIntegerMinorArcHypothesis : Prop :=
+  ∀ (d : ℕ → ℕ), IsSubthresholdProfileSeq d → ∀ δ : ℝ, 0 < δ →
+    ∀ᶠ n : ℕ in atTop,
+      ∫ η in nearMinorArc n (d n + 1), torusKernel η ≤
+        (2 : ℝ) ^ (-A_nd n (d n + 1) + δ * (A_nd n (d n + 1) - A_nd n (d n)))
+
+theorem farMinorArc_integral_le (n k : ℕ) :
+    ∫ η in farMinorArc n k, torusKernel η ≤ (2 : ℝ) ^ (-A_nd n k) := sorry
+
+theorem minorArc_integral_eq_far_add_near (n k : ℕ) :
+    ∫ η in minorArc n k, torusKernel η =
+      (∫ η in farMinorArc n k, torusKernel η) + (∫ η in nearMinorArc n k, torusKernel η) := sorry
+
+theorem abs_eta_le_of_torusEnergy {n k : ℕ} {η : SubsetsLe n k → ℝ} (hη : η ∈ torusCube n k)
+    (S : SubsetsLe n k) :
+    |η S| ≤ (3 * (n : ℝ) + 3) ^ (k - S.1.card) *
+      (2 : ℝ) ^ ((k : ℝ) - (n : ℝ) / 2) * Real.sqrt (torusEnergy η) := sorry
+
+theorem nearMinorArc_eq_empty_of_small {n k : ℕ}
+    (hsmall : (m_nd n k : ℝ) * (3 * (n : ℝ) + 3) ^ k *
+      (2 : ℝ) ^ ((k : ℝ) - (n : ℝ) / 2) *
+      Real.sqrt (max ((Real.log 2 / Real.pi ^ 2) * A_nd n k) 0) ≤ 1 / 2) :
+    nearMinorArc n k = ∅ := sorry
+
+theorem collisionProb_le_two_mul_rpow_of_log_regime {d : ℕ → ℕ}
+    (hd : Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0)) :
+    ∀ᶠ n : ℕ in atTop,
+      ((Finset.univ.filter (fun p : BoolFun n × BoolFun n => SameChowUpTo (d n + 1) p.1 p.2)).card : ℝ) /
+        ((Fintype.card (BoolFun n) : ℝ) ^ 2) ≤ 2 * (2 : ℝ) ^ (-A_nd n (d n + 1)) := sorry
+
+theorem thm_approximationProfile_lower_unconditional_of_log_regime {d : ℕ → ℕ}
+    (hd : Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0))
+    {ε : ℝ} (hε : 0 < ε) :
+    whpF (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
+
+theorem thm_approximationProfile_lower_const_unconditional (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    whpF (fun n f => (1 - ε) * (A_nd n (d + 1) - A_nd n d) ≤
+      Real.logb 2 (approximationProfile d f : ℝ)) := sorry
+
+theorem thm_normalizedProfile_lower_half_unconditional {d : ℕ → ℕ}
+    (hd : Tendsto (fun n : ℕ => ((d n + 1 : ℕ) : ℝ) * Real.log ((n : ℝ) + 2) / (n : ℝ)) atTop (nhds 0))
+    {ε : ℝ} (hε : 0 < ε) :
+    whpF (fun n f => (1 - ε) * ((n : ℝ) / 2) ≤
+      Real.logb 2 (approximationProfile (d n) f : ℝ) / (Nat.choose n (d n + 1) : ℝ)) := sorry
+
+theorem minorArc_of_nearMinorArc (hNear : NearIntegerMinorArcHypothesis) :
+    MinorArcIntegralHypothesis := sorry
+
+theorem thm_approximationProfile_lower_of_nearMinorArc (hNear : NearIntegerMinorArcHypothesis)
+    {d : ℕ → ℕ} (hd : IsSubthresholdProfileSeq d) {ε : ℝ} (hε : 0 < ε) :
+    whpU (fun n f => (1 - ε) * (A_nd n (d n + 1) - A_nd n (d n)) ≤
+      Real.logb 2 (approximationProfile (d n) f : ℝ)) := sorry
 
 end Anthony2026

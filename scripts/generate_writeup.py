@@ -211,6 +211,10 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
     {∪}{{\ensuremath{\cup}}}1
     {⊂}{{\ensuremath{\subset}}}1
     {⊆}{{\ensuremath{\subseteq}}}1
+    {⊇}{{\ensuremath{\supseteq}}}1
+    {⊃}{{\ensuremath{\supset}}}1
+    {⊄}{{\ensuremath{\not\subseteq}}}1
+    {≲}{{\ensuremath{\lesssim}}}1
     {∈}{{\ensuremath{\in}}}1
     {∉}{{\ensuremath{\notin}}}1
     {∅}{{\ensuremath{\emptyset}}}1
@@ -490,7 +494,8 @@ Gap & \textbf{Proved outright} & \texttt{tendsto\_rmDecayParam\_atTop\_subthresh
 H3b & \textbf{Open leaf} & \texttt{SubthresholdLargeWeightTailHypothesis}: controls only the large-weight tail \texttt{rmLargeWeightTail} above $R_n$; alone yields H2b (\texttt{subthresholdLatticeTheta\_of\_tail}) and the end-to-end bound (\texttt{thm\_approximationProfile\_lower\_of\_tail}). \\
 H2c & Proved from H3c ($\Leftrightarrow$ H1b) & \texttt{ChowCollisionHypothesis}: equivalent probabilistic node (\texttt{subthresholdExpectedRivals\_iff\_chowCollision}), proved from H3c + Major arc via \texttt{chowCollision\_of\_minorArc}. \\
 Major arc & \textbf{Proved outright} & \texttt{collisionProb\_eq\_torus\_integral}, \texttt{gaussian\_integral\_eq\_exact}, \& \texttt{majorArc\_integral\_le} in \texttt{TorusFourier.lean}: exact congruence-reduced torus Fourier inversion and unconditional major-arc bound $\int_{\mathcal{M}_{n,k}} \Phi_{n,k}(\eta)\,d\eta \le \pi^{-m_{n,k}/2} 2^{-A_{n,k}} \le 2^{-A_{n,k}}$. \\
-H3c & \textbf{Open leaf} & \texttt{MinorArcIntegralHypothesis}: strictly smaller minor-arc leaf bounding only $\int_{\mathfrak{m}_{n,d+1}} \Phi_{n,d+1}(\eta)\,d\eta \le 2^{-A_{n,d+1} + \delta \Delta A}$; alone implies H2c and the end-to-end bound (\texttt{thm\_approximationProfile\_lower\_of\_minorArc}) without Reverse Minkowski. \\
+H3c & Proved from H4a (\textbf{proved outright} for $o(n/\log n)$) & \texttt{MinorArcIntegralHypothesis}: split into \texttt{farMinorArc} (proved outright for all $n,k$ via \texttt{farMinorArc\_integral\_le}) and \texttt{nearMinorArc} (proved empty for $d(n) = o(n/\log n)$ via \texttt{abs\_eta\_le\_of\_torusEnergy} and \texttt{nearMinorArc\_eq\_empty\_of\_small}, giving unconditional \texttt{thm\_approximationProfile\_lower\_unconditional\_of\_log\_regime} and \texttt{thm\_approximationProfile\_lower\_const\_unconditional}). \\
+H4a & \textbf{Open leaf} ($n/\log n \lesssim d(n) = o(n)$ only) & \texttt{NearIntegerMinorArcHypothesis}: strictly smaller leaf bounding only $\int_{\mathrm{nearMinorArc}_{n,d+1}} \Phi_{n,d+1}(\eta)\,d\eta \le 2^{-A_{n,d+1} + \delta \Delta A}$; implies H3c and the full subthreshold bound via \texttt{minorArc\_of\_nearMinorArc} and \texttt{thm\_approximationProfile\_lower\_of\_nearMinorArc}. \\
 \bottomrule
 \end{tabularx}
 \caption{Mechanically verified hypothesis tree for the approximation-profile lower bound.}
@@ -562,6 +567,19 @@ To attack the open probabilistic leaf \texttt{ChowCollisionHypothesis} (Node~H2c
 
 """)
     parts.append(render_listing("Anthony2026/TorusFourier.lean"))
+    parts.append(r"""
+\section{Minor-Arc Analysis and Unconditional $o(n / \log n)$ Approximation-Profile Lower Bounds}
+
+To attack the minor-arc leaf \texttt{MinorArcIntegralHypothesis} (Node~H3c), \texttt{Anthony2026/MinorArc.lean} splits the minor arc $\mathfrak{m}_{n,k}$ by the total squared distance to the integers $E(\eta) := \sum_{x \in \{0,1\}^n} \operatorname{dist}(\psi_\eta(x), \mathbb{Z})^2$ and applies discrete-derivative anti-concentration over $\mathbb{R}/\mathbb{Z}$:
+\begin{enumerate}
+  \item \textbf{Unconditional far minor-arc bound (for all $n, k$):} Using the periodized bound $\cos^2(\pi y) \le \exp(-\pi^2 \operatorname{dist}(y,\mathbb{Z})^2)$ (\texttt{cos\_sq\_pi\_le\_exp\_distZ}) and $\operatorname{vol}([-1/2, 1/2]^{m_{n,k}}) = 1$, \texttt{farMinorArc\_integral\_le} proves outright that the far minor arc $\{ \eta \in \mathfrak{m}_{n,k} : E(\eta) \ge (\log 2 / \pi^2) A_{n,k} \}$ contributes at most $2^{-A_{n,k}}$ to the torus integral.
+  \item \textbf{Discrete-derivative anti-concentration over $\mathbb{R}/\mathbb{Z}$:} For each subset $S$ with $|S| \le k$, the alternating subcube sum $\Delta_S \psi_\eta(x) = \sum_{T \subseteq S} (-1)^{|S|-|T|} \psi_\eta(x \cup T)$ isolates $\eta_S + \sum_{U \supset S,\, U \setminus S \subseteq \operatorname{pos}(x)} \eta_U$ (\texttt{discreteDeriv\_eq\_sum\_superset}). Partitioning $\{0,1\}^n$ into $2^{n-|S|}$ disjoint subcubes and applying Cauchy--Schwarz and pigeonhole gives a base point $x$ with $\operatorname{dist}(\Delta_S \psi_\eta(x), \mathbb{Z}) \le 2^{|S|-n/2}\sqrt{E(\eta)}$. Strong downward induction on $k - |S|$ proves \texttt{abs\_eta\_le\_of\_torusEnergy}, bounding $|\eta_S| \le (3n+3)^{k-|S|} 2^{k-n/2} \sqrt{E(\eta)}$ for every $\eta \in [-1/2, 1/2]^{m_{n,k}}$.
+  \item \textbf{Vanishing of the near minor arc and unconditional $o(n/\log n)$ lower bounds:} Whenever $m_{n,k} (3n+3)^k 2^{k-n/2} \sqrt{\max((\log 2/\pi^2) A_{n,k}, 0)} \le 1/2$, every point with $E(\eta) < (\log 2/\pi^2) A_{n,k}$ satisfies $|\psi_\eta(x)| \le 1/2$ on the entire cube and therefore lies in the major arc (\texttt{nearMinorArc\_eq\_empty\_of\_small}). For every sequence $d(n)$ with $((d(n)+1)\log(n+2))/n \to 0$ (including every fixed level $d \in \mathbb{N}$), this proves \textbf{100\% unconditionally} (zero external hypotheses) the collision bound \texttt{collisionProb\_le\_two\_mul\_rpow\_of\_log\_regime} ($\Pr(C_{d+1}(f) = C_{d+1}(g)) \le 2 \cdot 2^{-A_{n,d+1}}$) and the approximation-profile lower bounds \texttt{thm\_approximationProfile\_lower\_unconditional\_of\_log\_regime}, \texttt{thm\_approximationProfile\_lower\_const\_unconditional}, and \texttt{thm\_normalizedProfile\_lower\_half\_unconditional}.
+  \item \textbf{Reduction of the remaining narrow gap $n/\log n \lesssim d(n) = o(n)$ to Node~H4a:} For larger subthreshold degrees, \texttt{minorArc\_of\_nearMinorArc} and \texttt{thm\_approximationProfile\_lower\_of\_nearMinorArc} reduce H3c to the strictly smaller open leaf \texttt{NearIntegerMinorArcHypothesis} (Node~H4a), which concerns only the near-integer minor arc $\mathrm{nearMinorArc}_{n,d+1}$.
+\end{enumerate}
+""")
+    parts.append(render_listing("Anthony2026/MinorArc.lean"))
+
 
     parts.append(r"""\bibliographystyle{plainnat}
 \bibliography{references}

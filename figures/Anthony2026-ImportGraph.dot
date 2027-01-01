@@ -17,6 +17,7 @@ digraph Anthony2026 {
   RMB [label="Reverse Minkowski bridge and\nunconditional Theorem 1", fillcolor="#e8f0fa", color="#1c4e80"];
   TD [label="Threshold-degree lower tail (Anthony 1995)\nand upper-tail reduction", fillcolor="#e8f0fa", color="#1c4e80"];
   TF [label="Torus Fourier inversion, major-arc bound,\nand minor-arc reduction (H3c -> H2c)", fillcolor="#e8f0fa", color="#1c4e80"];
+  MA [label="Far minor-arc bound, discrete-derivative\nanti-concentration, unconditional o(n/log n),\nand near-integer leaf (H4a -> H3c)", fillcolor="#e8f0fa", color="#1c4e80"];
 
   MC -> BC;
   BA -> BC;
@@ -33,4 +34,5 @@ digraph Anthony2026 {
   RMB -> RSD;
   TD -> RMB;
   TF -> AP;
+  MA -> TF;
 }

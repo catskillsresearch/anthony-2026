@@ -65,7 +65,17 @@
     "Anthony2026.majorArc_integral_le",
     "Anthony2026.collisionProb_eq_majorArc_add_minorArc",
     "Anthony2026.chowCollision_of_minorArc",
-    "Anthony2026.thm_approximationProfile_lower_of_minorArc"
+    "Anthony2026.thm_approximationProfile_lower_of_minorArc",
+    "Anthony2026.farMinorArc_integral_le",
+    "Anthony2026.minorArc_integral_eq_far_add_near",
+    "Anthony2026.abs_eta_le_of_torusEnergy",
+    "Anthony2026.nearMinorArc_eq_empty_of_small",
+    "Anthony2026.collisionProb_le_two_mul_rpow_of_log_regime",
+    "Anthony2026.thm_approximationProfile_lower_unconditional_of_log_regime",
+    "Anthony2026.thm_approximationProfile_lower_const_unconditional",
+    "Anthony2026.thm_normalizedProfile_lower_half_unconditional",
+    "Anthony2026.minorArc_of_nearMinorArc",
+    "Anthony2026.thm_approximationProfile_lower_of_nearMinorArc"
   ],
   "definition_names": [],
   "permitted_axioms": [
